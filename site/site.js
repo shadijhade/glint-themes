@@ -109,15 +109,12 @@
   const text = new Intl.Collator('en', { numeric: true }).compare;
   const byName = (a, b) => text(a.name, b.name);
   const byDay = (a, b) => text(b.added, a.added);
-  /** How the themes can be ordered, and what is said of one beside its downloads. */
+  const ofWeek = ({ week }) => week > 0 && `${number(week)} this week`;
+  /** How the themes can be ordered, in the words Glint has for it, and what is said of one beside its downloads. */
   const SORTS = {
-    popular: {
-      name: 'Popular',
-      by: (a, b) => b.week - a.week || b.downloads - a.downloads || byDay(a, b) || byName(a, b),
-      also: ({ week }) => week > 0 && `${number(week)} this week`,
-    },
+    popular: { name: 'Popular', by: (a, b) => b.downloads - a.downloads || b.week - a.week || byDay(a, b) || byName(a, b), also: ofWeek },
+    week: { name: 'This week', by: (a, b) => b.week - a.week || b.downloads - a.downloads || byDay(a, b) || byName(a, b), also: ofWeek },
     new: { name: 'New', by: (a, b) => byDay(a, b) || b.downloads - a.downloads || byName(a, b), also: ({ added }) => `added ${day(added)}` },
-    most: { name: 'Most downloaded', by: (a, b) => b.downloads - a.downloads || byDay(a, b) || byName(a, b) },
     name: { name: 'Name', by: byName },
   };
 
@@ -165,7 +162,7 @@
       make('p', {}, make('a', { href: `${REPOSITORY}/blob/master/GUIDE.md` }, 'How it works')),
     );
 
-  const why = ({ week, downloads }) => (week > 0 ? 'Most downloaded this week' : downloads > 0 ? 'Most downloaded' : 'The newest');
+  const why = ({ downloads }) => (downloads > 0 ? 'Most downloaded' : 'The newest');
 
   function gallery() {
     const wall = make('ol', { class: 'wall' });
