@@ -1,0 +1,241 @@
+# Make a theme for Glint, and share it
+
+From nothing to a theme that everybody finds in Glint, under your name and with the number of its downloads. You don't have to
+write code, and you don't have to know anything about git.
+
+1. [Make it](#1-make-it) in the Theme Studio
+2. [Save it](#2-save-it) with a name
+3. [Share it](#3-share-it): paste it at GitHub
+4. [What happens then](#4-what-happens-then): a check and a person look at it, and it is in the list
+5. [See how many have it](#5-see-how-many-have-it)
+6. [Change it, rename it, take it out](#6-change-it-rename-it-take-it-out)
+
+And also: [other ways to make one](#other-ways-to-make-one) · [some things to try](#some-things-to-try) ·
+[what is checked](#what-is-checked) · [what is turned down](#what-is-turned-down) ·
+[if something doesn't work](#if-something-doesnt-work) · [every option](OPTIONS.md)
+
+**What you need:** [Glint](https://github.com/shadijhade/glint#install) on Windows 10 or 11. Themes come with the release after
+0.27.0, and **Settings**, **About** says which one you have. To share a theme you also need a free account at
+[GitHub](https://github.com/signup). To make one and keep it for yourself, you don't.
+
+## 1. Make it
+
+In Glint, open **Settings**, then **Themes**, and press **Open the Studio**. It opens beside your files, and all you do in it is
+seen at once in the whole window.
+
+**Start from something.** Nothing here is final, so try a few:
+
+| Start from | How |
+| :--- | :--- |
+| A word or a mood | Type it, as "rainy night", and press **Make it** |
+| A picture | Press **From a picture…**, or drop one on the Studio. The theme has the picture's colors |
+| Your desktop | Press **From the wallpaper** |
+| A color | Press one under **From a color** |
+| Nothing at all | Press **Surprise me**, as often as you like. Under **Ideas**, **Six others** shows more, and **More like this** stays near what you have |
+
+![The first page of the Studio beside a folder. "rainy night" is typed in it, and the window is a harbor in the rain](.github/guide/make.webp)
+
+**Then change what you like.** Press **Point at a part**, and then any part of the window: the Studio shows what there is to change
+about it. Or go through its pages, by the signs at the top:
+
+| Page | What is there |
+| :--- | :--- |
+| **New theme** | All the beginnings, and **Start over** |
+| **Colors** | The window, the files, the text, the accent and each part. Two or three are enough: Glint works out the others |
+| **Background** | Scenes, patterns, the light behind the window, and weather that moves |
+| **Shapes** | Corners, lines, shadows, and what the files lie on |
+| **Files** | How folders and files are drawn, how rows and tiles look |
+| **Header and bars** | The folder's name over the files, the tabs, the sidebar, the address and the toolbar: how they look and where they are |
+| **Text** | Fonts, and how heavy text is |
+| **Stickers** | Signs, emoji, words and drawings to put on the window. Drag one to where you want it |
+
+![The Stickers page of the Studio. An orange cat sits on the lower edge of the files, chosen, with handles to turn it and to make it larger](.github/guide/stickers.webp)
+
+- **Mix it up** on a page changes what is on that page, and leaves the rest as it is.
+- The arrows at the top take back a step, or do it again.
+- The sun, or the moon, shows your theme in the light or in the dark. A theme can be for one of them, or for both.
+- Nothing is lost: in **Settings**, **Themes**, **Bring it back** takes you back to the look you had before, until Glint closes.
+
+## 2. Save it
+
+Press **Save or share** at the foot of the Studio.
+
+<img src=".github/guide/save.webp" width="440" alt="Save this look: the name Harbor Rain, the author Mika, the line &quot;Low clouds over the cranes&quot; and the tags dark, city and rain">
+
+- **The name** is all it needs. The dice think of one for you.
+- **Your name** is what the list says after "by". Any name you like, or none.
+- **A line about it and tags** help people find it. Press a tag to add it.
+
+**Save** puts it among **Your themes** in **Settings**, **Themes**. It is on your PC and nowhere else. **Export** writes it to a
+file, to give to a friend.
+
+## 3. Share it
+
+What you send is called a *pull request*: you ask for your theme to be taken in here. Everybody can see it, and the name of your
+account at GitHub. Once it is taken in, everybody may use and change your theme, under the [MIT license](LICENSE).
+
+Sign in at [GitHub](https://github.com/login) first. Then:
+
+1. Press **Share** in the Studio, or on your theme in **Settings**, **Themes**. Glint copies the theme and opens GitHub's page for a
+   new file.
+2. The first time, GitHub asks you to make a copy of this repository for yourself: press **Fork this repository**.
+3. Click into the large empty box and press `Ctrl+V`. That is your theme, as text.
+4. Over the box is the name of the file, such as `harbor-rain.json`. It is there already. If it isn't, type it: the name of your
+   theme in small letters, with a `-` for each space, and `.json` at the end.
+5. Press **Commit changes...**, and then **Propose changes**.
+6. Press **Create pull request**, go through the short list on the next page, and press **Create pull request** again.
+
+That is all. GitHub writes to you when somebody answers, and when your theme is taken in. You find it again under
+[Pull requests](https://github.com/shadijhade/glint-themes/pulls).
+
+## 4. What happens then
+
+1. **A check looks at it.** It takes about a minute, and says in plain words what has to be changed, on the line it is about. At the
+   end of its summary is a link to a page with pictures of your theme. If this is your first pull request here, somebody has to
+   start the check for you.
+2. **A person looks at it.** That can take some days.
+3. **It is in the list.** Within a quarter of an hour after it was taken in, everybody finds it in Glint, in **Settings**,
+   **Themes**, under **Community themes**, and in the [gallery](https://shadijhade.github.io/glint-themes/).
+
+**If something has to be changed**, open **Files changed** in your pull request, press the three dots beside your file, and then
+**Edit file**. Once you commit that, the check looks again by itself.
+
+## 5. See how many have it
+
+The number is under your theme, in Glint and in the gallery: how often it was downloaded in all, and how often in the last seven
+days.
+
+![Community themes in Glint's Settings. Under Harbor Rain it says "by Mika" and "1,204 downloads, 37 this week"](.github/guide/downloads.webp)
+
+<p align="center"><sub>Harbor Rain and the numbers in this picture are made up.</sub></p>
+
+- **Popular** has the themes in the order of all their downloads, **This week** in that of the last seven days, and **New** has the
+  newest first.
+- **What counts** is **Get** in Glint and **Download** in the gallery. Looking at a theme doesn't, and neither does trying it on,
+  unless its drawings are so large that Glint has to get its file for that.
+- **The numbers are brought up to date every three hours.** Until the first download there is none.
+- **They stay with your theme** when you change it, and when you give it another name.
+
+GitHub does the counting. Every theme's file is in a [release](https://github.com/shadijhade/glint-themes/releases/tag/themes) of
+this repository, where Glint and the gallery take it from, and GitHub counts how often each file was taken. When a file is replaced,
+GitHub begins anew: so [`counts.json`](https://shadijhade.github.io/glint-themes/counts.json) keeps what was counted before, and the
+total of each of the last days.
+
+**Nobody is tracked.** What is counted is files, not people. There is no server behind this and no account in Glint, the gallery sets
+no cookie, and Glint sends nothing about you. GitHub sees the address your computer asks from, as every server on the web does.
+Nobody here does.
+
+## 6. Change it, rename it, take it out
+
+**To change it**, open its file in [`themes`](themes), press the pencil, and go on as you did with the new file.
+
+**To give it another name**, change the name in the file and the name of the file, both in one pull request. Its downloads go with
+it.
+
+**To take it out**, open its file, press the three dots over it, then **Delete file**. Once that is taken in, it is gone from the
+list within a quarter of an hour. Whoever added it to their Glint keeps it. If it comes back within 30 days, so do its downloads.
+
+Only who made a theme changes it or takes it out. If something is wrong with somebody else's, please
+[open an issue](https://github.com/shadijhade/glint-themes/issues).
+
+## Other ways to make one
+
+### From colors you have already
+
+Glint makes a theme out of a color theme of Visual Studio Code (a file such as `night-color-theme.json`), of a color scheme of
+Windows Terminal (its `settings.json` will do) or of a base16 file. In **Settings**, **Themes**, press **Import** and choose the
+file. Or copy its text, and press **Paste** on the first page of the Studio. That gives you the colors, and the rest is up to
+you. If somebody else chose them, say who in the line about your theme.
+
+### By hand
+
+A theme is a small text file. This is a whole one:
+
+```json
+{
+  "glint": "theme",
+  "version": 1,
+  "name": "Evening",
+  "author": "You",
+  "about": "The last light over the roofs.",
+  "tags": ["dark", "calm"],
+  "mode": "dark",
+  "style": {
+    "dark": {
+      "window": "#1c1a2b",
+      "sheet": "#232136",
+      "accent": "#f6a878"
+    },
+    "corners": "round",
+    "scene": "rooftops"
+  }
+}
+```
+
+[Every option](OPTIONS.md) is on a page of its own. There are three ways to write one:
+
+- **In your editor, with Glint beside it.** On the first page of the Studio, **Edit the file** opens your look in your editor, and
+  Glint changes each time you save it.
+- **In the browser.** [Try one out](https://shadijhade.github.io/glint-themes/#/try) in the gallery draws the theme while you type,
+  and says what has to be changed. When you are done, press **Copy**, and then **Open GitHub to share it**.
+- **On your own computer**, in a copy of this repository. Visual Studio Code completes and explains every option as you type,
+  `node scripts/check.mjs themes/evening.json` says what has to be changed, and `node scripts/previews.mjs themes/evening.json`
+  draws the theme into `evening.svg`. They need Node 22 or newer, and nothing has to be installed.
+
+You can also start from the file of a theme you like: they are all in [`themes`](themes).
+
+The file is called what the theme is called, in small letters, with a `-` for everything that is no letter from a to z and no
+digit. "Paper & Ink" is `themes/paper-ink.json`.
+
+## Some things to try
+
+All of these are in the Studio too. The words here are those a theme's file has for them.
+
+- **A poster.** `"head": "poster"` writes the folder's name as large as a headline, and `"headWeight": "heavy"` as heavy as the
+  font gets. A long name is smaller, so that all of it is there.
+- **A picture behind the folder's name.** Draw something wide and low, call it `head`, and choose `"headCover": "scene"`. More of
+  that is in [Drawings of your own](OPTIONS.md#drawings-of-your-own).
+- **Something stuck beside the name.** A sticker with `"on": "head"` is on the head, behind its words: a lamp, a stamp, a cat.
+- **Cards.** `"rows": "cards"` puts each file on a card. In the grid, `"tiles": "polaroid"` makes a print of each, and `"shelf"`
+  stands them on shelves. The color `card` is what they are made of.
+- **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
+
+## What is checked
+
+The check looks at every pull request. It stops a theme only for one of these:
+
+- The file is one that Glint reads, and has 512 KB at the most.
+- Every option and every value is one Glint knows. Where a word is misspelt, it says the nearest one.
+- Colors are written as `#rrggbb`.
+- The file is called what the theme is called, and no other theme here has the name.
+- The name, the author, the line and the tags aren't too long, there are five tags at the most, and there is no link in them.
+- Drawings that come with the theme are made of shapes alone: no text, no picture, no style sheet, no link and no script.
+
+It also tells you some things that don't stop a theme:
+
+- Where text would be hard to read. Glint changes such a color until it can be read.
+- What does nothing as it is, such as a strength for a scene there isn't.
+- Drawings of more than 64 KB in all. The list in Glint is without them then, and they come once somebody presses the theme.
+
+## What is turned down
+
+- A theme or a drawing somebody else made, who isn't fine with it being here.
+- A theme that looks the same as one that is here already.
+- A name, an author or a line that insults, advertises, or passes for somebody else.
+- A pull request that changes other things than its theme.
+
+Taste is no reason. Loud themes are welcome.
+
+## If something doesn't work
+
+| What you see | What to do |
+| :--- | :--- |
+| **Settings** has no page called **Themes** | Your Glint is 0.27.0 or older. **Settings**, **About** looks for a newer one |
+| GitHub asks you to sign in | Sign in, or make an account. The page for the new file comes after that |
+| `Ctrl+V` pastes something else | Something was copied since. Press **Share** in Glint again |
+| GitHub says that a file with this name exists | A theme here has that name already. Give yours another one, and share it again |
+| The check has a red cross | Press it. The summary says what has to be changed, and [here is how](#4-what-happens-then) |
+| The check hasn't begun | It waits for somebody to start it, which is needed for your first pull request alone |
+| Your theme was taken in and isn't in the list | Give it a quarter of an hour, then press **Refresh** over the list in Glint |
+
+Something else? [Open an issue](https://github.com/shadijhade/glint-themes/issues), and say how far you came.

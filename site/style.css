@@ -1,0 +1,711 @@
+/* A quiet wall for loud pictures: grays, one font, and hairlines. The previews bring the color. */
+
+:root {
+  color-scheme: light dark;
+  --wall: #f6f6f7;
+  --ink: #1b1b1f;
+  --quiet: #5b5b66;
+  --line: #dcdce2;
+  --field: #fff;
+  --press: #e8e8ec;
+  --edge: rgb(0 0 0 / 0.1);
+  --shade: rgb(20 20 40 / 0.18);
+  --good: #1d6b41;
+  --bad: #b3261e;
+  --text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --side: clamp(1rem, 4vw, 3.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall: #151517;
+    --ink: #ededf1;
+    --quiet: #a3a3ae;
+    --line: #2e2e34;
+    --field: #1e1e22;
+    --press: #2a2a30;
+    --edge: rgb(255 255 255 / 0.12);
+    --shade: rgb(0 0 0 / 0.6);
+    --good: #7fd6a2;
+    --bad: #ff9c94;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 0.9375rem/1.5 var(--text);
+  overflow-wrap: anywhere;
+}
+
+header,
+main,
+footer {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 0 var(--side);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin-bottom: 0.25rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.away {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: var(--side);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.sample {
+  padding: 0.5rem var(--side);
+  background: var(--press);
+  text-align: center;
+}
+
+/* The top of every page. */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font: 600 1.0625rem/1 var(--display);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+nav a {
+  padding-block: 0.375rem;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--ink);
+}
+
+/* What picks the themes to see. */
+
+.picks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.125rem 3rem;
+  align-items: center;
+  margin-block: 1.5rem 2rem;
+}
+
+.search {
+  position: relative;
+}
+
+.search input {
+  width: 20rem;
+  max-width: 100%;
+  height: 2.5rem;
+  padding: 0 0.875rem 0 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+}
+
+.search input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.search input:focus-visible {
+  outline-offset: 0;
+  border-radius: 6px;
+}
+
+.search svg {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.8125rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+}
+
+.choices button {
+  padding-block: 0.25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--quiet);
+}
+
+.choices button:hover {
+  color: var(--ink);
+}
+
+.choices button[aria-pressed='true'] {
+  border-color: currentcolor;
+  color: var(--ink);
+}
+
+.choices small {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A preview. Its corners are those of the window that is drawn in it, however large it is. */
+
+.window {
+  display: block;
+  border-radius: 0.95% / 1.52%;
+  background: var(--press);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 1px 2px var(--shade),
+    0 1.25rem 2.5rem -1.5rem var(--shade);
+}
+
+.window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+/* The wall: each theme with its label under it. The first one is larger, with its label beside it. */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+.theme {
+  position: relative;
+}
+
+.theme .window {
+  margin-bottom: 0.875rem;
+  transition: translate 0.18s ease-out;
+}
+
+.theme:hover .window {
+  translate: 0 -3px;
+}
+
+.theme h2 {
+  margin-bottom: 0.0625rem;
+}
+
+.theme h2 a {
+  text-decoration: none;
+}
+
+/* All of a theme leads to its page. */
+.theme h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.theme:hover h2 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.theme h2 a:focus-visible {
+  outline: none;
+}
+
+.theme:has(:focus-visible) .window {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.about {
+  margin-top: 0.375rem;
+  text-wrap: pretty;
+}
+
+.count {
+  margin-top: 0.375rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: end;
+}
+
+.first .window {
+  margin: 0;
+}
+
+.first h2 {
+  margin-block: 0.125rem 0.25rem;
+  font-size: 2.25rem;
+  letter-spacing: -0.015em;
+}
+
+.first .about {
+  font-size: 1.0625rem;
+}
+
+/* The place that is still free. */
+.free {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  aspect-ratio: 840 / 525;
+  padding: 1rem;
+  border: 1px dashed color-mix(in srgb, var(--quiet) 60%, transparent);
+  border-radius: 4px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.none {
+  grid-column: 1 / -1;
+}
+
+.lost {
+  margin-bottom: 1.5rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.5rem;
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--press);
+}
+
+.button.main {
+  border-color: transparent;
+  background: var(--fill, var(--ink));
+  color: var(--words, var(--wall));
+}
+
+.button.main:hover {
+  filter: brightness(1.08);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: 3rem;
+}
+
+/* A theme's own page. */
+
+.back {
+  display: inline-block;
+  margin-block: 0.75rem 1.25rem;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.page section {
+  margin-top: 2rem;
+}
+
+.page h1 {
+  font-size: 2.25rem;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.page h2 {
+  margin-bottom: 1rem;
+}
+
+.page .modes {
+  margin-top: 1rem;
+}
+
+.label > * + * {
+  margin-top: 1.25rem;
+}
+
+.label .about {
+  font-size: 1.0625rem;
+}
+
+.label .by {
+  margin-top: 0.25rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.tags a {
+  color: var(--quiet);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.steps {
+  counter-reset: step;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.steps li {
+  position: relative;
+  padding-left: 1.5rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  position: absolute;
+  left: 0;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  content: counter(step);
+}
+
+.steps li + li {
+  margin-top: 0.5rem;
+}
+
+.steps b {
+  font-weight: 600;
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+  gap: 1.25rem 0;
+}
+
+.page h3 {
+  margin-block: 0 0.5rem;
+  color: var(--quiet);
+  font: 400 0.8125rem/1.4 var(--text);
+}
+
+.page .colors + h3 {
+  margin-top: 1.5rem;
+}
+
+.colors button {
+  display: block;
+  width: 100%;
+  padding-right: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.swatch {
+  display: block;
+  width: calc(100% + 0.5rem);
+  height: 4rem;
+  margin-bottom: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.colors code {
+  color: var(--quiet);
+  font: 0.8125rem/1.4 var(--mono);
+}
+
+.changes {
+  border-bottom: 1px solid var(--line);
+}
+
+.changes div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  padding-block: 0.4375rem;
+  border-top: 1px solid var(--line);
+}
+
+.changes dt {
+  color: var(--quiet);
+}
+
+.others {
+  margin-top: 4.5rem;
+}
+
+.others > h2 {
+  margin-bottom: 1.25rem;
+}
+
+/* Where one is tried. */
+
+.try {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.try .buttons {
+  margin-top: 1rem;
+}
+
+.try .window + .window {
+  margin-top: 1.5rem;
+}
+
+.try textarea {
+  display: block;
+  width: 100%;
+  height: 34rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  font: 0.8125rem/1.55 var(--mono);
+  tab-size: 2;
+  resize: vertical;
+}
+
+.verdict {
+  margin-block: 1.25rem 0.75rem;
+}
+
+.found li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.found button {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 5rem;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 68rem) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 60rem) {
+  .picks,
+  .page,
+  .try {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search input {
+    width: 100%;
+  }
+}
+
+@media (max-width: 44rem) {
+  .first {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .first h2,
+  .page h1 {
+    font-size: 1.75rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.5rem;
+  }
+
+  header {
+    padding-block: 0.875rem;
+  }
+
+  .picks {
+    gap: 0.875rem;
+    margin-block: 0.75rem 1.5rem;
+  }
+
+  .try textarea {
+    height: 20rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme .window {
+    transition: none;
+  }
+
+  .theme:hover .window {
+    translate: none;
+  }
+}

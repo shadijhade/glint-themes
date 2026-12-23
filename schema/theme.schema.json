@@ -1,0 +1,3940 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://shadijhade.github.io/glint-themes/theme.schema.json",
+  "title": "A theme for Glint",
+  "description": "How Glint looks: its colors, its shapes, and where the parts of its window are.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "glint",
+    "version",
+    "name"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The address of this description, for editors."
+    },
+    "glint": {
+      "const": "theme",
+      "title": "What this is",
+      "description": "Glint knows a theme by this line."
+    },
+    "version": {
+      "const": 1,
+      "title": "Version of the format",
+      "description": "The way this file is written: 1."
+    },
+    "name": {
+      "title": "Name",
+      "description": "What the theme is called. Its file is called the same: \"Paper & Ink\" is paper-ink.json.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "author": {
+      "title": "Author",
+      "description": "Who made it. Any name you like, or leave it out.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "about": {
+      "title": "About",
+      "description": "A line about it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "tags": {
+      "title": "Tags",
+      "description": "Words the theme is found by, in small letters: 5 at the most, each up to 16 characters.",
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16,
+        "pattern": "^[^A-Z.,;:/#@]+$"
+      }
+    },
+    "mode": {
+      "title": "Mode",
+      "description": "The mode the theme is made for. Without it, Glint keeps the mode it has.",
+      "type": "string",
+      "enum": [
+        "dark",
+        "light",
+        "system"
+      ],
+      "enumDescriptions": [
+        "Dark: always dark",
+        "Light: always light",
+        "System: dark or light, as Windows is"
+      ]
+    },
+    "backdrop": {
+      "title": "Backdrop",
+      "description": "The window's material. Without it, Glint keeps the one it has.",
+      "type": "string",
+      "enum": [
+        "mica",
+        "solid"
+      ],
+      "enumDescriptions": [
+        "Mica: Windows 11's Mica, which lets a little of the desktop through",
+        "Solid: one even color"
+      ]
+    },
+    "font": {
+      "title": "Font",
+      "description": "The font of everything but code. Where it isn't installed, Glint's own is used.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "headFont": {
+      "title": "Header font",
+      "description": "The font of the folder's name over its files. Without it, the same as everything else.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "codeFont": {
+      "title": "Code font",
+      "description": "The font of code.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "textWeight": {
+      "title": "Text weight",
+      "description": "How heavy text is.",
+      "type": "string",
+      "enum": [
+        "regular",
+        "semibold",
+        "bold"
+      ],
+      "enumDescriptions": [
+        "Regular: as it is meant",
+        "Semibold: heavier, and what stands out is bold",
+        "Bold: all of it bold"
+      ],
+      "default": "regular"
+    },
+    "stripes": {
+      "title": "Stripes",
+      "description": "Whether every other row of files has a ground.",
+      "type": "boolean",
+      "default": false
+    },
+    "style": {
+      "title": "Style",
+      "description": "Everything else: colors, shapes, and where the parts of the window are.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "title": "Colors in the light",
+          "description": "The colors Glint has in its light mode. Name as many as you like: the others follow from them.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/palette"
+            }
+          ]
+        },
+        "dark": {
+          "title": "Colors in the dark",
+          "description": "The colors Glint has in its dark mode. Name as many as you like: the others follow from them.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/palette"
+            }
+          ]
+        },
+        "corners": {
+          "title": "Corners",
+          "description": "How round corners are.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ],
+          "default": "soft"
+        },
+        "cornerRows": {
+          "title": "Corners of rows",
+          "description": "How round what is selected is, in the list and in the grid. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerTabs": {
+          "title": "Corners of tabs",
+          "description": "How round tabs are. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerControls": {
+          "title": "Corners of buttons",
+          "description": "How round buttons and fields are. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerPanels": {
+          "title": "Corners of menus",
+          "description": "How round menus, dialogs and cards are. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerSheet": {
+          "title": "Corners of the file list",
+          "description": "How round the sheet under the files is. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerBar": {
+          "title": "Corners of the toolbar",
+          "description": "How round the toolbar is. Without it, the same as corners.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "density": {
+          "title": "Row height",
+          "description": "How much air there is in the rows of files, tabs and places.",
+          "type": "string",
+          "enum": [
+            "compact",
+            "regular",
+            "roomy"
+          ],
+          "enumDescriptions": [
+            "Compact: lower rows, so more of them fit",
+            "Regular: as Glint has them",
+            "Roomy: higher rows, with more air"
+          ],
+          "default": "regular"
+        },
+        "glowFrom": {
+          "title": "Color of the light",
+          "description": "What the light behind the window takes its color from.",
+          "type": "string",
+          "enum": [
+            "place",
+            "accent",
+            "own"
+          ],
+          "enumDescriptions": [
+            "The folder: Pictures, Music and the other places each have a color",
+            "The accent color: the highlight color, everywhere",
+            "My own: the color called glow, in \"dark\" and in \"light\""
+          ],
+          "default": "place"
+        },
+        "glowShape": {
+          "title": "Where the light is from",
+          "description": "Where the light behind the window comes from.",
+          "type": "string",
+          "enum": [
+            "corner",
+            "lamp",
+            "horizon",
+            "corners",
+            "whole"
+          ],
+          "enumDescriptions": [
+            "From the sidebar: the corner over the sidebar, thinner along the top",
+            "From above: the middle of the top edge",
+            "From below: the foot of the window",
+            "From two corners: two corners that face each other, each with its own color",
+            "All over: everywhere, from one color to the other"
+          ],
+          "default": "corner"
+        },
+        "glowStrength": {
+          "title": "Strength of the light",
+          "description": "How strong the light behind the window is. 0 is no light, 50 is what Glint has.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "seeThrough": {
+          "title": "Seen through the file list",
+          "description": "How much of what is behind the window is seen through the file list. 0 is nothing, 50 is what Glint has.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "pattern": {
+          "title": "Pattern",
+          "description": "What is drawn on the window, under everything else.",
+          "type": "string",
+          "enum": [
+            "none",
+            "dots",
+            "grid",
+            "lines",
+            "hatch",
+            "crosses",
+            "checks",
+            "waves",
+            "honeycomb",
+            "hills",
+            "stars",
+            "leaves",
+            "confetti",
+            "own"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Dots: rows of dots",
+            "Grid: squared paper",
+            "Scan lines: fine lines across, as an old screen has them",
+            "Hatching: fine slanted lines",
+            "Crosses: small crosses, far apart",
+            "Checks: a chessboard",
+            "Waves: waves, as they are drawn in Japan",
+            "Honeycomb: cells with six sides",
+            "Map of hills: the lines of a map of hills",
+            "Stars: the night sky",
+            "Leaves: leaves",
+            "Confetti: bits of paper in the theme's colors",
+            "Your own: the tile called \"pattern\" in \"drawings\""
+          ],
+          "default": "none"
+        },
+        "patternStrength": {
+          "title": "Strength of the pattern",
+          "description": "How plain the pattern is. 0 is nothing, 50 is what Glint has.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "scene": {
+          "title": "Scene",
+          "description": "A scene drawn behind everything, in the theme's own colors.",
+          "type": "string",
+          "enum": [
+            "none",
+            "peaks",
+            "dunes",
+            "forest",
+            "meadow",
+            "sea",
+            "reef",
+            "clouds",
+            "blossom",
+            "city",
+            "rooftops",
+            "planets",
+            "sunset",
+            "rays",
+            "shapes",
+            "ribbons",
+            "circuit",
+            "own"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Mountains: ranges of mountains, one behind the other",
+            "Dunes: a desert under a low sun",
+            "Forest: pines in the fog",
+            "Meadow: grass, flowers and fireflies",
+            "Sea: waves and a lighthouse",
+            "Reef: fish and corals",
+            "Clouds: round clouds",
+            "Blossom: a branch in flower",
+            "City: a town by night",
+            "Rooftops: a cat on the roofs",
+            "Planets: planets and their paths",
+            "Retro sunset: a sun going down over a grid",
+            "Rays: rays from a corner",
+            "Shapes: circles, arcs and zigzags",
+            "Ribbons: bands that flow",
+            "Circuit board: the paths of a circuit board",
+            "Your own: the drawing called \"scene\" in \"drawings\""
+          ],
+          "default": "none"
+        },
+        "sceneStrength": {
+          "title": "Strength of the scene",
+          "description": "How plain the scene is. 0 is nothing, 70 is what Glint has.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 70
+        },
+        "weather": {
+          "title": "Weather",
+          "description": "What moves behind the parts of the window, while the window is in front.",
+          "type": "string",
+          "enum": [
+            "none",
+            "snow",
+            "rain",
+            "petals",
+            "leaves",
+            "fireflies",
+            "bubbles",
+            "embers",
+            "stars",
+            "code"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Snow: snow",
+            "Rain: rain",
+            "Petals: petals in the wind",
+            "Falling leaves: leaves in the wind",
+            "Fireflies: fireflies",
+            "Bubbles: bubbles that rise",
+            "Embers: sparks of a fire",
+            "Twinkling stars: stars that twinkle",
+            "Falling code: letters that fall, as on an old terminal"
+          ],
+          "default": "none"
+        },
+        "weatherStrength": {
+          "title": "Strength of the weather",
+          "description": "How much of the weather there is. 0 is nothing, 50 is what Glint has.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "film": {
+          "title": "Film",
+          "description": "What lies over the whole window.",
+          "type": "string",
+          "enum": [
+            "none",
+            "scan",
+            "grain",
+            "vignette"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Old screen: the lines of an old screen",
+            "Grain: the grain of paper and film",
+            "Dark edges: darker toward the edges"
+          ],
+          "default": "none"
+        },
+        "lines": {
+          "title": "Lines",
+          "description": "How plain the lines between the parts of the window are.",
+          "type": "string",
+          "enum": [
+            "none",
+            "soft",
+            "clear",
+            "bold"
+          ],
+          "enumDescriptions": [
+            "None: no lines",
+            "Soft: as Glint has them",
+            "Clear: plain to see",
+            "Bold: in the text color"
+          ],
+          "default": "soft"
+        },
+        "depth": {
+          "title": "Shadows",
+          "description": "How far what floats stands off the window.",
+          "type": "string",
+          "enum": [
+            "none",
+            "soft",
+            "deep",
+            "hard"
+          ],
+          "enumDescriptions": [
+            "No shadows: no shadows",
+            "Soft: as Glint has them",
+            "Deep: wide shadows",
+            "Hard: shadows with an edge, as a print has that is stuck on"
+          ],
+          "default": "soft"
+        },
+        "marks": {
+          "title": "Selected items",
+          "description": "What marks what is selected, and the tab and the place you are in.",
+          "type": "string",
+          "enum": [
+            "fill",
+            "solid",
+            "outline",
+            "line"
+          ],
+          "enumDescriptions": [
+            "Fill: one even fill",
+            "Full color: the whole color, with what is written on it in one that reads there",
+            "Outline: an outline",
+            "Line at the edge: a line at the edge"
+          ],
+          "default": "fill"
+        },
+        "rows": {
+          "title": "Rows",
+          "description": "What the rows of files look like.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "ruled",
+            "cards"
+          ],
+          "enumDescriptions": [
+            "Plain: plain rows",
+            "Lines between: a line under each row",
+            "Cards: each row a card"
+          ],
+          "default": "plain"
+        },
+        "tiles": {
+          "title": "Tiles",
+          "description": "What the tiles of the grid look like.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "card",
+            "polaroid",
+            "shelf"
+          ],
+          "enumDescriptions": [
+            "Plain: pictures with their names under them",
+            "Cards: each on a card",
+            "Prints: each a print with a white edge",
+            "Shelves: in rows on shelves"
+          ],
+          "default": "plain"
+        },
+        "motion": {
+          "title": "Motion",
+          "description": "How things come, go and turn.",
+          "type": "string",
+          "enum": [
+            "quick",
+            "usual",
+            "slow",
+            "springy"
+          ],
+          "enumDescriptions": [
+            "Quick: in half the time",
+            "Usual: as Glint has it",
+            "Slow: with more time",
+            "Springy: a little past where they go, and back"
+          ],
+          "default": "usual"
+        },
+        "icons": {
+          "title": "Icons",
+          "description": "How folders, files and places are drawn.",
+          "type": "string",
+          "enum": [
+            "glint",
+            "flat",
+            "line",
+            "glass",
+            "block",
+            "pixel",
+            "sketch",
+            "neon"
+          ],
+          "enumDescriptions": [
+            "Glint: as Glint draws them",
+            "Flat: plain shapes",
+            "Outline: outlines",
+            "Glass: bright glass",
+            "Block: thick lines and hard shadows",
+            "Pixels: large pixels",
+            "Sketch: drawn by hand",
+            "Neon: glowing tubes"
+          ],
+          "default": "glint"
+        },
+        "tones": {
+          "title": "Colors of the icons",
+          "description": "What colors the pictures of files and places have.",
+          "type": "string",
+          "enum": [
+            "kinds",
+            "pastel",
+            "muted",
+            "two",
+            "one",
+            "ink"
+          ],
+          "enumDescriptions": [
+            "Each kind its own: each kind of file its own color",
+            "Pastel: each kind its own, light and soft",
+            "Muted: each kind its own, nearly gray",
+            "Two colors: folders in their color, all else in the highlight color",
+            "One color: all in the color of folders",
+            "The text color: all in the text color"
+          ],
+          "default": "kinds"
+        },
+        "names": {
+          "title": "Colors of the names",
+          "description": "What color the names of files are written in.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "folders",
+            "kinds"
+          ],
+          "enumDescriptions": [
+            "The text color: the text color",
+            "Folders in color: folders in the color of folders",
+            "All in color: each in the color of its kind"
+          ],
+          "default": "plain"
+        },
+        "strokes": {
+          "title": "Signs",
+          "description": "How the small signs on buttons and in menus are drawn.",
+          "type": "string",
+          "enum": [
+            "thin",
+            "regular",
+            "thick",
+            "sharp"
+          ],
+          "enumDescriptions": [
+            "Thin: thin lines",
+            "Regular: as Glint has them",
+            "Thick: thick lines",
+            "Sharp: corners instead of round ends"
+          ],
+          "default": "regular"
+        },
+        "sheet": {
+          "title": "File list",
+          "description": "What the files lie on.",
+          "type": "string",
+          "enum": [
+            "joined",
+            "card",
+            "islands",
+            "open"
+          ],
+          "enumDescriptions": [
+            "Part of the window: a sheet that goes to the edges of the window",
+            "Card: a card, with the window round it",
+            "Islands: the files, the sidebar and the preview each on a card",
+            "None: nothing: the files are on the window itself"
+          ],
+          "default": "joined"
+        },
+        "buttons": {
+          "title": "The window's buttons",
+          "description": "The buttons that minimize, maximize and close the window.",
+          "type": "string",
+          "enum": [
+            "windows",
+            "dots"
+          ],
+          "enumDescriptions": [
+            "Like Windows: as Windows has them",
+            "Dots: three dots"
+          ],
+          "default": "windows"
+        },
+        "head": {
+          "title": "Header size",
+          "description": "How large the head over the files is: the folder's picture and its name.",
+          "type": "string",
+          "enum": [
+            "hidden",
+            "small",
+            "regular",
+            "large",
+            "huge",
+            "poster"
+          ],
+          "enumDescriptions": [
+            "Hidden: no head",
+            "Small: one line",
+            "Regular: as Glint has it",
+            "Large: larger",
+            "Huge: a title page",
+            "As on a poster: a poster: the name as large as there is room for"
+          ],
+          "default": "regular"
+        },
+        "headAlign": {
+          "title": "Place of the name",
+          "description": "Where the folder's name is in the head.",
+          "type": "string",
+          "enum": [
+            "start",
+            "center"
+          ],
+          "enumDescriptions": [
+            "In line with the files: where the rows under it begin",
+            "In the middle: in the middle, as a title page has it"
+          ],
+          "default": "start"
+        },
+        "headCase": {
+          "title": "Letters of the name",
+          "description": "How the folder's name is written in the head.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "upper",
+            "lower"
+          ],
+          "enumDescriptions": [
+            "As it is: as it is",
+            "Capitals: IN CAPITALS",
+            "Small letters: in small letters"
+          ],
+          "default": "plain"
+        },
+        "headWeight": {
+          "title": "Weight of the name",
+          "description": "How heavy the folder's name is in the head.",
+          "type": "string",
+          "enum": [
+            "thin",
+            "regular",
+            "semibold",
+            "heavy"
+          ],
+          "enumDescriptions": [
+            "Thin: thin",
+            "Regular: as text is",
+            "Semibold: as Glint has it",
+            "Heavy: as heavy as the font gets"
+          ],
+          "default": "semibold"
+        },
+        "headCover": {
+          "title": "Behind the head",
+          "description": "What is behind the head.",
+          "type": "string",
+          "enum": [
+            "none",
+            "wash",
+            "block",
+            "card",
+            "scene"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "A wash of color: the color of the place, gone before the files begin",
+            "A block of color: a block of the color called head, or of the highlight color, from one side of the files to the other",
+            "A card of color: a card of that color that lies on the files",
+            "The scene: the drawing called \"head\", or else the scene, here and not behind the window (a wash of color where there is neither)"
+          ],
+          "default": "none"
+        },
+        "headPicture": {
+          "title": "Folder picture",
+          "description": "Whether the folder's picture is beside its name.",
+          "type": "boolean",
+          "default": true
+        },
+        "headChips": {
+          "title": "Folder facts",
+          "description": "Whether the head counts each kind of file.",
+          "type": "boolean",
+          "default": true
+        },
+        "headBand": {
+          "title": "Band of color",
+          "description": "Whether there is a band under the head with the share of each kind of file.",
+          "type": "boolean",
+          "default": true
+        },
+        "tabs": {
+          "title": "Tabs",
+          "description": "Where the open tabs are.",
+          "type": "string",
+          "enum": [
+            "sidebar",
+            "top",
+            "folder"
+          ],
+          "enumDescriptions": [
+            "In the sidebar: a list at the top of the sidebar",
+            "On top: a row over the files",
+            "Folder tabs: a row over the files, the open one a part of the sheet, as the tabs of paper folders are"
+          ],
+          "default": "sidebar"
+        },
+        "sidebar": {
+          "title": "Side of the sidebar",
+          "description": "The side of the window the sidebar is on. In a language read from the right, the other way round.",
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ],
+          "enumDescriptions": [
+            "Left: on the left",
+            "Right: on the right"
+          ],
+          "default": "start"
+        },
+        "bar": {
+          "title": "Toolbar position",
+          "description": "The edge of the files the toolbar is at.",
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "enumDescriptions": [
+            "Top: over the files",
+            "Bottom: under the files"
+          ],
+          "default": "bottom"
+        },
+        "barAlign": {
+          "title": "Toolbar alignment",
+          "description": "Where the toolbar is along that edge. In a language read from the right, the other way round.",
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ],
+          "enumDescriptions": [
+            "Left: on the left",
+            "Middle: in the middle",
+            "Right: on the right"
+          ],
+          "default": "center"
+        },
+        "barWords": {
+          "title": "Toolbar words",
+          "description": "What the toolbar's buttons say.",
+          "type": "string",
+          "enum": [
+            "auto",
+            "icons"
+          ],
+          "enumDescriptions": [
+            "Icons and words: words while there is room",
+            "Icons only: signs alone"
+          ],
+          "default": "auto"
+        },
+        "barShape": {
+          "title": "Toolbar shape",
+          "description": "What the toolbar looks like.",
+          "type": "string",
+          "enum": [
+            "floating",
+            "flat",
+            "strip"
+          ],
+          "enumDescriptions": [
+            "Floating: an island that floats",
+            "Flat: a part of the window: no fill, no outline, no shadow",
+            "Full width: a strip from one side of the files to the other"
+          ],
+          "default": "floating"
+        },
+        "barFill": {
+          "title": "Toolbar color",
+          "description": "What the toolbar is filled with, where the colors have none called toolbar.",
+          "type": "string",
+          "enum": [
+            "panel",
+            "ink",
+            "accent"
+          ],
+          "enumDescriptions": [
+            "Like menus: the color of menus",
+            "The text color: the text color, with its words in the color of the file list",
+            "The accent color: the highlight color"
+          ],
+          "default": "panel"
+        },
+        "barHides": {
+          "title": "Left out of the toolbar",
+          "description": "The parts the toolbar is without. They stay in the toolbar's menus, or have a key.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "new",
+              "paste",
+              "tools",
+              "views",
+              "disk",
+              "palette",
+              "switches"
+            ],
+            "enumDescriptions": [
+              "New folder: New folder and the New menu",
+              "Paste: Paste",
+              "Tools: the Tools menu",
+              "List and grid: list, grid and columns",
+              "Disk usage: Disk usage and Folder sizes",
+              "Command palette: the command palette",
+              "Switches: hidden items, the preview, two panes and the others"
+            ]
+          },
+          "default": []
+        },
+        "address": {
+          "title": "Address field",
+          "description": "What the address field looks like.",
+          "type": "string",
+          "enum": [
+            "box",
+            "pill",
+            "line",
+            "plain"
+          ],
+          "enumDescriptions": [
+            "Box: a box",
+            "Pill: a pill",
+            "Line: words over a line",
+            "Plain: words on the window"
+          ],
+          "default": "box"
+        },
+        "emblem": {
+          "title": "Sign of the window",
+          "description": "What is in the place of Glint's own mark in the title bar.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
+        },
+        "folderSign": {
+          "title": "Sign on folders",
+          "description": "What is on every folder that has no sign of its own, wherever folders are drawn large.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
+        },
+        "mirrors": {
+          "title": "Mirrored in Arabic",
+          "description": "What looks the other way in a language that is read from the right, where the window itself is mirrored. What has a place is on the other side there in any case.",
+          "type": "string",
+          "enum": [
+            "scenes",
+            "all",
+            "none"
+          ],
+          "enumDescriptions": [
+            "Scenes: the scene, and what is behind the head",
+            "Scenes and stickers: those, and the stickers",
+            "Nothing: nothing: for drawings with words in them"
+          ],
+          "default": "scenes"
+        },
+        "stickers": {
+          "title": "Stickers",
+          "description": "What is stuck on the window, from the back to the front: 24 at the most.",
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/definitions/sticker"
+          },
+          "default": []
+        },
+        "drawings": {
+          "title": "Drawings",
+          "description": "Drawings of the theme's own, each the text of an SVG under its name: 64 at the most, each up to 64 KB.",
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "properties": {
+            "scene": {
+              "description": "The scene behind the window, where scene is \"own\".",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "scene-dark": {
+              "description": "The scene behind the window, where scene is \"own\": in the dark.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "scene-light": {
+              "description": "The scene behind the window, where scene is \"own\": in the light.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "head": {
+              "description": "What is behind the head, where headCover is \"scene\": about 20 times as wide as it is high.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "head-dark": {
+              "description": "What is behind the head, where headCover is \"scene\": about 20 times as wide as it is high: in the dark.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "head-light": {
+              "description": "What is behind the head, where headCover is \"scene\": about 20 times as wide as it is high: in the light.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "pattern": {
+              "description": "The tile of the pattern, where pattern is \"own\".",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "pattern-dark": {
+              "description": "The tile of the pattern, where pattern is \"own\": in the dark.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "pattern-light": {
+              "description": "The tile of the pattern, where pattern is \"own\": in the light.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder": {
+              "description": "Folders.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-home": {
+              "description": "Folders: home alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-desktop": {
+              "description": "Folders: desktop alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-documents": {
+              "description": "Folders: documents alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-downloads": {
+              "description": "Folders: downloads alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-pictures": {
+              "description": "Folders: pictures alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-music": {
+              "description": "Folders: music alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-videos": {
+              "description": "Folders: videos alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file": {
+              "description": "Files.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-image": {
+              "description": "Files: image alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-video": {
+              "description": "Files: video alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-audio": {
+              "description": "Files: audio alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-text": {
+              "description": "Files: text alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-sheet": {
+              "description": "Files: sheet alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-slides": {
+              "description": "Files: slides alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-book": {
+              "description": "Files: book alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-archive": {
+              "description": "Files: archive alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-code": {
+              "description": "Files: code alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-data": {
+              "description": "Files: data alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-script": {
+              "description": "Files: script alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-settings": {
+              "description": "Files: settings alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-font": {
+              "description": "Files: font alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-database": {
+              "description": "Files: database alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-disc": {
+              "description": "Files: disc alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-key": {
+              "description": "Files: key alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-link": {
+              "description": "Files: link alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "file-app": {
+              "description": "Files: app alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place": {
+              "description": "The signs of places, in the sidebar and on tabs.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-home": {
+              "description": "The signs of places, in the sidebar and on tabs: home alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-pc": {
+              "description": "The signs of places, in the sidebar and on tabs: pc alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-desktop": {
+              "description": "The signs of places, in the sidebar and on tabs: desktop alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-documents": {
+              "description": "The signs of places, in the sidebar and on tabs: documents alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-downloads": {
+              "description": "The signs of places, in the sidebar and on tabs: downloads alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-pictures": {
+              "description": "The signs of places, in the sidebar and on tabs: pictures alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-music": {
+              "description": "The signs of places, in the sidebar and on tabs: music alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-videos": {
+              "description": "The signs of places, in the sidebar and on tabs: videos alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-recent": {
+              "description": "The signs of places, in the sidebar and on tabs: recent alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-gallery": {
+              "description": "The signs of places, in the sidebar and on tabs: gallery alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-search": {
+              "description": "The signs of places, in the sidebar and on tabs: search alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-workspaces": {
+              "description": "The signs of places, in the sidebar and on tabs: workspaces alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-drive": {
+              "description": "The signs of places, in the sidebar and on tabs: drive alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-usb": {
+              "description": "The signs of places, in the sidebar and on tabs: usb alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-network": {
+              "description": "The signs of places, in the sidebar and on tabs: network alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-disc": {
+              "description": "The signs of places, in the sidebar and on tabs: disc alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-cloud": {
+              "description": "The signs of places, in the sidebar and on tabs: cloud alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-linux": {
+              "description": "The signs of places, in the sidebar and on tabs: linux alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-bin": {
+              "description": "The signs of places, in the sidebar and on tabs: bin alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/drawing"
+          },
+          "default": {}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "color": {
+      "type": "string",
+      "format": "color-hex",
+      "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+    },
+    "fill": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/color"
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}) to #([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})( at ([0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?$",
+          "description": "A color that goes to another. The number is the way it goes, round the clock: 0 is up, 90 to the right, 180 down.",
+          "examples": [
+            "#1b1030 to #ff4d8d",
+            "#1b1030 to #ff4d8d at 90"
+          ]
+        }
+      ]
+    },
+    "motif": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "a-arrow-down",
+            "a-arrow-up",
+            "a-large-small",
+            "accessibility",
+            "activity",
+            "ad",
+            "air-vent",
+            "airplay",
+            "alarm-clock-check",
+            "alarm-clock-minus",
+            "alarm-clock-off",
+            "alarm-clock-plus",
+            "alarm-clock",
+            "alarm-smoke",
+            "album",
+            "align-center-horizontal",
+            "align-center-vertical",
+            "align-end-horizontal",
+            "align-end-vertical",
+            "align-horizontal-distribute-center",
+            "align-horizontal-distribute-end",
+            "align-horizontal-distribute-start",
+            "align-horizontal-justify-center",
+            "align-horizontal-justify-end",
+            "align-horizontal-justify-start",
+            "align-horizontal-space-around",
+            "align-horizontal-space-between",
+            "align-start-horizontal",
+            "align-start-vertical",
+            "align-vertical-distribute-center",
+            "align-vertical-distribute-end",
+            "align-vertical-distribute-start",
+            "align-vertical-justify-center",
+            "align-vertical-justify-end",
+            "align-vertical-justify-start",
+            "align-vertical-space-around",
+            "align-vertical-space-between",
+            "ambulance",
+            "ampersand",
+            "ampersands",
+            "amphora",
+            "anchor",
+            "angle",
+            "antenna",
+            "anvil",
+            "aperture",
+            "app-window-mac",
+            "app-window",
+            "apple",
+            "archive-restore",
+            "archive-x",
+            "archive",
+            "armchair",
+            "arrow-big-down-dash",
+            "arrow-big-down",
+            "arrow-big-left-dash",
+            "arrow-big-left",
+            "arrow-big-right-dash",
+            "arrow-big-right",
+            "arrow-big-up-dash",
+            "arrow-big-up",
+            "arrow-down-0-1",
+            "arrow-down-1-0",
+            "arrow-down-a-z",
+            "arrow-down-from-line",
+            "arrow-down-left",
+            "arrow-down-narrow-wide",
+            "arrow-down-right",
+            "arrow-down-to-dot",
+            "arrow-down-to-line",
+            "arrow-down-up",
+            "arrow-down-wide-narrow",
+            "arrow-down-z-a",
+            "arrow-down",
+            "arrow-left-from-line",
+            "arrow-left-right",
+            "arrow-left-to-line",
+            "arrow-left",
+            "arrow-right-from-line",
+            "arrow-right-left",
+            "arrow-right-to-line",
+            "arrow-right",
+            "arrow-up-0-1",
+            "arrow-up-1-0",
+            "arrow-up-a-z",
+            "arrow-up-down",
+            "arrow-up-from-dot",
+            "arrow-up-from-line",
+            "arrow-up-left",
+            "arrow-up-narrow-wide",
+            "arrow-up-right",
+            "arrow-up-to-line",
+            "arrow-up-wide-narrow",
+            "arrow-up-z-a",
+            "arrow-up",
+            "arrows-up-from-line",
+            "asterisk",
+            "astroid",
+            "at-sign",
+            "atom",
+            "audio-lines-off",
+            "audio-lines-x",
+            "audio-lines",
+            "audio-waveform",
+            "award",
+            "axe",
+            "axis-3d",
+            "baby",
+            "backpack",
+            "badge-alert",
+            "badge-cent",
+            "badge-check",
+            "badge-dollar-sign",
+            "badge-euro",
+            "badge-indian-rupee",
+            "badge-info",
+            "badge-japanese-yen",
+            "badge-minus",
+            "badge-percent",
+            "badge-plus",
+            "badge-pound-sterling",
+            "badge-question-mark",
+            "badge-russian-ruble",
+            "badge-swiss-franc",
+            "badge-turkish-lira",
+            "badge-x",
+            "badge",
+            "baggage-claim",
+            "balloon",
+            "ban",
+            "banana",
+            "bandage",
+            "banknote-arrow-down",
+            "banknote-arrow-up",
+            "banknote-check",
+            "banknote-x",
+            "banknote",
+            "barcode",
+            "barrel",
+            "baseline",
+            "bath",
+            "battery-charging",
+            "battery-full",
+            "battery-low",
+            "battery-medium",
+            "battery-plus",
+            "battery-warning",
+            "battery",
+            "beaker",
+            "bean-off",
+            "bean",
+            "bed-double",
+            "bed-single",
+            "bed",
+            "beef-off",
+            "beef",
+            "beer-off",
+            "beer",
+            "bell-check",
+            "bell-dot",
+            "bell-electric",
+            "bell-minus",
+            "bell-off",
+            "bell-plus",
+            "bell-ring",
+            "bell",
+            "between-horizontal-end",
+            "between-horizontal-start",
+            "between-vertical-end",
+            "between-vertical-start",
+            "biceps-flexed",
+            "bike",
+            "binary",
+            "binoculars",
+            "biohazard",
+            "bird",
+            "birdhouse",
+            "bitcoin",
+            "blend",
+            "blender",
+            "blinds",
+            "blocks",
+            "bluetooth-connected",
+            "bluetooth-off",
+            "bluetooth-searching",
+            "bluetooth",
+            "bold",
+            "bolt",
+            "bomb",
+            "bone-fracture",
+            "bone",
+            "book-a",
+            "book-alert",
+            "book-audio",
+            "book-check",
+            "book-copy",
+            "book-dashed",
+            "book-down",
+            "book-headphones",
+            "book-heart",
+            "book-image",
+            "book-key",
+            "book-lock",
+            "book-marked",
+            "book-minus",
+            "book-open-check",
+            "book-open-text",
+            "book-open",
+            "book-plus",
+            "book-search",
+            "book-text",
+            "book-type",
+            "book-up-2",
+            "book-up",
+            "book-user",
+            "book-x",
+            "book",
+            "bookmark-check",
+            "bookmark-minus",
+            "bookmark-off",
+            "bookmark-plus",
+            "bookmark-x",
+            "bookmark",
+            "boom-box",
+            "bot-message-square",
+            "bot-off",
+            "bot",
+            "bottle-wine",
+            "bow-arrow",
+            "box",
+            "boxes",
+            "braces",
+            "brackets",
+            "brain-circuit",
+            "brain-cog",
+            "brain",
+            "brick-wall-fire",
+            "brick-wall-shield",
+            "brick-wall",
+            "bridge",
+            "briefcase-business",
+            "briefcase-conveyor-belt",
+            "briefcase-medical",
+            "briefcase",
+            "bring-to-front",
+            "broccoli",
+            "broom-sparkles",
+            "broom",
+            "brush-cleaning",
+            "brush",
+            "bubbles",
+            "bug-off",
+            "bug-play",
+            "bug",
+            "building-2",
+            "building",
+            "bus-front",
+            "bus",
+            "cable-car",
+            "cable",
+            "cake-slice",
+            "cake",
+            "calculator",
+            "calendar-1",
+            "calendar-arrow-down",
+            "calendar-arrow-up",
+            "calendar-check-2",
+            "calendar-check",
+            "calendar-clock",
+            "calendar-cog",
+            "calendar-days",
+            "calendar-fold",
+            "calendar-heart",
+            "calendar-minus-2",
+            "calendar-minus",
+            "calendar-off",
+            "calendar-plus-2",
+            "calendar-plus",
+            "calendar-range",
+            "calendar-search",
+            "calendar-sync",
+            "calendar-x-2",
+            "calendar-x",
+            "calendar",
+            "calendars",
+            "camera-off",
+            "camera",
+            "can-soda",
+            "can",
+            "candy-cane",
+            "candy-off",
+            "candy",
+            "cannabis-off",
+            "cannabis",
+            "captions-off",
+            "captions",
+            "car-battery",
+            "car-front",
+            "car-taxi-front",
+            "car",
+            "caravan",
+            "card-sim",
+            "carrot",
+            "carton-off",
+            "carton",
+            "case-lower",
+            "case-sensitive",
+            "case-upper",
+            "cassette-tape",
+            "cast",
+            "castle",
+            "cat",
+            "cctv-off",
+            "cctv",
+            "chart-area",
+            "chart-bar-big",
+            "chart-bar-decreasing",
+            "chart-bar-increasing",
+            "chart-bar-stacked",
+            "chart-bar",
+            "chart-candlestick",
+            "chart-column-big",
+            "chart-column-decreasing",
+            "chart-column-increasing",
+            "chart-column-stacked",
+            "chart-column",
+            "chart-gantt",
+            "chart-line",
+            "chart-network",
+            "chart-no-axes-column-decreasing",
+            "chart-no-axes-column-increasing",
+            "chart-no-axes-column",
+            "chart-no-axes-combined",
+            "chart-no-axes-gantt",
+            "chart-pie",
+            "chart-scatter",
+            "chart-spline",
+            "check-check",
+            "check-line",
+            "check",
+            "chef-hat",
+            "cherry",
+            "chess-bishop",
+            "chess-king",
+            "chess-knight",
+            "chess-pawn",
+            "chess-queen",
+            "chess-rook",
+            "chevron-down",
+            "chevron-first",
+            "chevron-last",
+            "chevron-left",
+            "chevron-right",
+            "chevron-up",
+            "chevrons-down-up",
+            "chevrons-down",
+            "chevrons-left-right-ellipsis",
+            "chevrons-left-right",
+            "chevrons-left",
+            "chevrons-right-left",
+            "chevrons-right",
+            "chevrons-up-down",
+            "chevrons-up",
+            "church",
+            "cigarette-off",
+            "cigarette",
+            "circle-alert",
+            "circle-arrow-down",
+            "circle-arrow-left",
+            "circle-arrow-out-down-left",
+            "circle-arrow-out-down-right",
+            "circle-arrow-out-up-left",
+            "circle-arrow-out-up-right",
+            "circle-arrow-right",
+            "circle-arrow-up",
+            "circle-check-big",
+            "circle-check",
+            "circle-chevron-down",
+            "circle-chevron-left",
+            "circle-chevron-right",
+            "circle-chevron-up",
+            "circle-dashed-check",
+            "circle-dashed",
+            "circle-divide",
+            "circle-dollar-sign",
+            "circle-dot-dashed",
+            "circle-dot",
+            "circle-ellipsis",
+            "circle-equal",
+            "circle-euro",
+            "circle-fading-arrow-up",
+            "circle-fading-plus",
+            "circle-gauge",
+            "circle-minus",
+            "circle-off",
+            "circle-parking-off",
+            "circle-parking",
+            "circle-pause",
+            "circle-percent",
+            "circle-pile",
+            "circle-play",
+            "circle-plus",
+            "circle-pound-sterling",
+            "circle-power",
+            "circle-question-mark",
+            "circle-slash-2",
+            "circle-slash",
+            "circle-small",
+            "circle-star",
+            "circle-stop",
+            "circle-user-round",
+            "circle-user",
+            "circle-x",
+            "circle",
+            "circuit-board",
+            "citrus",
+            "clapperboard",
+            "clipboard-check",
+            "clipboard-clock",
+            "clipboard-copy",
+            "clipboard-list",
+            "clipboard-minus",
+            "clipboard-paste",
+            "clipboard-pen-line",
+            "clipboard-pen",
+            "clipboard-plus",
+            "clipboard-type",
+            "clipboard-x",
+            "clipboard",
+            "clock-1",
+            "clock-10",
+            "clock-11",
+            "clock-12",
+            "clock-2",
+            "clock-3",
+            "clock-4",
+            "clock-5",
+            "clock-6",
+            "clock-7",
+            "clock-8",
+            "clock-9",
+            "clock-alert",
+            "clock-arrow-down",
+            "clock-arrow-left",
+            "clock-arrow-right",
+            "clock-arrow-up",
+            "clock-check",
+            "clock-fading",
+            "clock-plus",
+            "clock",
+            "close",
+            "closed-caption",
+            "cloud-alert",
+            "cloud-backup",
+            "cloud-check",
+            "cloud-cog",
+            "cloud-download",
+            "cloud-drizzle",
+            "cloud-fog",
+            "cloud-hail",
+            "cloud-lightning",
+            "cloud-moon-rain",
+            "cloud-moon",
+            "cloud-off",
+            "cloud-rain-wind",
+            "cloud-rain",
+            "cloud-snow",
+            "cloud-sun-rain",
+            "cloud-sun",
+            "cloud-sync",
+            "cloud-upload",
+            "cloud",
+            "cloudy",
+            "clover",
+            "club",
+            "code-xml",
+            "code",
+            "coffee",
+            "cog",
+            "coins",
+            "columns-2",
+            "columns-3-cog",
+            "columns-3",
+            "columns-4",
+            "combine",
+            "command",
+            "compass",
+            "component",
+            "computer",
+            "concierge-bell",
+            "cone",
+            "construction",
+            "contact-round",
+            "contact",
+            "container",
+            "contrast",
+            "cookie",
+            "cooking-pot",
+            "copy-check",
+            "copy-minus",
+            "copy-plus",
+            "copy-slash",
+            "copy-x",
+            "copy",
+            "copyleft",
+            "copyright",
+            "corner-down-left",
+            "corner-down-right",
+            "corner-left-down",
+            "corner-left-up",
+            "corner-right-down",
+            "corner-right-up",
+            "corner-up-left",
+            "corner-up-right",
+            "cpu",
+            "creative-commons",
+            "credit-card-check",
+            "credit-card-minus",
+            "credit-card-plus",
+            "credit-card-reader",
+            "credit-card-x",
+            "credit-card",
+            "croissant",
+            "crop",
+            "cross",
+            "crosshair",
+            "crown",
+            "cuboid",
+            "cup-soda",
+            "currency",
+            "cylinder",
+            "dam",
+            "dash",
+            "database-arrow-down",
+            "database-arrow-up",
+            "database-backup",
+            "database-check",
+            "database-minus",
+            "database-plus",
+            "database-search",
+            "database-x",
+            "database-zap",
+            "database",
+            "decimals-arrow-left",
+            "decimals-arrow-right",
+            "delete",
+            "dessert",
+            "diameter",
+            "diamond-minus",
+            "diamond-percent",
+            "diamond-plus",
+            "diamond",
+            "dice-1",
+            "dice-2",
+            "dice-3",
+            "dice-4",
+            "dice-5",
+            "dice-6",
+            "dices",
+            "diff",
+            "disc-2",
+            "disc-3",
+            "disc-album",
+            "disc",
+            "divide",
+            "dna-off",
+            "dna",
+            "dock",
+            "dog",
+            "dollar-sign",
+            "dome",
+            "donut",
+            "door-closed-locked",
+            "door-closed",
+            "door-open",
+            "door-stairwell",
+            "dot",
+            "download",
+            "drafting-compass",
+            "drama",
+            "drill",
+            "drone",
+            "droplet-off",
+            "droplet",
+            "droplets",
+            "drum",
+            "drumstick",
+            "dumbbell",
+            "ear-off",
+            "ear",
+            "earth-lock",
+            "earth",
+            "eclipse",
+            "egg-fried",
+            "egg-off",
+            "egg",
+            "eject",
+            "ellipse",
+            "ellipsis-vertical",
+            "ellipsis",
+            "engine",
+            "equal-approximately-not",
+            "equal-approximately",
+            "equal-not",
+            "equal",
+            "eraser",
+            "ethernet-port",
+            "euro",
+            "ev-charger",
+            "expand",
+            "external-link",
+            "eye-closed",
+            "eye-dashed",
+            "eye-off",
+            "eye",
+            "face-angry",
+            "face-expressionless",
+            "face-grinning",
+            "face-neutral",
+            "face-slightly-frowning",
+            "face-slightly-smiling-plus",
+            "face-slightly-smiling",
+            "factory",
+            "fan",
+            "fast-forward",
+            "feather",
+            "fence",
+            "ferris-wheel",
+            "file-archive",
+            "file-axis-3d",
+            "file-badge",
+            "file-box",
+            "file-braces-corner",
+            "file-braces",
+            "file-chart-column-increasing",
+            "file-chart-column",
+            "file-chart-line",
+            "file-chart-pie",
+            "file-check-corner",
+            "file-check",
+            "file-clock",
+            "file-code-corner",
+            "file-code",
+            "file-cog",
+            "file-diff",
+            "file-digit",
+            "file-down",
+            "file-exclamation-point",
+            "file-headphone",
+            "file-heart",
+            "file-image",
+            "file-input",
+            "file-key",
+            "file-lock",
+            "file-minus-corner",
+            "file-minus",
+            "file-music",
+            "file-output",
+            "file-pen-line",
+            "file-pen",
+            "file-play",
+            "file-plus-corner",
+            "file-plus",
+            "file-question-mark",
+            "file-scan",
+            "file-search-corner",
+            "file-search",
+            "file-signal",
+            "file-sliders",
+            "file-spreadsheet",
+            "file-stack",
+            "file-symlink",
+            "file-terminal",
+            "file-text",
+            "file-type-corner",
+            "file-type",
+            "file-up",
+            "file-user",
+            "file-video-camera",
+            "file-volume",
+            "file-x-corner",
+            "file-x",
+            "file",
+            "files",
+            "film",
+            "fingerprint-pattern",
+            "fire-extinguisher",
+            "fish-off",
+            "fish-symbol",
+            "fish",
+            "fishing-hook",
+            "fishing-rod",
+            "flag-off",
+            "flag-triangle-left",
+            "flag-triangle-right",
+            "flag",
+            "flame-kindling",
+            "flame",
+            "flashlight-off",
+            "flashlight",
+            "flask-conical-off",
+            "flask-conical",
+            "flask-round",
+            "flip-horizontal-2",
+            "flip-vertical-2",
+            "flower-2",
+            "flower",
+            "focus",
+            "fold-horizontal",
+            "fold-vertical",
+            "folder-archive",
+            "folder-bookmark",
+            "folder-check",
+            "folder-clock",
+            "folder-closed",
+            "folder-code",
+            "folder-cog",
+            "folder-dot",
+            "folder-down",
+            "folder-git-2",
+            "folder-git",
+            "folder-heart",
+            "folder-input",
+            "folder-kanban",
+            "folder-key",
+            "folder-lock",
+            "folder-minus",
+            "folder-open-dot",
+            "folder-open",
+            "folder-output",
+            "folder-pen",
+            "folder-plus",
+            "folder-root",
+            "folder-search-2",
+            "folder-search",
+            "folder-symlink",
+            "folder-sync",
+            "folder-tree",
+            "folder-up",
+            "folder-x",
+            "folder",
+            "folders",
+            "footprints",
+            "forklift",
+            "form",
+            "forward",
+            "frame",
+            "fuel",
+            "fullscreen",
+            "funnel-plus",
+            "funnel-x",
+            "funnel",
+            "galaxy",
+            "gallery-horizontal-end",
+            "gallery-horizontal",
+            "gallery-thumbnails",
+            "gallery-vertical-end",
+            "gallery-vertical",
+            "gamepad-2",
+            "gamepad-directional",
+            "gamepad",
+            "gap-horizontal",
+            "gap-vertical",
+            "gauge",
+            "gavel",
+            "gem",
+            "georgian-lari",
+            "germ-off",
+            "germ",
+            "ghost",
+            "gift",
+            "git-branch-minus",
+            "git-branch-plus",
+            "git-branch",
+            "git-commit-horizontal",
+            "git-commit-vertical",
+            "git-compare-arrows",
+            "git-compare",
+            "git-fork",
+            "git-graph",
+            "git-merge-conflict",
+            "git-merge",
+            "git-pull-request-arrow",
+            "git-pull-request-closed",
+            "git-pull-request-create-arrow",
+            "git-pull-request-create",
+            "git-pull-request-draft",
+            "git-pull-request",
+            "glass-water",
+            "glasses",
+            "globe-check",
+            "globe-lock",
+            "globe-off",
+            "globe-x",
+            "globe",
+            "goal",
+            "gpu",
+            "graduation-cap",
+            "grape",
+            "grid-2x2-check",
+            "grid-2x2-plus",
+            "grid-2x2-x",
+            "grid-2x2",
+            "grid-3x2",
+            "grid-3x3",
+            "grip-horizontal",
+            "grip-vertical",
+            "grip",
+            "group",
+            "guitar",
+            "ham",
+            "hamburger",
+            "hammer",
+            "hand-coins",
+            "hand-fist",
+            "hand-grab",
+            "hand-heart",
+            "hand-helping",
+            "hand-metal",
+            "hand-platter",
+            "hand",
+            "handbag",
+            "handshake",
+            "hard-drive-download",
+            "hard-drive-upload",
+            "hard-drive",
+            "hard-hat",
+            "hash",
+            "hat-glasses",
+            "haze",
+            "hd",
+            "hdmi-port",
+            "heading-1",
+            "heading-2",
+            "heading-3",
+            "heading-4",
+            "heading-5",
+            "heading-6",
+            "heading",
+            "headphone-off",
+            "headphones",
+            "headset",
+            "heart-crack",
+            "heart-handshake",
+            "heart-minus",
+            "heart-off",
+            "heart-plus",
+            "heart-pulse",
+            "heart-x",
+            "heart",
+            "heater",
+            "helicopter",
+            "hexagon",
+            "highlighter",
+            "hop-off",
+            "hop",
+            "hospital",
+            "hotel",
+            "hourglass",
+            "house-heart",
+            "house-plug",
+            "house-plus",
+            "house-wifi",
+            "house",
+            "ice-cream-bowl",
+            "ice-cream-cone",
+            "id-card-lanyard",
+            "id-card",
+            "image-down",
+            "image-minus",
+            "image-off",
+            "image-play",
+            "image-plus",
+            "image-up",
+            "image-upscale",
+            "image",
+            "images",
+            "import",
+            "inbox",
+            "indian-rupee",
+            "infinity",
+            "info",
+            "inspection-panel",
+            "inspector",
+            "italic",
+            "iteration-ccw",
+            "iteration-cw",
+            "japanese-yen",
+            "joystick",
+            "kanban",
+            "kayak",
+            "key-round",
+            "key-square",
+            "key",
+            "keyboard-music",
+            "keyboard-off",
+            "keyboard",
+            "lamp-ceiling",
+            "lamp-desk",
+            "lamp-floor",
+            "lamp-wall-down",
+            "lamp-wall-up",
+            "lamp",
+            "land-plot",
+            "landmark",
+            "languages",
+            "laptop-minimal-check",
+            "laptop-minimal",
+            "laptop",
+            "lasso-select",
+            "lasso",
+            "layer-arrow-down",
+            "layer-arrow-up",
+            "layers-2",
+            "layers-arrow-down",
+            "layers-arrow-up",
+            "layers-minus",
+            "layers-plus",
+            "layers",
+            "layout-dashboard",
+            "layout-freeform",
+            "layout-grid",
+            "layout-list",
+            "layout-panel-left",
+            "layout-panel-top",
+            "layout-template",
+            "leaf",
+            "leafy-green",
+            "lectern",
+            "lens-concave",
+            "lens-convex",
+            "library-big",
+            "library",
+            "life-buoy",
+            "ligature",
+            "lightbulb-off",
+            "lightbulb",
+            "lighthouse",
+            "line-dot-right-horizontal",
+            "line-squiggle",
+            "line-style",
+            "link-2-off",
+            "link-2",
+            "link",
+            "list-check",
+            "list-checks",
+            "list-chevrons-down-up",
+            "list-chevrons-up-down",
+            "list-clock",
+            "list-collapse",
+            "list-end",
+            "list-filter-plus",
+            "list-filter",
+            "list-indent-decrease",
+            "list-indent-increase",
+            "list-minus",
+            "list-music",
+            "list-ordered",
+            "list-plus",
+            "list-restart",
+            "list-sort-ascending",
+            "list-sort-descending",
+            "list-start",
+            "list-todo",
+            "list-tree",
+            "list-video",
+            "list-x",
+            "list",
+            "loader-circle",
+            "loader-pinwheel",
+            "loader",
+            "locate-fixed",
+            "locate-off",
+            "locate",
+            "lock-keyhole-open",
+            "lock-keyhole",
+            "lock-open",
+            "lock",
+            "log-in",
+            "log-out",
+            "logs",
+            "lollipop",
+            "luggage",
+            "magnet",
+            "mail-badge",
+            "mail-check",
+            "mail-clock",
+            "mail-minus",
+            "mail-open",
+            "mail-pen",
+            "mail-plus",
+            "mail-question-mark",
+            "mail-search",
+            "mail-warning",
+            "mail-x",
+            "mail",
+            "mailbox",
+            "mails",
+            "map-minus",
+            "map-pin-check-inside",
+            "map-pin-check",
+            "map-pin-house",
+            "map-pin-minus-inside",
+            "map-pin-minus",
+            "map-pin-off",
+            "map-pin-pen",
+            "map-pin-plus-inside",
+            "map-pin-plus",
+            "map-pin-search",
+            "map-pin-x-inside",
+            "map-pin-x",
+            "map-pin",
+            "map-pinned",
+            "map-plus",
+            "map",
+            "mars-stroke",
+            "mars",
+            "martini",
+            "maximize-2",
+            "maximize",
+            "medal",
+            "megaphone-off",
+            "megaphone",
+            "memory-stick",
+            "menu",
+            "merge",
+            "message-circle-check",
+            "message-circle-code",
+            "message-circle-dashed-check",
+            "message-circle-dashed",
+            "message-circle-heart",
+            "message-circle-more",
+            "message-circle-off",
+            "message-circle-plus",
+            "message-circle-question-mark",
+            "message-circle-reply",
+            "message-circle-warning",
+            "message-circle-x",
+            "message-circle",
+            "message-square-check",
+            "message-square-code",
+            "message-square-dashed",
+            "message-square-diff",
+            "message-square-dot",
+            "message-square-heart",
+            "message-square-lock",
+            "message-square-more",
+            "message-square-off",
+            "message-square-plus",
+            "message-square-quote",
+            "message-square-reply",
+            "message-square-share",
+            "message-square-text",
+            "message-square-warning",
+            "message-square-x",
+            "message-square",
+            "messages-square",
+            "metronome",
+            "mic-audio-lines",
+            "mic-off",
+            "mic-signal",
+            "mic-vocal",
+            "mic",
+            "microchip",
+            "microscope",
+            "microwave",
+            "midi-port",
+            "milestone",
+            "milk-off",
+            "milk",
+            "minimize-2",
+            "minimize",
+            "minus",
+            "mirror-rectangular",
+            "mirror-round",
+            "monitor-check",
+            "monitor-cloud",
+            "monitor-cog",
+            "monitor-dot",
+            "monitor-down",
+            "monitor-off",
+            "monitor-pause",
+            "monitor-play",
+            "monitor-smartphone",
+            "monitor-speaker",
+            "monitor-stop",
+            "monitor-up",
+            "monitor-x",
+            "monitor",
+            "moon-star",
+            "moon",
+            "mop-sparkles",
+            "mop",
+            "mosque",
+            "motorbike",
+            "mountain-snow",
+            "mountain",
+            "mouse-left",
+            "mouse-off",
+            "mouse-pointer-2-off",
+            "mouse-pointer-2",
+            "mouse-pointer-ban",
+            "mouse-pointer-click",
+            "mouse-pointer",
+            "mouse-right",
+            "mouse",
+            "move-3d",
+            "move-diagonal-2",
+            "move-diagonal",
+            "move-down-left",
+            "move-down-right",
+            "move-down",
+            "move-horizontal",
+            "move-left",
+            "move-right",
+            "move-up-left",
+            "move-up-right",
+            "move-up",
+            "move-vertical",
+            "move",
+            "music-2",
+            "music-3",
+            "music-4",
+            "music",
+            "navigation-2-off",
+            "navigation-2",
+            "navigation-off",
+            "navigation",
+            "network",
+            "newspaper",
+            "nfc",
+            "non-binary",
+            "notebook-pen",
+            "notebook-tabs",
+            "notebook-text",
+            "notebook",
+            "notepad-text-dashed",
+            "notepad-text",
+            "nut-off",
+            "nut",
+            "octagon-alert",
+            "octagon-minus",
+            "octagon-pause",
+            "octagon-x",
+            "octagon",
+            "omega",
+            "option",
+            "orbit",
+            "origami",
+            "package-2",
+            "package-check",
+            "package-minus",
+            "package-open",
+            "package-plus",
+            "package-search",
+            "package-x",
+            "package",
+            "paint-bucket",
+            "paint-roller",
+            "paintbrush-vertical",
+            "paintbrush",
+            "palette",
+            "panda",
+            "panel-bottom-close",
+            "panel-bottom-dashed",
+            "panel-bottom-open",
+            "panel-bottom",
+            "panel-left-close",
+            "panel-left-dashed",
+            "panel-left-open",
+            "panel-left-right-dashed",
+            "panel-left",
+            "panel-right-close",
+            "panel-right-dashed",
+            "panel-right-open",
+            "panel-right",
+            "panel-top-bottom-dashed",
+            "panel-top-close",
+            "panel-top-dashed",
+            "panel-top-open",
+            "panel-top",
+            "panels-left-bottom",
+            "panels-right-bottom",
+            "panels-top-left",
+            "paper-bag",
+            "paperclip",
+            "parasol",
+            "parentheses",
+            "parking-meter",
+            "party-popper",
+            "pause",
+            "paw-print",
+            "pc-case",
+            "pen-line",
+            "pen-off",
+            "pen-tool",
+            "pen",
+            "pencil-line",
+            "pencil-off",
+            "pencil-ruler",
+            "pencil-sparkles",
+            "pencil",
+            "pentagon",
+            "percent",
+            "person-standing",
+            "phi",
+            "philippine-peso",
+            "phone-call",
+            "phone-forwarded",
+            "phone-incoming",
+            "phone-missed",
+            "phone-off",
+            "phone-outgoing",
+            "phone",
+            "pi",
+            "piano",
+            "pickaxe",
+            "picture-in-picture-2",
+            "picture-in-picture",
+            "piggy-bank",
+            "pilcrow-left",
+            "pilcrow-right",
+            "pilcrow",
+            "pill-bottle",
+            "pill",
+            "pin-off",
+            "pin",
+            "pipette",
+            "pizza",
+            "plane-landing",
+            "plane-takeoff",
+            "plane",
+            "play-off",
+            "play",
+            "playing-card",
+            "playing-cards-fan",
+            "playing-cards",
+            "plug-2",
+            "plug-zap",
+            "plug",
+            "plus",
+            "pocket-knife",
+            "podium",
+            "pointer-off",
+            "pointer",
+            "popcorn",
+            "popsicle",
+            "pound-sterling",
+            "power-off",
+            "power",
+            "presentation",
+            "printer-check",
+            "printer-x",
+            "printer",
+            "projector",
+            "proportions",
+            "puzzle",
+            "pyramid",
+            "qr-code",
+            "quote",
+            "rabbit",
+            "radar",
+            "radiation",
+            "radical",
+            "radio-off",
+            "radio-receiver",
+            "radio-tower",
+            "radio",
+            "radius",
+            "rainbow",
+            "rat",
+            "ratio",
+            "receipt-cent",
+            "receipt-euro",
+            "receipt-indian-rupee",
+            "receipt-japanese-yen",
+            "receipt-pound-sterling",
+            "receipt-russian-ruble",
+            "receipt-swiss-franc",
+            "receipt-text",
+            "receipt-turkish-lira",
+            "receipt",
+            "rectangle-circle",
+            "rectangle-ellipsis",
+            "rectangle-goggles",
+            "rectangle-horizontal",
+            "rectangle-vertical",
+            "recycle",
+            "redo-2",
+            "redo-dot",
+            "redo",
+            "refresh-ccw-dot",
+            "refresh-ccw",
+            "refresh-cw-off",
+            "refresh-cw",
+            "refrigerator",
+            "regex",
+            "remove-formatting",
+            "repeat-1",
+            "repeat-2",
+            "repeat-off",
+            "repeat",
+            "replace-all",
+            "replace",
+            "reply-all",
+            "reply",
+            "rewind",
+            "ribbon",
+            "road",
+            "robot-arm",
+            "robot-vacuum",
+            "rocket",
+            "rocking-chair",
+            "roller-coaster",
+            "rose",
+            "rotate-3d",
+            "rotate-ccw-clock",
+            "rotate-ccw-key",
+            "rotate-ccw-square",
+            "rotate-ccw",
+            "rotate-cw-fading-clock",
+            "rotate-cw-square",
+            "rotate-cw",
+            "route-off",
+            "route",
+            "router",
+            "rows-2",
+            "rows-3",
+            "rows-4",
+            "rss",
+            "ruler-dimension-line",
+            "ruler",
+            "russian-ruble",
+            "sailboat",
+            "salad",
+            "sandwich",
+            "satellite-dish",
+            "satellite",
+            "saudi-riyal",
+            "save-all",
+            "save-check",
+            "save-off",
+            "save-pen",
+            "save-plus",
+            "save",
+            "scale-3d",
+            "scale",
+            "scaling",
+            "scan-barcode",
+            "scan-box",
+            "scan-eye",
+            "scan-face",
+            "scan-heart",
+            "scan-line",
+            "scan-qr-code",
+            "scan-search",
+            "scan-square",
+            "scan-text",
+            "scan",
+            "school",
+            "scissors-line-dashed",
+            "scissors",
+            "scooter",
+            "screen-share-off",
+            "screen-share",
+            "scroll-text",
+            "scroll",
+            "search-alert",
+            "search-check",
+            "search-code",
+            "search-slash",
+            "search-x",
+            "search",
+            "section",
+            "send-horizontal",
+            "send-to-back",
+            "send",
+            "separator-horizontal",
+            "separator-vertical",
+            "server-cog",
+            "server-crash",
+            "server-off",
+            "server-plus",
+            "server",
+            "settings-2",
+            "settings",
+            "shapes",
+            "share-2",
+            "share",
+            "sheet",
+            "shell",
+            "shelving-unit",
+            "shield-alert",
+            "shield-ban",
+            "shield-check",
+            "shield-cog-corner",
+            "shield-cog",
+            "shield-ellipsis",
+            "shield-half",
+            "shield-keyhole",
+            "shield-lock",
+            "shield-minus",
+            "shield-off",
+            "shield-plus",
+            "shield-question-mark",
+            "shield-user",
+            "shield-x",
+            "shield",
+            "ship-cargo",
+            "ship-wheel",
+            "ship",
+            "shirt",
+            "shopping-bag",
+            "shopping-basket",
+            "shopping-cart-minus",
+            "shopping-cart-plus",
+            "shopping-cart",
+            "shovel",
+            "shower-head",
+            "shredder",
+            "shrimp-off",
+            "shrimp",
+            "shrink",
+            "shrub",
+            "shuffle",
+            "sigma",
+            "signal-high",
+            "signal-low",
+            "signal-medium",
+            "signal-zero",
+            "signal",
+            "signature",
+            "signpost-big",
+            "signpost",
+            "siren",
+            "skip-back",
+            "skip-forward",
+            "skull",
+            "slash",
+            "slice",
+            "sliders-horizontal",
+            "sliders-vertical",
+            "smartphone-charging",
+            "smartphone-nfc",
+            "smartphone",
+            "snail",
+            "snowflake",
+            "soap-dispenser-droplet",
+            "sofa",
+            "solar-panel",
+            "sort-ascending",
+            "sort-descending",
+            "soup",
+            "space",
+            "spade",
+            "sparkle",
+            "sparkles",
+            "speaker",
+            "speech",
+            "spell-check-2",
+            "spell-check",
+            "spline-pointer",
+            "spline",
+            "split",
+            "spool",
+            "sport-shoe",
+            "spotlight",
+            "spray-can",
+            "sprout",
+            "square-activity",
+            "square-arrow-down-left",
+            "square-arrow-down-right",
+            "square-arrow-down",
+            "square-arrow-left",
+            "square-arrow-out-down-left",
+            "square-arrow-out-down-right",
+            "square-arrow-out-up-left",
+            "square-arrow-out-up-right",
+            "square-arrow-right-enter",
+            "square-arrow-right-exit",
+            "square-arrow-right",
+            "square-arrow-up-left",
+            "square-arrow-up-right",
+            "square-arrow-up",
+            "square-asterisk",
+            "square-bottom-dashed-scissors",
+            "square-centerline-dashed-horizontal",
+            "square-centerline-dashed-vertical",
+            "square-chart-gantt",
+            "square-check-big",
+            "square-check",
+            "square-chevron-down",
+            "square-chevron-left",
+            "square-chevron-right",
+            "square-chevron-up",
+            "square-code",
+            "square-dashed-bottom-code",
+            "square-dashed-bottom",
+            "square-dashed-kanban",
+            "square-dashed-mouse-pointer",
+            "square-dashed-text",
+            "square-dashed-top-solid",
+            "square-dashed",
+            "square-dimensions",
+            "square-divide",
+            "square-dot",
+            "square-equal",
+            "square-exclamation-point",
+            "square-function",
+            "square-kanban",
+            "square-library",
+            "square-m",
+            "square-menu",
+            "square-minus",
+            "square-mouse-pointer",
+            "square-off",
+            "square-parking-off",
+            "square-parking",
+            "square-pause",
+            "square-pen",
+            "square-percent",
+            "square-pi",
+            "square-pilcrow",
+            "square-play",
+            "square-plus",
+            "square-power",
+            "square-radical",
+            "square-round-corner",
+            "square-scissors",
+            "square-sigma",
+            "square-slash",
+            "square-split-horizontal",
+            "square-split-vertical",
+            "square-square",
+            "square-stack",
+            "square-star",
+            "square-stop",
+            "square-terminal",
+            "square-text",
+            "square-user-round",
+            "square-user",
+            "square-x",
+            "square",
+            "squares-exclude",
+            "squares-intersect",
+            "squares-subtract",
+            "squares-unite",
+            "squircle-dashed",
+            "squircle",
+            "squirrel",
+            "stamp",
+            "star-check",
+            "star-half",
+            "star-minus",
+            "star-off",
+            "star-plus",
+            "star-x",
+            "star",
+            "step-back",
+            "step-forward",
+            "stethoscope",
+            "sticker",
+            "sticky-note-check",
+            "sticky-note-minus",
+            "sticky-note-off",
+            "sticky-note-plus",
+            "sticky-note-x",
+            "sticky-note",
+            "sticky-notes",
+            "stone",
+            "store",
+            "stretch-horizontal",
+            "stretch-vertical",
+            "strikethrough",
+            "subscript",
+            "summary",
+            "sun-dim",
+            "sun-medium",
+            "sun-moon",
+            "sun-snow",
+            "sun",
+            "sunrise",
+            "sunset",
+            "superscript",
+            "swatch-book",
+            "swiss-franc",
+            "switch-camera",
+            "sword",
+            "swords",
+            "syringe",
+            "table-2",
+            "table-cells-merge",
+            "table-cells-split",
+            "table-columns-split",
+            "table-of-contents",
+            "table-properties",
+            "table-rows-split",
+            "table",
+            "tablet-smartphone",
+            "tablet",
+            "tablets",
+            "tag-plus",
+            "tag-x",
+            "tag",
+            "tags",
+            "tally-1",
+            "tally-2",
+            "tally-3",
+            "tally-4",
+            "tally-5",
+            "tangent",
+            "target",
+            "telescope",
+            "tent-tree",
+            "tent",
+            "terminal",
+            "test-tube-diagonal",
+            "test-tube",
+            "test-tubes",
+            "text-align-center",
+            "text-align-end",
+            "text-align-justify",
+            "text-align-start",
+            "text-cursor-input",
+            "text-cursor",
+            "text-initial",
+            "text-quote",
+            "text-search",
+            "text-wrap",
+            "theater",
+            "thermometer-snowflake",
+            "thermometer-sun",
+            "thermometer",
+            "thumbs-down",
+            "thumbs-up",
+            "tic-tac-toe",
+            "ticket-check",
+            "ticket-minus",
+            "ticket-percent",
+            "ticket-plus",
+            "ticket-slash",
+            "ticket-x",
+            "ticket",
+            "tickets-plane",
+            "tickets",
+            "timeline",
+            "timer-off",
+            "timer-reset",
+            "timer",
+            "toggle-left",
+            "toggle-right",
+            "toilet",
+            "tool-case",
+            "toolbox",
+            "tornado",
+            "torus",
+            "touchpad-off",
+            "touchpad",
+            "towel-rack",
+            "tower-control",
+            "toy-brick",
+            "tractor",
+            "traffic-cone",
+            "trailer",
+            "train-front-tunnel",
+            "train-front",
+            "train-track",
+            "tram-front",
+            "transgender",
+            "trash-off",
+            "trash",
+            "tree-deciduous",
+            "tree-palm",
+            "tree-pine",
+            "trees",
+            "trending-down",
+            "trending-up-down",
+            "trending-up",
+            "triangle-alert",
+            "triangle-dashed",
+            "triangle-right",
+            "triangle",
+            "trophy",
+            "truck-electric",
+            "truck",
+            "turkish-lira",
+            "turntable",
+            "turtle",
+            "tv-minimal-play",
+            "tv-minimal",
+            "tv",
+            "type-outline",
+            "type",
+            "umbrella-off",
+            "umbrella",
+            "underline",
+            "undo-2",
+            "undo-dot",
+            "undo",
+            "unfold-horizontal",
+            "unfold-vertical",
+            "ungroup",
+            "university",
+            "unlink-2",
+            "unlink",
+            "unplug",
+            "upload",
+            "usb-c-port",
+            "usb",
+            "user-check",
+            "user-cog",
+            "user-group",
+            "user-key",
+            "user-lock",
+            "user-minus",
+            "user-pen",
+            "user-plus",
+            "user-round-arrow-left",
+            "user-round-check",
+            "user-round-cog",
+            "user-round-group",
+            "user-round-key",
+            "user-round-minus",
+            "user-round-pen",
+            "user-round-plus",
+            "user-round-search",
+            "user-round-x",
+            "user-round",
+            "user-search",
+            "user-shield",
+            "user-star",
+            "user-x",
+            "user",
+            "users-round",
+            "users",
+            "utensils-crossed",
+            "utensils",
+            "utility-pole",
+            "van",
+            "variable",
+            "vault",
+            "vector-polygon",
+            "vector-square",
+            "vegan",
+            "venetian-mask",
+            "venus-and-mars",
+            "venus",
+            "vibrate-off",
+            "vibrate",
+            "video-off",
+            "video",
+            "videotape",
+            "view",
+            "virus-off",
+            "virus",
+            "voicemail",
+            "volleyball",
+            "volume-1",
+            "volume-2",
+            "volume-off",
+            "volume-x",
+            "volume",
+            "vote",
+            "wallet-cards",
+            "wallet-minimal",
+            "wallet",
+            "wallpaper",
+            "wand-sparkles",
+            "wand",
+            "warehouse",
+            "washing-machine",
+            "watch",
+            "waves-arrow-down",
+            "waves-arrow-up",
+            "waves-horizontal",
+            "waves-ladder",
+            "waves-vertical",
+            "waypoints",
+            "webcam-off",
+            "webcam",
+            "webhook-off",
+            "webhook",
+            "weight-tilde",
+            "weight",
+            "wheat-off",
+            "wheat",
+            "whistle",
+            "whole-word",
+            "wifi-cog",
+            "wifi-high",
+            "wifi-low",
+            "wifi-off",
+            "wifi-pen",
+            "wifi-sync",
+            "wifi-zero",
+            "wifi",
+            "wind-arrow-down",
+            "wind",
+            "wine-off",
+            "wine",
+            "workflow",
+            "worm",
+            "wrench-off",
+            "wrench",
+            "x-line-top",
+            "x",
+            "zap-off",
+            "zap",
+            "zodiac-aquarius",
+            "zodiac-aries",
+            "zodiac-cancer",
+            "zodiac-capricorn",
+            "zodiac-gemini",
+            "zodiac-leo",
+            "zodiac-libra",
+            "zodiac-ophiuchus",
+            "zodiac-pisces",
+            "zodiac-sagittarius",
+            "zodiac-scorpio",
+            "zodiac-taurus",
+            "zodiac-virgo",
+            "zoom-in",
+            "zoom-out"
+          ],
+          "description": "A sign by its name: https://lucide.dev/icons shows them all."
+        },
+        {
+          "type": "string",
+          "pattern": "^words:.{1,40}$",
+          "description": "Words, after \"words:\".",
+          "examples": [
+            "words:Hello"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^own:[a-z][a-z0-9-]{0,39}$",
+          "description": "A drawing of the theme's own, after \"own:\": it is under \"drawings\".",
+          "examples": [
+            "own:moon"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "art:astronaut",
+            "art:bonsai",
+            "art:bookshelf",
+            "art:cactus",
+            "art:cassette",
+            "art:cat-peeking",
+            "art:cat-sitting",
+            "art:cat-sleeping",
+            "art:computer",
+            "art:crane-origami",
+            "art:dog-waiting",
+            "art:fern",
+            "art:fox",
+            "art:ghost",
+            "art:hot-air-balloon",
+            "art:koi",
+            "art:lantern",
+            "art:lighthouse",
+            "art:monstera",
+            "art:moon",
+            "art:mushroom",
+            "art:octopus",
+            "art:owl",
+            "art:paper-plane",
+            "art:poppies",
+            "art:record-player",
+            "art:ringed-planet",
+            "art:robot",
+            "art:rocket",
+            "art:sailboat",
+            "art:snail",
+            "art:teacup",
+            "art:turtle",
+            "art:typewriter",
+            "art:whale",
+            "art:wheat"
+          ],
+          "description": "A drawing that comes with Glint."
+        },
+        {
+          "type": "string",
+          "pattern": "^[^A-Za-z:\\s]+$",
+          "description": "One emoji."
+        }
+      ]
+    },
+    "sticker": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "draw": {
+          "title": "What it shows",
+          "description": "What the sticker shows.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
+        },
+        "at": {
+          "title": "Place",
+          "description": "The place it keeps to when the window gets another size.",
+          "type": "string",
+          "enum": [
+            "top-start",
+            "top",
+            "top-end",
+            "start",
+            "middle",
+            "end",
+            "bottom-start",
+            "bottom",
+            "bottom-end"
+          ],
+          "enumDescriptions": [
+            "Top left: the upper left corner",
+            "Top: the middle of the top",
+            "Top right: the upper right corner",
+            "Left: the middle of the left side",
+            "Middle: the middle",
+            "Right: the middle of the right side",
+            "Bottom left: the lower left corner",
+            "Bottom: the middle of the foot",
+            "Bottom right: the lower right corner"
+          ],
+          "default": "bottom-end"
+        },
+        "x": {
+          "title": "Across",
+          "description": "How many pixels it is from there: into the window from a side, to the right from the middle. Less than 0 is over the edge.",
+          "type": "integer",
+          "minimum": -4000,
+          "maximum": 4000,
+          "default": 24
+        },
+        "y": {
+          "title": "Down",
+          "description": "How many pixels it is from there: into the window from the top or the foot, down from the middle.",
+          "type": "integer",
+          "minimum": -4000,
+          "maximum": 4000,
+          "default": 24
+        },
+        "size": {
+          "title": "Height",
+          "description": "How many pixels it is high.",
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 1000,
+          "default": 120
+        },
+        "on": {
+          "title": "Layer",
+          "description": "How far to the front it is.",
+          "type": "string",
+          "enum": [
+            "window",
+            "files",
+            "head",
+            "top"
+          ],
+          "enumDescriptions": [
+            "Behind: behind everything",
+            "Under the files: on the sheet, under the files",
+            "Folder header: on the head over the files, behind its words",
+            "On top: over everything; the pointer goes through it"
+          ],
+          "default": "files"
+        },
+        "turn": {
+          "title": "Turn",
+          "description": "How many degrees it is turned round the clock. Emoji and words are not turned.",
+          "type": "integer",
+          "minimum": -360,
+          "maximum": 360,
+          "default": 0
+        },
+        "flip": {
+          "title": "Flip",
+          "description": "Whether it looks the other way than it was drawn. Emoji and words do not.",
+          "type": "boolean",
+          "default": false
+        },
+        "color": {
+          "title": "Color",
+          "description": "What a sign or words are drawn in, and what a drawing calls \"@color\": a color of the window by what it is for, or one of its own.",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "accent",
+                "second",
+                "text",
+                "quiet",
+                "folder",
+                "window",
+                "sheet",
+                "panel",
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "teal",
+                "blue",
+                "purple",
+                "pink"
+              ],
+              "enumDescriptions": [
+                "The accent color: the highlight color",
+                "The second color: the color the highlight or the light goes to, or else the folders'",
+                "The text color: the text",
+                "Quiet text: the second text",
+                "Folders: folders",
+                "The window: the window",
+                "The files: the file list",
+                "Menus and dialogs: menus",
+                "Red: the theme's red",
+                "Orange: the theme's orange",
+                "Yellow: the theme's yellow",
+                "Green: the theme's green",
+                "Teal: the theme's teal",
+                "Blue: the theme's blue",
+                "Purple: the theme's purple",
+                "Pink: the theme's pink"
+              ]
+            },
+            {
+              "$ref": "#/definitions/color"
+            }
+          ],
+          "default": "accent"
+        },
+        "strength": {
+          "title": "Strength",
+          "description": "How plain it is. 0 is nothing, 100 is all of it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100
+        }
+      },
+      "required": [
+        "draw"
+      ]
+    },
+    "drawing": {
+      "type": "string",
+      "pattern": "<svg[\\s\\S]*</svg>",
+      "maxLength": 65536
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "title": "Window",
+          "description": "The window itself: the title bar and the sidebar. It can be dark round light files, or the other way round.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "title": {
+          "title": "Title bar",
+          "description": "The title bar, where it isn't to be as the window is.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "sidebar": {
+          "title": "Sidebar",
+          "description": "The sidebar, where it isn't to be as the window is.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "sheet": {
+          "title": "File list",
+          "description": "What the files lie on.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "head": {
+          "title": "Header",
+          "description": "What is behind the head over the files. Without it, nothing, or what headCover says. Where a drawing is behind the head, the folder's own tab has this color.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "toolbar": {
+          "title": "Toolbar",
+          "description": "The toolbar, where it isn't to be as menus are.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "preview": {
+          "title": "Preview pane",
+          "description": "The preview pane, where it isn't to be as the file list is.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "panel": {
+          "title": "Menus",
+          "description": "What floats: menus, dialogs and the toolbar.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "card": {
+          "title": "Cards",
+          "description": "What rows, tiles and prints lie on where they are cards, and the boards of shelves. Without it, the same as menus.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "text": {
+          "title": "Text",
+          "description": "Names, and everything else that is read.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "quiet": {
+          "title": "Second text",
+          "description": "Text that stands back: dates, sizes and hints.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "accent": {
+          "title": "Highlight",
+          "description": "What is selected or on, and what else is to be noticed.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "selection": {
+          "title": "Selected items",
+          "description": "What marks what is selected, where the highlight color isn't to.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "line": {
+          "title": "Lines",
+          "description": "The lines between the parts of the window.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "folder": {
+          "title": "Folders",
+          "description": "The pictures of folders that have no color of their own.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "red": {
+          "title": "Red",
+          "description": "Pictures, and what is wrong.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "orange": {
+          "title": "Orange",
+          "description": "Music and archives.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "yellow": {
+          "title": "Yellow",
+          "description": "Shortcuts and keys.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "green": {
+          "title": "Green",
+          "description": "Spreadsheets, downloads, and what went well.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "teal": {
+          "title": "Teal",
+          "description": "Programs' own files.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "blue": {
+          "title": "Blue",
+          "description": "Documents.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "purple": {
+          "title": "Purple",
+          "description": "Videos and code.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "pink": {
+          "title": "Pink",
+          "description": "The gallery.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "glow": {
+          "title": "Light",
+          "description": "The light behind the window, where glowFrom is \"own\". Without it, the highlight color.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "patternColor": {
+          "title": "Color of the pattern",
+          "description": "What the pattern is drawn in. Without it, the text color.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "weatherColor": {
+          "title": "Color of the weather",
+          "description": "What the weather is drawn in, and two lighter ones beside it. Without it, colors from the theme.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "scene": {
+          "title": "Scene in this mode",
+          "description": "The scene in this mode alone: a meadow by day can be a town by night.",
+          "type": "string",
+          "enum": [
+            "none",
+            "peaks",
+            "dunes",
+            "forest",
+            "meadow",
+            "sea",
+            "reef",
+            "clouds",
+            "blossom",
+            "city",
+            "rooftops",
+            "planets",
+            "sunset",
+            "rays",
+            "shapes",
+            "ribbons",
+            "circuit",
+            "own"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Mountains: ranges of mountains, one behind the other",
+            "Dunes: a desert under a low sun",
+            "Forest: pines in the fog",
+            "Meadow: grass, flowers and fireflies",
+            "Sea: waves and a lighthouse",
+            "Reef: fish and corals",
+            "Clouds: round clouds",
+            "Blossom: a branch in flower",
+            "City: a town by night",
+            "Rooftops: a cat on the roofs",
+            "Planets: planets and their paths",
+            "Retro sunset: a sun going down over a grid",
+            "Rays: rays from a corner",
+            "Shapes: circles, arcs and zigzags",
+            "Ribbons: bands that flow",
+            "Circuit board: the paths of a circuit board",
+            "Your own: the drawing called \"scene\" in \"drawings\""
+          ]
+        },
+        "pattern": {
+          "title": "Pattern in this mode",
+          "description": "The pattern in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "dots",
+            "grid",
+            "lines",
+            "hatch",
+            "crosses",
+            "checks",
+            "waves",
+            "honeycomb",
+            "hills",
+            "stars",
+            "leaves",
+            "confetti",
+            "own"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Dots: rows of dots",
+            "Grid: squared paper",
+            "Scan lines: fine lines across, as an old screen has them",
+            "Hatching: fine slanted lines",
+            "Crosses: small crosses, far apart",
+            "Checks: a chessboard",
+            "Waves: waves, as they are drawn in Japan",
+            "Honeycomb: cells with six sides",
+            "Map of hills: the lines of a map of hills",
+            "Stars: the night sky",
+            "Leaves: leaves",
+            "Confetti: bits of paper in the theme's colors",
+            "Your own: the tile called \"pattern\" in \"drawings\""
+          ]
+        },
+        "weather": {
+          "title": "Weather in this mode",
+          "description": "The weather in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "snow",
+            "rain",
+            "petals",
+            "leaves",
+            "fireflies",
+            "bubbles",
+            "embers",
+            "stars",
+            "code"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Snow: snow",
+            "Rain: rain",
+            "Petals: petals in the wind",
+            "Falling leaves: leaves in the wind",
+            "Fireflies: fireflies",
+            "Bubbles: bubbles that rise",
+            "Embers: sparks of a fire",
+            "Twinkling stars: stars that twinkle",
+            "Falling code: letters that fall, as on an old terminal"
+          ]
+        }
+      }
+    }
+  }
+}

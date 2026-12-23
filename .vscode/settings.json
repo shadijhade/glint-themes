@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["/themes/*.json"],
+      "url": "./schema/theme.schema.json"
+    }
+  ]
+}

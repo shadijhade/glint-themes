@@ -1,0 +1,53 @@
+# Looks at the themes a pull request adds or changes. What is wrong is said on the lines of the file and in the summary, and
+# a page shows how they look.
+#
+# This runs the scripts as the pull request has them, so it gets nothing that is worth taking: a token that only reads what
+# everybody can read, and no secret. That is why it is pull_request, and never pull_request_target.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# What was pushed last is what counts.
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The pull request as it is once it is merged. The commit before that is master without it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Check the themes
+        run: node scripts/check.mjs --changed HEAD^1
+      # Also where something has to be changed: what can be read of it is drawn.
+      - name: Draw them
+        if: ${{ !cancelled() }}
+        run: node scripts/previews.mjs --changed HEAD^1 --out out/previews.html
+      - name: Keep the pictures
+        id: pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: out/previews.html
+          archive: false
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Say where they are
+        if: ${{ !cancelled() && steps.pictures.outputs.artifact-url }}
+        env:
+          PICTURES: ${{ steps.pictures.outputs.artifact-url }}
+        run: printf '\n[See how it looks](%s)\n' "$PICTURES" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test the scripts
+        run: node --test

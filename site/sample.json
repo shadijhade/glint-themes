@@ -1,0 +1,174 @@
+{
+  "glint": "themes",
+  "version": 1,
+  "made": "2026-12-22T09:17:00.000Z",
+  "about": "Made-up themes with made-up counts, to work on the gallery with: node scripts/build.mjs --sample. None of them is published.",
+  "themes": [
+    {
+      "glint": "theme", "version": 1, "name": "Night Ferry", "author": "Mina", "about": "The last boat home: deep blue water, one warm window, and the lighthouse blinking.",
+      "tags": ["dark", "blue", "sea", "calm"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#0b1626 to #12304a", "sheet": "#12233a", "accent": "#ffc46b", "folder": "#ffb454", "blue": "#6fb7ff", "teal": "#5fd6c9", "glow": "#ffb454 to #2e6bd6" },
+        "sheet": "islands", "scene": "sea", "sceneStrength": 90, "glowFrom": "own", "glowStrength": 40, "weather": "stars", "weatherStrength": 40, "tabs": "top", "depth": "deep", "emblem": "ship", "folderSign": "anchor"
+      },
+      "file": "night-ferry.json", "downloads": 1204, "week": 137, "added": "2026-11-02"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Riso Print", "author": "tobi", "about": "Two inks on yellow paper, a little out of register.",
+      "tags": ["light", "print", "loud"], "mode": "light", "textWeight": "semibold",
+      "style": {
+        "light": { "window": "#ffe45c", "sidebar": "#2b59ff", "sheet": "#fffdf2", "text": "#151515", "accent": "#ff4d2e", "folder": "#2b59ff" },
+        "corners": "square", "lines": "bold", "depth": "hard", "marks": "solid", "rows": "ruled", "headCover": "block", "headCase": "upper", "head": "poster", "headWeight": "heavy", "headChips": false, "barFill": "ink", "buttons": "dots", "address": "line",
+        "pattern": "dots", "patternStrength": 70, "strokes": "thick", "tones": "two", "icons": "block", "emblem": "words:riso",
+        "stickers": [
+          { "draw": "own:overprint", "at": "bottom-end", "x": -26, "y": -34, "size": 210, "strength": 25 },
+          { "draw": "own:sun", "on": "head", "at": "end", "x": 36, "y": 44, "size": 190, "color": "folder" }
+        ],
+        "drawings": {
+          "overprint": "<svg viewBox='0 0 120 80'><circle cx='44' cy='40' r='34' fill='@accent' fill-opacity='.9'/><circle cx='76' cy='40' r='34' fill='@folder' fill-opacity='.75'/></svg>",
+          "sun": "<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='@color'/><path d='M4 62h92M10 74h80M20 86h60' stroke='@window' stroke-width='5'/></svg>"
+        }
+      },
+      "file": "riso-print.json", "downloads": 860, "week": 121, "added": "2026-11-29"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Mint Terminal", "author": "R. Okafor", "about": "An old green screen that lists your files.",
+      "tags": ["dark", "green", "mono", "retro"], "mode": "dark", "backdrop": "solid", "font": "Cascadia Mono", "headFont": "Cascadia Mono", "codeFont": "Cascadia Mono",
+      "style": {
+        "dark": { "window": "#04120a", "sheet": "#06170d", "text": "#8dffa8", "accent": "#c4ff4d", "folder": "#7dff9b" },
+        "corners": "square", "film": "scan", "weather": "code", "weatherStrength": 45, "density": "compact", "tones": "ink", "icons": "pixel", "lines": "clear", "strokes": "sharp", "barWords": "icons", "buttons": "dots",
+        "address": "plain", "emblem": "words:c:\\>", "barHides": ["views", "disk"]
+      },
+      "file": "mint-terminal.json", "downloads": 2317, "week": 98, "added": "2026-09-14"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Paper Map", "author": "Jonas", "about": "Contour lines, forest green and the brown of footpaths.",
+      "tags": ["light", "green", "paper", "calm"], "mode": "light", "headFont": "Georgia",
+      "style": {
+        "light": { "window": "#dfe5d2", "sheet": "#fbfaf3", "text": "#26301f", "accent": "#3a7d44", "folder": "#b9853a", "patternColor": "#7a5a2c" },
+        "sheet": "card", "tabs": "folder", "corners": "round", "rows": "ruled", "icons": "sketch", "pattern": "hills", "patternStrength": 80, "head": "large", "emblem": "map", "folderSign": "footprints",
+        "stickers": [{ "draw": "compass", "at": "bottom-end", "x": 26, "y": 70, "size": 190, "strength": 14, "turn": 12 }]
+      },
+      "file": "paper-map.json", "downloads": 512, "week": 64, "added": "2026-12-04"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Cat Hours", "author": "Lale", "about": "Roofs at three in the morning. Someone is awake.",
+      "tags": ["dark", "city", "warm"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#17142a to #3a2342", "accent": "#ff9d76", "folder": "#ffc857" },
+        "sheet": "open", "scene": "rooftops", "sceneStrength": 90, "headAlign": "center", "head": "large", "barShape": "flat", "strokes": "thin", "names": "folders", "film": "vignette", "address": "plain", "emblem": "cat",
+        "stickers": [{ "draw": "art:cat-sleeping", "at": "bottom-end", "x": 8, "y": 6, "size": 62, "color": "folder" }]
+      },
+      "file": "cat-hours.json", "downloads": 431, "week": 58, "added": "2026-12-11"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Blueprint", "author": "ines", "about": "White lines on drafting blue, squared.",
+      "tags": ["dark", "blue", "work"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#103a6b", "sheet": "#134278", "text": "#f2f7ff", "accent": "#ffd84d", "folder": "#d7e8ff" },
+        "corners": "square", "pattern": "grid", "patternStrength": 90, "glowStrength": 0, "seeThrough": 100, "lines": "clear", "icons": "line", "tones": "ink", "marks": "outline", "headCase": "upper", "strokes": "thin", "bar": "top", "barAlign": "start", "address": "line", "emblem": "ruler",
+        "headCover": "scene", "headChips": false, "headBand": false, "mirrors": "none",
+        "stickers": [{ "draw": "own:sheet-of-one", "at": "bottom-end", "x": 14, "y": 14, "size": 84, "strength": 70 }],
+        "drawings": {
+          "sheet-of-one": "<svg viewBox='0 0 190 84'><path d='M1 1h188v82H1zM1 29h188M1 56h118M119 29v54' fill='none' stroke='@text' stroke-width='1.5'/><circle cx='154' cy='56' r='17' fill='none' stroke='@accent' stroke-width='1.5'/><path d='M130 56h48M154 33v46' fill='none' stroke='@accent' stroke-dasharray='7 3 1.5 3'/><path d='M12 15h64M12 43h40M62 43h44M12 70h76' stroke='@text' stroke-width='5' stroke-opacity='.45'/></svg>",
+          "head": "<svg viewBox='0 0 2000 100'><g fill='none' stroke='@text' stroke-width='1.5'><path d='M0 74H2000M0 80H2000M1724 100V16H1736V100M1924 100V16H1936V100'/><path d='M1560 74Q1690 66 1730 18Q1830 122 1930 18Q1960 60 2000 68' stroke-width='2'/><path d='M1619 68v6M1667 56v18M1704 40v34M1750 37v37M1770 51v23M1790 62v12M1810 68v6M1850 68v6M1870 62v12M1890 51v23M1910 37v37M1962 52v22' stroke-opacity='.6'/></g><path d='M1730 8H1930M1730 4v8M1930 4v8' fill='none' stroke='@accent' stroke-width='1.5'/></svg>"
+        }
+      },
+      "file": "blueprint.json", "downloads": 774, "week": 41, "added": "2026-10-19"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Linen", "author": "Mina", "about": "Nothing shouts. Warm white, soft gray, ink.",
+      "tags": ["light", "calm", "work"], "mode": "light",
+      "style": {
+        "light": { "window": "#efebe4", "sheet": "#fbf9f5", "text": "#2b2926", "accent": "#7a6652", "folder": "#a8937a" },
+        "tones": "muted", "glowStrength": 20, "head": "small", "headBand": false, "headChips": false, "lines": "none", "depth": "none", "barShape": "flat", "barAlign": "end", "address": "plain", "motion": "slow"
+      },
+      "file": "linen.json", "downloads": 1588, "week": 39, "added": "2026-08-30"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Tidepool", "author": "Sana K.", "about": "Corals, small fish and a lot of light from above.",
+      "tags": ["dark", "sea", "bright"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#04303a to #041a2b", "sheet": "#082a38", "accent": "#3ddbd9 to #4b8dff at 90", "folder": "#ff8a65", "pink": "#ff7eb6", "green": "#7ee0a1", "glow": "#3ddbd9" },
+        "icons": "glass", "scene": "reef", "sheet": "card", "corners": "full", "glowFrom": "own", "glowShape": "lamp", "glowStrength": 80, "weather": "bubbles", "weatherStrength": 70, "marks": "solid", "address": "pill", "tabs": "folder", "emblem": "fish", "folderSign": "shell",
+        "stickers": [{ "draw": "art:octopus", "at": "bottom-start", "x": 26, "y": 14, "size": 96, "on": "window", "color": "pink" }]
+      },
+      "file": "tidepool.json", "downloads": 298, "week": 33, "added": "2026-12-15"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Office Plum", "author": "Dario", "about": "A dark plum sidebar beside plain white files, for those who work beside a chat all day.",
+      "tags": ["light", "work", "purple"], "mode": "light",
+      "style": {
+        "light": { "window": "#f4eef4", "sidebar": "#4a154b", "sheet": "#ffffff", "accent": "#1264a3", "folder": "#e0a030" },
+        "glowStrength": 0, "density": "compact", "head": "small", "marks": "solid", "barFill": "accent", "cornerRows": "slight", "cornerTabs": "slight"
+      },
+      "file": "office-plum.json", "downloads": 1033, "week": 30, "added": "2026-10-06"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Neon Alley", "author": "tobi", "about": "Rain, signs, and a street that never closes.",
+      "tags": ["dark", "neon", "city", "loud"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#0d0716", "sheet": "#140b22", "accent": "#ff3ea5", "folder": "#28f0ff", "yellow": "#ffe45c", "green": "#4dffa6", "glow": "#ff3ea5 to #28f0ff" },
+        "scene": "city", "icons": "neon", "glowFrom": "own", "glowShape": "corners", "glowStrength": 90, "weather": "rain", "weatherStrength": 80, "sheet": "islands", "tabs": "top", "names": "kinds", "strokes": "thin",
+        "stickers": [{ "draw": "words:open all night", "at": "bottom-end", "x": 24, "y": 24, "size": 44, "color": "second", "strength": 55 }]
+      },
+      "file": "neon-alley.json", "downloads": 645, "week": 27, "added": "2026-11-20"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Both Ways", "author": "Lale", "about": "One look by day and by night: a meadow, and the same place when the fireflies are out.",
+      "tags": ["green", "calm", "day and night"], "mode": "system",
+      "style": {
+        "dark": { "window": "#141c18", "sheet": "#1a2420", "accent": "#9fd8b4", "folder": "#f0c36a", "card": "#24332b", "scene": "forest", "weather": "fireflies", "weatherColor": "#d8ff8a" },
+        "light": { "window": "#e4ece5", "sheet": "#f3f7f1", "accent": "#2f7d56", "folder": "#d9982e", "card": "#ffffff", "scene": "meadow" },
+        "corners": "round", "density": "roomy", "rows": "cards", "tiles": "polaroid", "headCover": "wash", "emblem": "leaf"
+      },
+      "file": "both-ways.json", "downloads": 187, "week": 24, "added": "2026-12-18"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Desert Radio", "author": "Yusuf", "about": "Late sun on dunes, and the dial glowing.",
+      "tags": ["dark", "warm", "calm"], "mode": "dark",
+      "style": {
+        "dark": { "window": "#24130f", "sheet": "#2f1a14", "accent": "#ff9d42", "folder": "#ffcf7a", "glow": "#ff7a3d to #c02a7b", "head": "#ffb45c to #ff8a5c at 90" },
+        "scene": "dunes", "sheet": "card", "sidebar": "end", "glowFrom": "own", "glowShape": "horizon", "glowStrength": 80, "tones": "pastel", "head": "large", "headAlign": "center", "headBand": false, "barAlign": "end", "emblem": "radio", "weather": "embers", "weatherStrength": 40
+      },
+      "file": "desert-radio.json", "downloads": 356, "week": 19, "added": "2026-11-25"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Picnic", "author": "Pia", "about": "A checked cloth, a basket for every folder, and the ants are here already.",
+      "tags": ["light", "red", "summer", "loud"], "mode": "light",
+      "style": {
+        "light": { "window": "#fdf6ec", "sheet": "#fffdf9", "accent": "#d7263d", "folder": "#c98a45", "patternColor": "#d7263d" },
+        "pattern": "own", "patternStrength": 80, "sheet": "card", "corners": "round", "head": "large", "tabs": "top", "marks": "solid", "seeThrough": 0, "glowStrength": 0, "emblem": "own:folder",
+        "stickers": [
+          { "draw": "own:ant", "at": "bottom-end", "x": 40, "y": 92, "size": 26, "turn": -20 },
+          { "draw": "own:ant", "at": "bottom-end", "x": 96, "y": 74, "size": 26, "turn": 14 },
+          { "draw": "own:ant", "at": "bottom-end", "x": 160, "y": 96, "size": 26, "turn": -4 }
+        ],
+        "drawings": {
+          "pattern": "<svg viewBox='0 0 40 40'><path d='M0 0h20v40H0z' fill='@color' fill-opacity='.5'/><path d='M0 0h40v20H0z' fill='@color' fill-opacity='.5'/></svg>",
+          "folder": "<svg viewBox='0 0 48 48'><path d='M10 24C10 11 16 6 24 6s14 5 14 18' fill='none' stroke='@dark' stroke-width='3.4'/><path d='M6 24h36l-4 17a3 3 0 0 1-3 2H13a3 3 0 0 1-3-2z' fill='@color'/><path d='M9 31h30M10.500 37h27M17 25l2 18M31 25l-2 18M24 25v18' fill='none' stroke='@dark' stroke-width='1.8' stroke-opacity='.7'/><path d='M4 20h40v5l-7 7-6-6-7 7-7-7-6 6-7-7z' fill='@accent'/><path d='M4 20h40v2.500H4z' fill='#ffffff' fill-opacity='.45'/></svg>",
+          "ant": "<svg viewBox='0 0 44 26'><path d='M14 14l-6 9M20 14l-2 10M26 14l4 9M12 11L6 3M20 11l-1-9M27 11l5-8M37 9l5-6M38 11l5-2' fill='none' stroke='@text' stroke-width='1.6' stroke-linecap='round'/><ellipse cx='10' cy='12.500' rx='8' ry='5.600' fill='@text'/><ellipse cx='22' cy='12.500' rx='5' ry='3.600' fill='@text'/><circle cx='33' cy='11.500' r='5' fill='@text'/></svg>"
+        }
+      },
+      "file": "picnic.json", "downloads": 143, "week": 16, "added": "2026-12-19"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Confetti Desk", "author": "Pia", "about": "For Fridays.",
+      "tags": ["light", "bright", "loud"], "mode": "light",
+      "style": {
+        "light": { "window": "#fff1f6", "title": "#ff7ab8 to #ffb347 at 90", "sheet": "#ffffff", "accent": "#7048e8", "folder": "#ff7ab8", "yellow": "#f2b705", "toolbar": "#7048e8 to #a63fbf at 90" },
+        "pattern": "confetti", "patternStrength": 90, "sheet": "islands", "corners": "full", "headAlign": "center", "names": "folders", "tones": "pastel", "icons": "flat", "address": "pill", "emblem": "party-popper", "folderSign": "sparkles", "motion": "springy"
+      },
+      "file": "confetti-desk.json", "downloads": 92, "week": 14, "added": "2026-12-20"
+    },
+    {
+      "glint": "theme", "version": 1, "name": "Slate", "author": "", "about": "",
+      "tags": ["dark", "work"], "mode": "dark",
+      "style": {
+        "dark": { "sheet": "#2e3440", "accent": "#88c0d0", "folder": "#ebcb8b", "red": "#bf616a", "orange": "#d08770", "yellow": "#ebcb8b", "green": "#a3be8c", "teal": "#8fbcbb", "blue": "#81a1c1", "purple": "#b48ead", "pink": "#b48ead" },
+        "glowStrength": 0
+      },
+      "file": "slate.json", "downloads": 1, "week": 0, "added": "2026-07-01"
+    }
+  ]
+}

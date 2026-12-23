@@ -1,0 +1,110 @@
+# Publishes the themes: when something comes into master, every three hours for the counts, and by hand.
+#
+# The files go into the release "themes", where GitHub counts how often each is downloaded. The list Glint reads goes to
+# GitHub Pages with those counts, and the gallery with it.
+name: Publish
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: Begin counting anew. Only for when the counts that were kept are gone for good.
+        type: boolean
+        default: false
+
+# Each job says what it needs, and has nothing else.
+permissions: {}
+
+# One at a time: of two that count at once, one would undo what the other wrote.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Not from another branch, and not in somebody's copy of this repository.
+    if: ${{ github.ref == 'refs/heads/master' && !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Check the themes
+        run: node scripts/check.mjs
+      - name: Test the scripts
+        run: node --test
+
+  # Stops before it changes anything where the last counts can't be read.
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      # With all of the history: it has the day each theme came in, and which got another name.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Bring the release up to date, and count
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FRESH: ${{ inputs.fresh && '--fresh' || '' }}
+        run: node scripts/release.mjs --out out/counts.json $FRESH
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: counts
+          path: out/counts.json
+          if-no-files-found: error
+          retention-days: 90
+
+  build:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: counts
+          path: out
+      - name: Write the list and the gallery
+        run: node scripts/build.mjs --counts out/counts.json
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,150 @@
+{
+  "glint": "theme",
+  "version": 1,
+  "name": "Metro",
+  "author": "Glint",
+  "about": "A subway map: folders are red trains, files are tickets, and four colored lines run across a black station sign.",
+  "tags": [
+    "transit",
+    "map",
+    "signage",
+    "light",
+    "city"
+  ],
+  "mode": "light",
+  "backdrop": "solid",
+  "font": "Segoe UI",
+  "headFont": "Bahnschrift",
+  "codeFont": "Cascadia Mono",
+  "stripes": true,
+  "style": {
+    "light": {
+      "window": "#ffffff",
+      "sheet": "#ffffff",
+      "preview": "#ffffff",
+      "panel": "#ffffff",
+      "toolbar": "#141414",
+      "head": "#141414",
+      "text": "#141414",
+      "quiet": "#565b61",
+      "accent": "#0a4fb5",
+      "line": "#c9ced4",
+      "folder": "#d5202c",
+      "red": "#d5202c",
+      "orange": "#d96a00",
+      "yellow": "#f2b600",
+      "green": "#0b8a45",
+      "teal": "#00828f",
+      "blue": "#0a4fb5",
+      "purple": "#7a3a9a",
+      "pink": "#c9347e",
+      "selection": "#ffc20e"
+    },
+    "dark": {
+      "window": "#121417",
+      "sheet": "#16191d",
+      "panel": "#1f2328",
+      "toolbar": "#000000",
+      "head": "#000000",
+      "text": "#f4f5f6",
+      "quiet": "#a4abb3",
+      "accent": "#ffa21f",
+      "folder": "#ef4b55",
+      "line": "#343a41",
+      "selection": "#ffc20e"
+    },
+    "corners": "slight",
+    "depth": "none",
+    "lines": "clear",
+    "marks": "solid",
+    "rows": "ruled",
+    "strokes": "thick",
+    "glowStrength": 0,
+    "seeThrough": 0,
+    "sheet": "joined",
+    "tabs": "top",
+    "bar": "top",
+    "barAlign": "start",
+    "barShape": "strip",
+    "address": "box",
+    "head": "poster",
+    "headCover": "block",
+    "headBand": false,
+    "headChips": false,
+    "scene": "own",
+    "sceneStrength": 100,
+    "emblem": "own:meet",
+    "stickers": [
+      {
+        "draw": "own:stripe",
+        "at": "top-start",
+        "x": 0,
+        "y": 0,
+        "size": 12,
+        "on": "head"
+      },
+      {
+        "draw": "own:net",
+        "at": "bottom-end",
+        "x": 0,
+        "y": 0,
+        "size": 170,
+        "on": "head"
+      },
+      {
+        "draw": "own:foot",
+        "at": "bottom-end",
+        "x": 440,
+        "y": 0,
+        "size": 138,
+        "on": "head"
+      },
+      {
+        "draw": "own:foot",
+        "at": "bottom-end",
+        "x": 1160,
+        "y": 0,
+        "size": 138,
+        "on": "head"
+      },
+      {
+        "draw": "own:foot",
+        "at": "bottom-end",
+        "x": 1880,
+        "y": 0,
+        "size": 138,
+        "on": "head"
+      },
+      {
+        "draw": "own:foot",
+        "at": "bottom-end",
+        "x": 2600,
+        "y": 0,
+        "size": 138,
+        "on": "head"
+      },
+      {
+        "draw": "own:here",
+        "at": "bottom-start",
+        "x": 14,
+        "y": 0,
+        "size": 17,
+        "on": "head"
+      }
+    ],
+    "headPicture": false,
+    "mirrors": "all",
+    "drawings": {
+      "file": "<svg viewBox='0 0 48 48'><path d='M11 2H37A3 3 0 0 1 40 5V29A3 3 0 0 0 40 35V43A3 3 0 0 1 37 46H11A3 3 0 0 1 8 43V35A3 3 0 0 0 8 29V5A3 3 0 0 1 11 2Z' fill='@color'/><path d='M12 32H36' stroke='#ffffff' stroke-width='1.800' stroke-dasharray='2.400 2.400'/><path d='M13 39.500H25M13 42.300H21' stroke='#ffffff' stroke-width='1.600'/><circle cx='33' cy='39.500' r='3.400' fill='@sheet'/><rect id='mark' x='12' y='5' width='24' height='24' fill='#ffffff'/></svg>",
+      "folder-home": "<svg viewBox='0 0 48 48'><path d='M12 45L9 47.500M36 45L39 47.500' stroke='@text' stroke-width='2'/><path d='M15 2H33A10 10 0 0 1 43 12V40A4 4 0 0 1 39 44H9A4 4 0 0 1 5 40V12A10 10 0 0 1 15 2Z' fill='@color'/><path d='M5 34H43V40A4 4 0 0 1 39 44H9A4 4 0 0 1 5 40Z' fill='@dark'/><rect x='14' y='5.500' width='20' height='7.400' rx='1.500' fill='#141414'/><path d='M24 6.600L20.600 9.300H21.800V12H26.200V9.300H27.400Z' fill='@yellow'/><path d='M11 15.500H37A2 2 0 0 1 39 17.500V29A2 2 0 0 1 37 31H11A2 2 0 0 1 9 29V17.500A2 2 0 0 1 11 15.500Z' fill='#141414'/><path d='M13 28L20 18.500H25L18 28Z' fill='#ffffff' fill-opacity='.22'/><path d='M24.500 31V25.500C24.500 23 25.200 21.500 25.600 17.200L28.800 19.900H32.200L35.400 17.200C35.800 21.500 36.500 23 36.500 25.500V31Z' fill='#e39a3b'/><path d='M28.200 24v1.600M32.800 24v1.600' stroke='#141414' stroke-width='1.700' stroke-linecap='round'/><path d='M29.700 27.300L30.500 28 31.300 27.300' stroke='#141414' stroke-width='1' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='12.500' cy='38' r='3' fill='#ffffff'/><circle cx='35.500' cy='38' r='3' fill='#ffffff'/><path d='M19 38.500H29' stroke='#ffffff' stroke-width='2.400' stroke-linecap='round'/></svg>",
+      "folder": "<svg viewBox='0 0 48 48'><path d='M12 45L9 47.500M36 45L39 47.500' stroke='@text' stroke-width='2'/><path d='M15 2H33A10 10 0 0 1 43 12V40A4 4 0 0 1 39 44H9A4 4 0 0 1 5 40V12A10 10 0 0 1 15 2Z' fill='@color'/><path d='M5 34H43V40A4 4 0 0 1 39 44H9A4 4 0 0 1 5 40Z' fill='@dark'/><rect x='14' y='5.500' width='20' height='7.400' rx='1.500' fill='#141414'/><path d='M18 9.200H30' stroke='@yellow' stroke-width='2.200' stroke-dasharray='3 1.500'/><path d='M11 15.500H37A2 2 0 0 1 39 17.500V29A2 2 0 0 1 37 31H11A2 2 0 0 1 9 29V17.500A2 2 0 0 1 11 15.500Z' fill='#141414'/><path d='M13 28L20 18.500H25L18 28Z' fill='#ffffff' fill-opacity='.22'/><rect id='mark' x='17' y='16.300' width='14' height='14' fill='#ffffff'/><circle cx='12.500' cy='38' r='3' fill='#ffffff'/><circle cx='35.500' cy='38' r='3' fill='#ffffff'/><path d='M19 38.500H29' stroke='#ffffff' stroke-width='2.400' stroke-linecap='round'/></svg>",
+      "foot": "<svg viewBox='0 0 720 138'><path d='M0 129.5H720' stroke='@red' stroke-width='6'/></svg>",
+      "here": "<svg viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='#ffffff' stroke='#141414' stroke-width='3'/></svg>",
+      "meet": "<svg viewBox='0 0 48 48'><path d='M2 34H15L33 14H46' fill='none' stroke='@red' stroke-width='7' stroke-linejoin='round'/><path d='M24 1V47' stroke='@blue' stroke-width='7'/><circle cx='24' cy='24' r='9' fill='#ffffff' stroke='@text' stroke-width='5'/></svg>",
+      "net": "<svg viewBox='0 -32 440 170'><path d='M440 26L334.0 26.0Q318 26 307.5 13.9L250 -52' fill='none' stroke='@yellow' stroke-width='6'/><path d='M440 51.8L402.0 51.8Q384 51.8 371.3 64.5L342.7 93.1Q330 105.8 330.0 123.8L330 150' fill='none' stroke='@green' stroke-width='6'/><path d='M440 43.2L314.0 43.2Q296 43.2 283.3 55.9L248.7 90.5Q236 103.2 236.0 121.2L236 150' fill='none' stroke='@blue' stroke-width='6'/><path d='M440 34.6L280.0 34.6Q262 34.6 249.3 47.3L179.8 116.8Q167.1 129.5 149.1 129.5L-4 129.5' fill='none' stroke='@red' stroke-width='6'/><path d='M404 26V51.8' stroke='#141414' stroke-width='14' stroke-linecap='round'/><path d='M404 26V51.8' stroke='#ffffff' stroke-width='9' stroke-linecap='round'/><circle cx='214.55' cy='82.05' r='4.700' fill='#ffffff' stroke='#141414' stroke-width='2.400'/><circle cx='262' cy='77.2' r='4.700' fill='#ffffff' stroke='#141414' stroke-width='2.400'/><circle cx='330' cy='123.8' r='4.700' fill='#ffffff' stroke='#141414' stroke-width='2.400'/></svg>",
+      "place": "<svg viewBox='0 0 48 48'><circle cx='24' cy='24' r='24' fill='@window'/><circle cx='24' cy='24' r='20.500' fill='@color'/><rect id='mark' x='11.500' y='11.500' width='25' height='25' fill='#ffffff'/></svg>",
+      "scene": "<svg viewBox='0 0 1600 1000'><path d='M-20 905L110 775H460V1020H-20Z' fill='@green-12'/><path d='M-80 430L-10.0 430.0Q60 430 109.5 479.5L280.5 650.5Q330 700 330.0 770.0L330 1080' fill='none' stroke='@blue-10' stroke-width='54'/></svg>",
+      "stripe": "<svg viewBox='0 0 3840 12'><path d='M0 0H3840V1.600H0Z' fill='#ffffff'/></svg>"
+    }
+  }
+}
