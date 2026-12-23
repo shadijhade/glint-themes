@@ -196,8 +196,8 @@ export const STYLE = [
   choice('lines', 'Lines', 'How plain the lines between the parts of the window are.', 'soft', [
     ['none', 'None', 'no lines'],
     ['soft', 'Soft', 'as Glint has them'],
-    ['clear', 'Clear', 'plain to see'],
-    ['bold', 'Bold', 'in the text color'],
+    ['clear', 'Distinct', 'plain to see'],
+    ['bold', 'Strong', 'in the text color'],
   ]),
   choice('depth', 'Shadows', 'How far what floats stands off the window.', 'soft', [
     ['none', 'No shadows', 'no shadows'],
@@ -208,7 +208,7 @@ export const STYLE = [
   choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', [
     ['fill', 'Fill', 'one even fill'],
     ['solid', 'Full color', 'the whole color, with what is written on it in one that reads there'],
-    ['outline', 'Outline', 'an outline'],
+    ['outline', 'Outlined', 'an outline'],
     ['line', 'Line at the edge', 'a line at the edge'],
   ]),
   choice('rows', 'Rows', 'What the rows of files look like.', 'plain', [
@@ -231,7 +231,7 @@ export const STYLE = [
   choice('icons', 'Icons', 'How folders, files and places are drawn.', 'glint', [
     ['glint', 'Glint', 'as Glint draws them'],
     ['flat', 'Flat', 'plain shapes'],
-    ['line', 'Outline', 'outlines'],
+    ['line', 'Outlined', 'outlines'],
     ['glass', 'Glass', 'bright glass'],
     ['block', 'Block', 'thick lines and hard shadows'],
     ['pixel', 'Pixels', 'large pixels'],
@@ -471,10 +471,10 @@ export const ROOT = [
     title: 'Tags',
     about: `Words the theme is found by, in small letters: ${LIMITS.tags} at the most, each up to ${LIMITS.tag} characters.`,
   },
-  choice('mode', 'Mode', 'The mode the theme is made for. Without it, Glint keeps the mode it has.', undefined, [
+  choice('mode', 'Mode', 'The mode the theme is made for. Glint goes into it, and back once the theme comes off. Without it, the theme is made for both.', undefined, [
     ['dark', 'Dark', 'always dark'],
     ['light', 'Light', 'always light'],
-    ['system', 'System', 'dark or light, as Windows is'],
+    ['system', 'System', 'both: Glint stays in the mode it is in'],
   ]),
   choice('backdrop', 'Backdrop', "The window's material. Without it, Glint keeps the one it has.", undefined, [
     ['mica', 'Mica', "Windows 11's Mica, which lets a little of the desktop through"],

@@ -143,6 +143,9 @@ export function build(list, { root = HERE, out = join(root, 'dist'), counts, sam
     // have too.
     const key = basename(theme.file, '.json');
     put(`texts/${key}.js`, `(window.texts ??= {})[${JSON.stringify(key)}] = ${JSON.stringify(fileOf(theme))};\n`);
+    // For somebody who looks at it in Glint, where the list has it without its drawings. To look is no download, so it isn't had
+    // from the release, where that would be counted.
+    put(`whole/${theme.file}`, fileOf(theme));
   }
   put('themes.js', `window.themes = ${JSON.stringify({ made: list.made, sample, themes: list.themes.map(shown) })};\n`);
   put('glint.js', bundle(IN_BROWSER, root));

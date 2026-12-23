@@ -104,7 +104,8 @@ test('what is written is all the gallery needs, and nothing else', (t) => {
   const previews = sample.themes.flatMap((theme) => modesOf(theme).map((dark) => `${theme.file.slice(0, -5)}-${dark ? 'dark' : 'light'}.svg`));
   assert.deepEqual(readdirSync(join(out, 'previews')).sort(), previews.sort());
   assert.deepEqual(readdirSync(join(out, 'texts')).sort(), sample.themes.map((theme) => theme.file.replace('.json', '.js')).sort());
-  assert.deepEqual(readdirSync(out).sort(), ['art.js', 'badges', 'card.jpg', 'counts.json', 'glint.js', 'icon.svg', 'index.html', 'index.json', 'previews', 'site.js', 'style.css', 'texts', 'theme.schema.json', 'themes.js']);
+  assert.deepEqual(readdirSync(join(out, 'whole')).sort(), sample.themes.map((theme) => theme.file).sort());
+  assert.deepEqual(readdirSync(out).sort(), ['art.js', 'badges', 'card.jpg', 'counts.json', 'glint.js', 'icon.svg', 'index.html', 'index.json', 'previews', 'site.js', 'style.css', 'texts', 'theme.schema.json', 'themes.js', 'whole']);
   assert.deepEqual(JSON.parse(read(out, 'index.json')), sample);
   assert.deepEqual(JSON.parse(read(out, 'counts.json')), counts);
   const { themes, sample: isSample } = shownIn(read(out, 'themes.js'));
@@ -127,7 +128,7 @@ test('the README has badges with how many themes and downloads there are', (t) =
   assert.deepEqual(shown.map((address) => address.replace(home, '')), readdirSync(join(out, 'badges')).map((name) => `badges/${name}`).reverse());
 });
 
-test('a theme is whole wherever it is copied and drawn, also where the list has it without its drawings', (t) => {
+test('a theme is whole wherever it is copied, drawn and looked at, also where the list has it without its drawings', (t) => {
   const out = join(folder(t), 'dist');
   const scene = `<svg viewBox="0 0 90 60"><path d="M0 0h9" fill="#123456"/>${' '.repeat(MUCH / 2)}</svg>`;
   const theme = { ...sample.themes[0], mode: 'dark', style: { scene: 'own', drawings: { moon: scene, scene } } };
@@ -137,6 +138,7 @@ test('a theme is whole wherever it is copied and drawn, also where the list has 
   const { file: name, downloads, week, added, ...whole } = theme;
   const key = name.slice(0, -5);
   assert.deepEqual(JSON.parse(shownIn(read(out, 'texts', `${key}.js`))[key]), whole);
+  assert.deepEqual(JSON.parse(read(out, 'whole', name)), whole);
   assert.match(read(out, 'previews', `${key}-dark.svg`), /fill="#123456"/);
 });
 

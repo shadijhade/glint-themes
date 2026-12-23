@@ -61,7 +61,7 @@
     },
     "mode": {
       "title": "Mode",
-      "description": "The mode the theme is made for. Without it, Glint keeps the mode it has.",
+      "description": "The mode the theme is made for. Glint goes into it, and back once the theme comes off. Without it, the theme is made for both.",
       "type": "string",
       "enum": [
         "dark",
@@ -71,7 +71,7 @@
       "enumDescriptions": [
         "Dark: always dark",
         "Light: always light",
-        "System: dark or light, as Windows is"
+        "System: both: Glint stays in the mode it is in"
       ]
     },
     "backdrop": {
@@ -525,8 +525,8 @@
           "enumDescriptions": [
             "None: no lines",
             "Soft: as Glint has them",
-            "Clear: plain to see",
-            "Bold: in the text color"
+            "Distinct: plain to see",
+            "Strong: in the text color"
           ],
           "default": "soft"
         },
@@ -561,7 +561,7 @@
           "enumDescriptions": [
             "Fill: one even fill",
             "Full color: the whole color, with what is written on it in one that reads there",
-            "Outline: an outline",
+            "Outlined: an outline",
             "Line at the edge: a line at the edge"
           ],
           "default": "fill"
@@ -635,7 +635,7 @@
           "enumDescriptions": [
             "Glint: as Glint draws them",
             "Flat: plain shapes",
-            "Outline: outlines",
+            "Outlined: outlines",
             "Glass: bright glass",
             "Block: thick lines and hard shadows",
             "Pixels: large pixels",

@@ -114,7 +114,7 @@
   const SORTS = {
     popular: { name: 'Popular', by: (a, b) => b.downloads - a.downloads || b.week - a.week || byDay(a, b) || byName(a, b), also: ofWeek },
     week: { name: 'This week', by: (a, b) => b.week - a.week || b.downloads - a.downloads || byDay(a, b) || byName(a, b), also: ofWeek },
-    new: { name: 'New', by: (a, b) => byDay(a, b) || b.downloads - a.downloads || byName(a, b), also: ({ added }) => `added ${day(added)}` },
+    new: { name: 'Newest', by: (a, b) => byDay(a, b) || b.downloads - a.downloads || byName(a, b), also: ({ added }) => `added ${day(added)}` },
     name: { name: 'Name', by: byName },
   };
 
@@ -158,7 +158,7 @@
       'li',
       { class: 'free' },
       make('p', {}, 'This place is free.'),
-      make('p', { class: 'quiet' }, 'In Glint, open Settings, Themes: save your look and press Share.'),
+      make('p', { class: 'quiet' }, 'In Glint, save a look of yours in the Theme Studio and press Share.'),
       make('p', {}, make('a', { href: `${REPOSITORY}/blob/master/GUIDE.md` }, 'How it works')),
     );
 
@@ -297,8 +297,8 @@
       make(
         'ol',
         { class: 'steps' },
-        make('li', {}, 'In Glint, open ', named('Settings'), ', ', named('Themes'), ', and press ', named('Show them'), ' under ', named('Community themes'), '.'),
-        make('li', {}, 'Press ', named(theme.name), ' to try it on, and ', named('Get'), ' to keep it. ', named('Bring it back'), ' takes you back to the look you had.'),
+        make('li', {}, 'In Glint, open ', named('Settings'), ', ', named('Themes'), ', and press ', named('Open the gallery'), '.'),
+        make('li', {}, 'Press ', named(theme.name), ', then ', named('Try it on'), '. You go on using Glint in it, and press ', named('Keep it'), ' or ', named('Take it off'), '.'),
         make('li', {}, 'Or press ', named('Download'), ' here, and ', named('Import'), ' there.'),
       ),
       theme.tags?.length > 0 && make('p', { class: 'tags' }, theme.tags.map((tag) => make('a', { href: `#${new URLSearchParams({ tag })}` }, tag))),

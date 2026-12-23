@@ -2,10 +2,11 @@
 // Without a checkout there is nothing to hold it against, and it is passed over.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { lightened, listOf } from '../scripts/build.mjs';
+import { build, lightened, listOf } from '../scripts/build.mjs';
 import { KINDS, PLACES, USUAL, fromHsl, hex, hueOf } from '../scripts/colors.mjs';
 import { ROOM, SHADE, readDrawing } from '../scripts/drawings.mjs';
 import { LIMITS, MUCH, PALETTE, ROLES, ROOT, STICKER, STYLE, USES, VERSION, fileName } from '../scripts/format.mjs';
@@ -216,8 +217,8 @@ test('nothing here can be longer or more than Glint takes', { skip }, () => {
   });
 });
 
-test('the list says of a theme what Glint reads there, and is where Glint asks for it', { skip }, () => {
-  const [, reads] = find(/impl Listed \{([\s\S]*?)\n    \}\n/, model('style', 'file.rs'));
+test('the list says of a theme what Glint reads there, and is where Glint asks for it', { skip }, (t) => {
+  const [, reads] = find(/impl Listed \{([\s\S]*?)\n\}\n/, model('style', 'file.rs'));
   const keys = new Set(all(/(?:text\(|count\(|get\()"(\w+)"\)/g, reads, 4).map(([, key]) => key));
   const theme = { glint: 'theme', version: 1, name: 'Harbor', style: { drawings: { moon: `<svg>${' '.repeat(MUCH - 100)}</svg>`, sun: `<svg>${' '.repeat(200)}</svg>` } } };
   const counts = { themes: { 'harbor.json': { base: 0, asset: 1, seen: 3, added: '2026-12-01', days: [] } } };
@@ -235,6 +236,15 @@ test('the list says of a theme what Glint reads there, and is where Glint asks f
     [`https://${owner}.github.io/${name}/index.json`, `${repository}/releases/download/${TAG}`, `${repository}/new/master/themes`],
   );
   assert.ok(site.includes(`/releases/download/${TAG}\``) && site.includes('/new/master/themes?filename='), 'and the gallery sends people to the same places');
+
+  // The theme that is listed without its drawings is whole beside the list, and its page is where Glint links to.
+  const out = mkdtempSync(join(tmpdir(), 'glint-themes-'));
+  t.after(() => rmSync(out, { recursive: true, force: true, maxRetries: 5 }));
+  build({ ...listOf([{ file: 'harbor.json', text: JSON.stringify(theme) }], counts, Date.UTC(2026, 11, 22)) }, { out });
+  const [, whole] = find(/of_file\(LIST, &format!\("([^"]+)", listed\.file\), listed\)/, code);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, whole.replace('{}', 'harbor.json')), 'utf8')), theme);
+  const [, page] = find(/format!\("\{LIST\}\/#\{\}", file\.strip_suffix\("([^"]+)"\)/, code);
+  assert.equal(page, '.json', 'the page of a theme is called as its file without that');
 });
 
 test("a theme's file is called what Glint calls it", { skip }, () => {

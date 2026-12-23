@@ -22,14 +22,18 @@ and where the sidebar, the tabs and the toolbar are. These are the themes people
 
 ## Put one on
 
-1. In Glint, open **Settings**, then **Themes**.
-2. Under **Community themes**, press **Show them**.
-3. Press a theme to try it on. Press **Get** to keep it: it is among **Your themes** from then on.
+1. In Glint, open **Settings**, then **Themes**, and press **Open the gallery**.
+2. Press a theme to see it large, with all that it changes.
+3. Press **Try it on**. Glint is dressed in it, and you go on using it as you like.
+4. Press **Keep it**, or **Take it off** to have your own look back.
 
-**Bring it back** takes you back to the look you had before, until Glint closes.
+You can also leave out what you don't like of a theme, or take each part from another one.
 
-You can also press **Download** in the [gallery](https://shadijhade.github.io/glint-themes/), and then **Import** in Glint's
-**Settings**, **Themes**.
+Changed your mind later? The themes you had on hang in the gallery, under **Yours**. If your own look from before wasn't saved,
+**Bring it back** in **Settings**, **Themes** has it for you until Glint closes.
+
+The themes are [on the web](https://shadijhade.github.io/glint-themes/) too. Press **Download** there, and then **Import** in
+Glint's **Settings**, **Themes**.
 
 > [!NOTE]
 > Themes come with the release after Glint 0.27.0. Where **Settings** has no page called **Themes**, that Glint is older.
@@ -65,9 +69,10 @@ nothing that runs.
 
 ## How downloads are counted
 
-**Get** in Glint and **Download** in the gallery both take a theme's file from this repository's
-[release](https://github.com/shadijhade/glint-themes/releases/tag/themes), and GitHub counts how often each file was taken. Nobody
-is tracked. [More about the numbers](GUIDE.md#5-see-how-many-have-it).
+**Keep it** in Glint and **Download** [on the web](https://shadijhade.github.io/glint-themes/) both take a theme's file from this
+repository's [release](https://github.com/shadijhade/glint-themes/releases/tag/themes), and GitHub counts how often each file was
+taken. Looking at a theme and trying it on count as nothing, and nobody is tracked.
+[More about the numbers](GUIDE.md#5-see-how-many-have-it).
 
 ## If something is wrong
 

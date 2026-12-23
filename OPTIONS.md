@@ -28,7 +28,7 @@ type, in a copy of this repository.
 | `author` | Who made it. Any name you like, or leave it out. | Up to 40 characters |
 | `about` | A line about it. | Up to 160 characters |
 | `tags` | Words the theme is found by, in small letters: 5 at the most, each up to 16 characters. | A list of texts, `["dark", "calm"]` |
-| `mode` | The mode the theme is made for. Without it, Glint keeps the mode it has. | `dark` always dark<br>`light` always light<br>`system` dark or light, as Windows is |
+| `mode` | The mode the theme is made for. Glint goes into it, and back once the theme comes off. Without it, the theme is made for both. | `dark` always dark<br>`light` always light<br>`system` both: Glint stays in the mode it is in |
 | `backdrop` | The window's material. Without it, Glint keeps the one it has. | `mica` Windows 11's Mica, which lets a little of the desktop through<br>`solid` one even color |
 | `font` | The font of everything but code. Where it isn't installed, Glint's own is used. | Up to 64 characters |
 | `headFont` | The font of the folder's name over its files. Without it, the same as everything else. | Up to 64 characters |

@@ -54,7 +54,8 @@ about it. Or go through its pages, by the signs at the top:
 - **Mix it up** on a page changes what is on that page, and leaves the rest as it is.
 - The arrows at the top take back a step, or do it again.
 - The sun, or the moon, shows your theme in the light or in the dark. A theme can be for one of them, or for both.
-- Nothing is lost: in **Settings**, **Themes**, **Bring it back** takes you back to the look you had before, until Glint closes.
+- Nothing is lost: if you had made a look of your own and not saved it when you put another theme on, **Bring it back** in
+  **Settings**, **Themes** has it for you until Glint closes. Themes that you had on hang in the gallery, under **Yours**.
 
 ## 2. Save it
 
@@ -66,8 +67,8 @@ Press **Save or share** at the foot of the Studio.
 - **Your name** is what the list says after "by". Any name you like, or none.
 - **A line about it and tags** help people find it. Press a tag to add it.
 
-**Save** puts it among **Your themes** in **Settings**, **Themes**. It is on your PC and nowhere else. **Export** writes it to a
-file, to give to a friend.
+**Save** puts it among **Your themes** in **Settings**, **Themes**, and in Glint's gallery under **Yours**. It is on your PC and
+nowhere else. **Export** writes it to a file, to give to a friend.
 
 ## 3. Share it
 
@@ -76,8 +77,8 @@ account at GitHub. Once it is taken in, everybody may use and change your theme,
 
 Sign in at [GitHub](https://github.com/login) first. Then:
 
-1. Press **Share** in the Studio, or on your theme in **Settings**, **Themes**. Glint copies the theme and opens GitHub's page for a
-   new file.
+1. Press **Share** in the Studio. Or find your theme in Glint's gallery, under **Yours**, press it with the right mouse button, and
+   then **Share**. Glint copies the theme and opens GitHub's page for a new file.
 2. The first time, GitHub asks you to make a copy of this repository for yourself: press **Fork this repository**.
 3. Click into the large empty box and press `Ctrl+V`. That is your theme, as text.
 4. Over the box is the name of the file, such as `harbor-rain.json`. It is there already. If it isn't, type it: the name of your
@@ -94,36 +95,36 @@ That is all. GitHub writes to you when somebody answers, and when your theme is 
    end of its summary is a link to a page with pictures of your theme. If this is your first pull request here, somebody has to
    start the check for you.
 2. **A person looks at it.** That can take some days.
-3. **It is in the list.** Within a quarter of an hour after it was taken in, everybody finds it in Glint, in **Settings**,
-   **Themes**, under **Community themes**, and in the [gallery](https://shadijhade.github.io/glint-themes/).
+3. **It is in the list.** Within a quarter of an hour after it was taken in, it hangs in the gallery of everybody's Glint, and
+   [on the web](https://shadijhade.github.io/glint-themes/). Who has looked at the gallery before finds it marked **Just added**.
 
 **If something has to be changed**, open **Files changed** in your pull request, press the three dots beside your file, and then
 **Edit file**. Once you commit that, the check looks again by itself.
 
 ## 5. See how many have it
 
-The number is under your theme, in Glint and in the gallery: how often it was downloaded in all, and how often in the last seven
-days.
+The number is beside your theme, in Glint's gallery and on the web: how often it was downloaded in all, and how often in the last
+seven days.
 
-![Community themes in Glint's Settings. Under Harbor Rain it says "by Mika" and "1,204 downloads, 37 this week"](.github/guide/downloads.webp)
+![Harbor Rain in Glint's gallery. Beside a large picture of Glint in it, it says "by Mika" and "1,204 downloads, 37 this week"](.github/guide/downloads.webp)
 
 <p align="center"><sub>Harbor Rain and the numbers in this picture are made up.</sub></p>
 
-- **Popular** has the themes in the order of all their downloads, **This week** in that of the last seven days, and **New** has the
-  newest first.
-- **What counts** is **Get** in Glint and **Download** in the gallery. Looking at a theme doesn't, and neither does trying it on,
-  unless its drawings are so large that Glint has to get its file for that.
+- **Popular** has the themes in the order of all their downloads, **This week** in that of the last seven days, and **Newest** has
+  the newest first. The web has them in the exact order. In Glint, themes that were downloaded about as often stand together by
+  their colors, and fewer than ten downloads count as none there, so that a new theme isn't always the last.
+- **What counts** is **Keep it** in Glint and **Download** on the web. Looking at a theme doesn't, and neither does trying it on.
 - **The numbers are brought up to date every three hours.** Until the first download there is none.
 - **They stay with your theme** when you change it, and when you give it another name.
 
 GitHub does the counting. Every theme's file is in a [release](https://github.com/shadijhade/glint-themes/releases/tag/themes) of
-this repository, where Glint and the gallery take it from, and GitHub counts how often each file was taken. When a file is replaced,
-GitHub begins anew: so [`counts.json`](https://shadijhade.github.io/glint-themes/counts.json) keeps what was counted before, and the
-total of each of the last days.
+this repository, where Glint and the pages on the web take it from, and GitHub counts how often each file was taken. When a file is
+replaced, GitHub begins anew: so [`counts.json`](https://shadijhade.github.io/glint-themes/counts.json) keeps what was counted
+before, and the total of each of the last days.
 
-**Nobody is tracked.** What is counted is files, not people. There is no server behind this and no account in Glint, the gallery sets
-no cookie, and Glint sends nothing about you. GitHub sees the address your computer asks from, as every server on the web does.
-Nobody here does.
+**Nobody is tracked.** What is counted is files, not people. There is no server behind this and no account in Glint, the pages on
+the web set no cookie, and Glint sends nothing about you. GitHub sees the address your computer asks from, as every server on the web
+does. Nobody here does.
 
 ## 6. Change it, rename it, take it out
 
@@ -176,8 +177,8 @@ A theme is a small text file. This is a whole one:
 
 - **In your editor, with Glint beside it.** On the first page of the Studio, **Edit the file** opens your look in your editor, and
   Glint changes each time you save it.
-- **In the browser.** [Try one out](https://shadijhade.github.io/glint-themes/#/try) in the gallery draws the theme while you type,
-  and says what has to be changed. When you are done, press **Copy**, and then **Open GitHub to share it**.
+- **In the browser.** [Try one out](https://shadijhade.github.io/glint-themes/#/try) draws the theme while you type, and says what has
+  to be changed. When you are done, press **Copy**, and then **Open GitHub to share it**.
 - **On your own computer**, in a copy of this repository. Visual Studio Code completes and explains every option as you type,
   `node scripts/check.mjs themes/evening.json` says what has to be changed, and `node scripts/previews.mjs themes/evening.json`
   draws the theme into `evening.svg`. They need Node 22 or newer, and nothing has to be installed.
@@ -215,7 +216,7 @@ It also tells you some things that don't stop a theme:
 
 - Where text would be hard to read. Glint changes such a color until it can be read.
 - What does nothing as it is, such as a strength for a scene there isn't.
-- Drawings of more than 64 KB in all. The list in Glint is without them then, and they come once somebody presses the theme.
+- Drawings of more than 64 KB in all. The list in Glint is without them then, and they come once somebody looks at the theme.
 
 ## What is turned down
 
@@ -236,6 +237,6 @@ Taste is no reason. Loud themes are welcome.
 | GitHub says that a file with this name exists | A theme here has that name already. Give yours another one, and share it again |
 | The check has a red cross | Press it. The summary says what has to be changed, and [here is how](#4-what-happens-then) |
 | The check hasn't begun | It waits for somebody to start it, which is needed for your first pull request alone |
-| Your theme was taken in and isn't in the list | Give it a quarter of an hour, then press **Refresh** over the list in Glint |
+| Your theme was taken in and doesn't hang in Glint's gallery | Give it a quarter of an hour, then press `F5` in the gallery |
 
 Something else? [Open an issue](https://github.com/shadijhade/glint-themes/issues), and say how far you came.
