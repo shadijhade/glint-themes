@@ -47,14 +47,14 @@ Studio shows what there is to change about it. Or go through its pages, by the s
 | Page | What is there |
 | :--- | :--- |
 | **Begin** | All the beginnings |
-| **Colors** | The colors on one wheel: drag one, and the others follow. Two or three are enough, and Glint works out the rest |
+| **Colors** | The colors on one wheel: choose a harmony, and the others follow the one that you drag. Two or three are enough, and Glint works out the rest |
 | **Effects** | What goes over the whole look, as a filter goes over a photo: neon, newsprint, first snow |
 | **Background** | Drawings that are made for your theme in its colors, patterns, the light behind the window, and weather that moves |
 | **Shapes and text** | Corners, lines, shadows, what the files lie on, and fonts |
 | **Files** | How folders and files are drawn, how rows and tiles look |
 | **Header and bars** | The folder's name over the files, the tabs, the sidebar, the address and the toolbar: how they look and where they are |
 | **Stickers** | A pad to draw on, and signs, emoji, words and pictures to put on the window. Drag one to where you want it |
-| **Garden** | Two looks have children. Choose one, and it has children of its own |
+| **Garden** | Your theme has children, alone or with a second one. Breed the one that you like best, and it has children of its own |
 | **Save and share** | A name for your theme, what is hard to read in it, and all the ways to give it to others |
 
 ![The Stickers page of the Studio. A face is drawn in it, square by square. In the window an orange cat sits on the lower edge of the files, chosen, with handles to turn it and to make it larger](.github/guide/stickers.webp)
