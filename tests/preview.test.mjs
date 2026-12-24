@@ -355,8 +355,9 @@ test('what is stuck on the head is over what is behind it and under its words, w
 test('everything a sticker says is seen', () => {
   const said = { draw: 'cat', on: 'top', turn: 10, x: 40, y: 40, strength: 90 };
   const look = (more) => drawn(themed({ stickers: [{ ...said, ...more }] }));
-  const others = { draw: ['dog', ROCKET], x: [-30, 200], y: [-30, 200], size: [16, 600], turn: [0, -45], flip: [true], color: ['second', '#123456'], strength: [0, 100] };
-  for (const { key, usual, values } of STICKER) {
+  const others = { draw: ['dog', ROCKET], x: [-30, 200], y: [-30, 200], size: [16, 600], turn: [0, -45], flip: [true], color: ['second', '#123456'], strength: [0, 100], room: [2000] };
+  // How it moves, and whether it does so in a mirror, can't be seen in a picture.
+  for (const { key, usual, values } of STICKER.filter((one) => !['moves', 'mirrors'].includes(one.key))) {
     const pictures = new Set([look({})]);
     for (const value of others[key] ?? values.map((one) => one.value).filter((one) => one !== (said[key] ?? usual))) {
       const svg = look({ [key]: value });
@@ -365,6 +366,8 @@ test('everything a sticker says is seen', () => {
     }
   }
   assert.equal(look({ strength: 0 }), drawn(themed({})), 'one without any strength is not there');
+  assert.equal(look({ room: 2000 }), drawn(themed({})), 'nor is one that has no room');
+  assert.equal(look({ room: 800 }), look({}), 'the window here is wide enough for this one');
 });
 
 test('a sticker is where its spot says, and so far in from there', () => {

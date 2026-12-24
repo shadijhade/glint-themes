@@ -116,17 +116,19 @@ test('a sticker says what it says in Glint', { skip }, () => {
   const [, written] = find(/impl Serialize for Sticker \{([\s\S]*?)\n\}/, code);
   assert.deepEqual(STICKER.map(({ key }) => key), all(/serialize_entry\("(\w+)"/g, written, 5).map(([, key]) => key));
   const is = Object.fromEntries(STICKER.map((one) => [one.key, one]));
-  const choices = choicesOf(code, 2);
+  const choices = choicesOf(code, 3);
   isOf(fieldsOf(code, 'Sticker').get('at'), is.at, choices);
   isOf(fieldsOf(code, 'Sticker').get('on'), is.on, choices);
+  isOf(fieldsOf(code, 'Sticker').get('moves'), is.moves, choices);
   const [, usual] = find(/pub fn new\(draw: Motif\) -> Self \{([\s\S]*?)\n    \}/, code);
   const [, least, most] = find(/const SIZES: [^=]+ = (\d+)\.\.=(\d+);/, code);
   const far = number(code, 'FAR');
   const numbers = (key) => [is[key].usual, is[key].least, is[key].most];
   for (const key of ['x', 'y']) assert.deepEqual(numbers(key), [Number(find(new RegExp(`\\b${key}: (\\d+),`), usual)[1]), -far, far], key);
   assert.deepEqual(numbers('size'), [number(code, 'USUAL_SIZE'), Number(least), Number(most)]);
-  assert.match(usual, /turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,/);
-  assert.deepEqual([is.turn.usual, is.flip.usual, is.strength.usual], [0, false, 100]);
+  assert.deepEqual([is.room.least, is.room.most], [0, number(code, 'ROOMIEST')]);
+  assert.match(usual, /turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,\s+moves: Moves::default\(\),\s+mirrors: true,\s+room: 0,/);
+  assert.deepEqual([is.turn.usual, is.flip.usual, is.strength.usual, is.mirrors.usual, is.room.usual], [0, false, 100, true, 0]);
 });
 
 test('a color can be named by what it is for as in Glint', { skip }, () => {

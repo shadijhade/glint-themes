@@ -79,6 +79,10 @@ const ALSO = {
   mirrored: ['flip'],
   opacity: ['strength'],
   fill: ['color'],
+  animation: ['moves'],
+  animate: ['moves'],
+  movement: ['moves'],
+  minwidth: ['room'],
 };
 
 /** The names of colors people write, as `#rrggbb`. */
@@ -644,6 +648,9 @@ class Look {
       const isText = ['emoji', 'words'].includes(kind);
       if (sticker.turn && isText) this.note(said('turn'), '"turn" does nothing here: emoji and words are not turned.');
       if (sticker.flip && isText) this.note(said('flip'), '"flip" does nothing here: emoji and words never look the other way.');
+      if (sticker.mirrors === false && (isText || looks.mirrors !== 'all')) {
+        this.note(said('mirrors'), `"mirrors" does nothing here: ${isText ? 'emoji and words never look the other way' : 'only where "mirrors" of the style is "all" does a sticker look the other way'}.`);
+      }
       if (sticker.color && kind === 'emoji') this.note(said('color'), '"color" does nothing here: an emoji has its own colors.');
       const drawings = kind === 'own' ? [name, `${name}-dark`, `${name}-light`].map((one) => drawingOf(theme, one)).filter(Boolean) : [];
       if (sticker.color && drawings.length > 0 && !drawings.some(hasOwnColor)) {

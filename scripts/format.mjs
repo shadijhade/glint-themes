@@ -463,6 +463,15 @@ export const STICKER = [
   onOff('flip', 'Flip', 'Whether it looks the other way than it was drawn. Emoji and words do not.', false),
   { key: 'color', type: 'ink', title: 'Color', about: 'What a sign or words are drawn in, and what a drawing calls "@color": a color of the window by what it is for, or one of its own.', usual: 'accent', values: ROLES },
   percent('strength', 'Strength', 'How plain it is. 0 is nothing, 100 is all of it.', 100),
+  choice('moves', 'Motion', 'How it moves: slowly, from the place it has, and only while the window is in front.', 'still', [
+    ['still', 'Stays still', 'it stays where it is'],
+    ['floats', 'Floats', 'up and down, as a balloon'],
+    ['drifts', 'Drifts', 'to one side and back, farther than it floats: a leaf on water'],
+    ['glows', 'Glows', 'it turns pale and comes back, as embers do'],
+    ['passes', 'Passes by', 'across all of what it is on, to the right or, with "flip", to the left, and in again at the other side: a cloud, a train'],
+  ]),
+  onOff('mirrors', 'Mirrors', 'Whether it can look the other way where "mirrors" is "all" and the window is read from the right. false is for what has letters in it.', true),
+  number('room', 'Room', 'How many pixels wide what it is on has to be for it to be there: the window, the files, the head, the sidebar. It is there everywhere without it.', 0, 0, 4000),
 ];
 
 /**

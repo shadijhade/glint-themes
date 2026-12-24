@@ -82,7 +82,7 @@ test('so does one that other programs call something else', () => {
   const instead = (more) => wrong(more).map((one) => /write "(\w+)" instead/.exec(one)?.[1]);
   assert.deepEqual(instead({ title: 'x', description: 'y' }), ['name', 'about']);
   assert.deepEqual(instead(styled({ radius: 'soft', shadows: 'soft', dark: { primary: '#fff', background: '#000' } })), ['corners', 'depth', 'accent', 'sheet']);
-  assert.deepEqual(instead(stuck({ icon: 'cat', position: 'top', rotate: 5, mirrored: true, opacity: 40 })), ['draw', 'at', 'turn', 'flip', 'strength']);
+  assert.deepEqual(instead(stuck({ icon: 'cat', position: 'top', rotate: 5, mirrored: true, opacity: 40, animation: 'floats' })), ['draw', 'at', 'turn', 'flip', 'strength', 'moves']);
   assert.deepEqual(instead(styled({ titleWeight: 'heavy', mirrored: 'none' })), ['headWeight', 'mirrors']);
   assert.deepEqual(instead({ name: undefined, title: 'x' }), ['name'], 'one sentence for one mistake');
 });
@@ -365,6 +365,11 @@ test('stickers', () => {
     '"flip" does nothing here: emoji and words never look the other way.',
   ]);
   assert.deepEqual(notes(stuck({ draw: 'cat', turn: 20, flip: true }, { draw: 'words:hi', flip: false })), []);
+  assert.deepEqual(notes(styled({ mirrors: 'all', stickers: [{ draw: 'cat', mirrors: false }, { draw: 'words:hi', mirrors: true }] })), []);
+  assert.deepEqual(notes(stuck({ draw: 'cat', mirrors: false }, { draw: 'words:hi', mirrors: false })), [
+    '"mirrors" does nothing here: only where "mirrors" of the style is "all" does a sticker look the other way.',
+    '"mirrors" does nothing here: emoji and words never look the other way.',
+  ]);
   // One on the head is seen where there is room for it.
   const onHead = (head) => notes(styled({ head, stickers: [{ draw: 'cat', on: 'head' }] }));
   for (const head of [undefined, 'regular', 'large', 'huge', 'poster']) assert.deepEqual(onHead(head), []);

@@ -172,6 +172,9 @@ What a sticker shows is written in one of these ways, and so are `emblem` and `f
 | `flip` | Whether it looks the other way than it was drawn. Emoji and words do not. | `true` or **`false`** |
 | `color` | What a sign or words are drawn in, and what a drawing calls "@color": a color of the window by what it is for, or one of its own. | A name from [the colors by what they are for](#colors-by-what-they-are-for), **`accent`**, or a color |
 | `strength` | How plain it is. 0 is nothing, 100 is all of it. | 0 to 100, **100** |
+| `moves` | How it moves: slowly, from the place it has, and only while the window is in front. | **`still`** it stays where it is<br>`floats` up and down, as a balloon<br>`drifts` to one side and back, farther than it floats: a leaf on water<br>`glows` it turns pale and comes back, as embers do<br>`passes` across all of what it is on, to the right or, with "flip", to the left, and in again at the other side: a cloud, a train |
+| `mirrors` | Whether it can look the other way where "mirrors" is "all" and the window is read from the right. false is for what has letters in it. | **`true`** or `false` |
+| `room` | How many pixels wide what it is on has to be for it to be there: the window, the files, the head, the sidebar. It is there everywhere without it. | 0 to 4000, **0** |
 
 ## Colors by what they are for
 

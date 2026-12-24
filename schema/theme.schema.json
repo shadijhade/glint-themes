@@ -3653,6 +3653,40 @@
           "minimum": 0,
           "maximum": 100,
           "default": 100
+        },
+        "moves": {
+          "title": "Motion",
+          "description": "How it moves: slowly, from the place it has, and only while the window is in front.",
+          "type": "string",
+          "enum": [
+            "still",
+            "floats",
+            "drifts",
+            "glows",
+            "passes"
+          ],
+          "enumDescriptions": [
+            "Stays still: it stays where it is",
+            "Floats: up and down, as a balloon",
+            "Drifts: to one side and back, farther than it floats: a leaf on water",
+            "Glows: it turns pale and comes back, as embers do",
+            "Passes by: across all of what it is on, to the right or, with \"flip\", to the left, and in again at the other side: a cloud, a train"
+          ],
+          "default": "still"
+        },
+        "mirrors": {
+          "title": "Mirrors",
+          "description": "Whether it can look the other way where \"mirrors\" is \"all\" and the window is read from the right. false is for what has letters in it.",
+          "type": "boolean",
+          "default": true
+        },
+        "room": {
+          "title": "Room",
+          "description": "How many pixels wide what it is on has to be for it to be there: the window, the files, the head, the sidebar. It is there everywhere without it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4000,
+          "default": 0
         }
       },
       "required": [

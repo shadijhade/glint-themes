@@ -617,7 +617,7 @@ class Drawing {
     for (const said of this.is('stickers')) {
       const sticker = { ...STUCK, ...said };
       const motif = motifOf(sticker.draw);
-      if (!isOn(sticker.on) || sticker.strength === 0 || !this.isThere(motif)) continue;
+      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motif)) continue;
       const color = parse(sticker.color) ?? this.inks(t)[sticker.color];
       const { turn, flip } = ['emoji', 'words'].includes(motif.kind) ? STUCK : sticker;
       const [sin, cos] = [Math.sin, Math.cos].map((of) => Math.abs(of((turn * Math.PI) / 180)));

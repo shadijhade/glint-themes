@@ -223,6 +223,13 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **One look by day, another by night.** Any drawing of your own can have two versions: `folder-light` and `folder-dark`, or
   `moon-light` and `moon-dark` for a sticker that shows `"own:moon"`.
 - **Something on the sidebar.** A sticker with `"on": "sidebar"` is there, behind its words: a plant at its foot, a flag at its top.
+- **Something that moves.** `"moves"` has a sticker go gently up and down (`"floats"`), to one side and back (`"drifts"`), turn pale
+  and come back (`"glows"`), or go all the way across and in again at the other side (`"passes"`). For a flame that flickers, draw
+  a soft light and nothing else, a circle that goes over into nothing, and put that over the flame with `"glows"`. A figure that is
+  on two layers moves as one where both stickers show the same drawing at the same `size`.
+- **A figure that makes way.** With `"room": 400` a sticker is there only where the head is at least 400 pixels wide, so that the
+  folder's name can be read in a narrow window too. A drawing with letters in it gets `"mirrors": false`: nobody has to read it in
+  a mirror.
 - **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
 
 ## What is checked
