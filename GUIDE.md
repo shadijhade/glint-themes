@@ -212,6 +212,7 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **A picture behind the folder's name.** Draw something wide and low, call it `head`, and choose `"headCover": "scene"`. More of
   that is in [Drawings of your own](OPTIONS.md#drawings-of-your-own).
 - **Something stuck beside the name.** A sticker with `"on": "head"` is on the head, behind its words: a lamp, a stamp, a cat.
+  Right under a word it turns as pale as that needs, so a long name can still be read. Keep a face where no name comes.
 - **A figure that steps out of the frame.** With `"on": "breakout"` a sticker is on the head too, and where it is higher than that
   it goes on over the tabs and the title bar: the ears of a cat that sits in the head, the mast of a ship, or, at `"top-end"` with a
   `y` of less than 0, a bird on its edge.
