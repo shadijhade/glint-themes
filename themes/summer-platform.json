@@ -82,7 +82,8 @@
         "y": 92,
         "size": 168,
         "on": "files",
-        "strength": 22
+        "strength": 22,
+        "room": 400
       },
       {
         "draw": "own:girl",
@@ -90,7 +91,8 @@
         "x": 142,
         "y": -20,
         "size": 280,
-        "on": "breakout"
+        "on": "breakout",
+        "room": 400
       },
       {
         "draw": "own:wind",
@@ -98,7 +100,8 @@
         "x": 0,
         "y": 0,
         "size": 138,
-        "on": "head"
+        "on": "head",
+        "moves": "drifts"
       },
       {
         "draw": "own:cat",

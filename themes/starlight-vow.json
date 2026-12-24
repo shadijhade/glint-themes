@@ -90,7 +90,8 @@
         "at": "top-start",
         "x": 0,
         "y": 0,
-        "size": 50
+        "size": 50,
+        "moves": "glows"
       },
       {
         "draw": "own:horizon",
@@ -130,7 +131,8 @@
         "at": "top-start",
         "x": 113,
         "y": 104,
-        "size": 46
+        "size": 46,
+        "moves": "floats"
       },
       {
         "draw": "own:wings",
@@ -138,7 +140,9 @@
         "at": "top",
         "x": 0,
         "y": 34,
-        "size": 84
+        "size": 84,
+        "room": 500,
+        "moves": "floats"
       },
       {
         "draw": "own:girl",
@@ -154,7 +158,8 @@
         "at": "top-end",
         "x": -20,
         "y": -13,
-        "size": 237
+        "size": 237,
+        "moves": "glows"
       },
       {
         "draw": "own:heap",
@@ -171,7 +176,8 @@
         "at": "bottom-end",
         "x": -60,
         "y": -2,
-        "size": 68
+        "size": 68,
+        "moves": "drifts"
       },
       {
         "draw": "own:sparks",
@@ -179,7 +185,8 @@
         "at": "top-end",
         "x": -20,
         "y": -13,
-        "size": 300
+        "size": 300,
+        "moves": "glows"
       }
     ],
     "drawings": {
