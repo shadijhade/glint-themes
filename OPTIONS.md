@@ -194,8 +194,9 @@ changes them too.
 
 ## Drawings of your own
 
-The easiest way to one is the Theme Studio in Glint's **Settings**, **Themes**. There, **Choose a file** takes the shapes out of
-any SVG file, and under **Colors of the drawing** you give its colors to the theme, so that they change with it.
+The easiest way to one is the Theme Studio, a plugin for Glint. **Stickers** has a pad to draw on, and **Background** draws scenes
+and patterns in the colors of your theme. Or press **Choose a file** there: it takes the shapes out of any SVG file, and under
+**Colors of the drawing** you give its colors to the theme, so that they change with it.
 
 By hand, a drawing is the text of an SVG file, up to 64 KB, under a name in small letters. Write it with `'` in place of
 `"`, or with `\"`:

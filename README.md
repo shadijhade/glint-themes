@@ -40,13 +40,13 @@ Glint's **Settings**, **Themes**.
 
 ## Make one and share it
 
-You don't have to write anything. In the Theme Studio you start from a word, a picture, a color or a surprise, press any part of
-the window to change it, and see it all at once:
+You don't have to write anything. In the Theme Studio, a plugin for Glint, you start from a word, a picture, a color or a surprise,
+press any part of the window to change it, and see it all at once:
 
-[![The Theme Studio beside a folder. "rainy night" is typed in it, and Glint's window is a harbor in the rain](.github/guide/make.webp)](GUIDE.md)
+[![The Theme Studio beside a folder. "rainy night" is typed in it, and Glint's window is a city in the rain](.github/guide/make.webp)](GUIDE.md)
 
-**Share** then copies your theme and opens the page at GitHub where you paste it. Once it is taken in, everybody finds it in Glint
-under your name, with the number of its downloads.
+**Offer it to everyone** then copies your theme and opens the page at GitHub where you paste it. Once it is taken in, everybody finds
+it in Glint under your name, with the number of its downloads.
 
 **[The guide goes through it step by step.](GUIDE.md)**
 

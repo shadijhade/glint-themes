@@ -20,55 +20,63 @@ And also: [other ways to make one](#other-ways-to-make-one) · [some things to t
 
 ## 1. Make it
 
-In Glint, open **Settings**, then **Themes**, and press **Open the Studio**. It opens beside your files, and all you do in it is
-seen at once in the whole window.
+The [Theme Studio](https://shadijhade.github.io/glint-plugins/theme-studio/) is a plugin for Glint. Open **Settings**, then
+**Themes**, and press **Get the Studio**. On the page that comes, press **Install**, and then **Open**. From then on it is in Glint's
+sidebar, and **Settings**, **Themes** has **Open the Studio**.
+
+It opens beside your files, and all you do in it is seen at once in the whole window.
 
 **Start from something.** Nothing here is final, so try a few:
 
 | Start from | How |
 | :--- | :--- |
-| A word or a mood | Type it, as "rainy night", and press **Make it** |
-| A picture | Press **From a picture…**, or drop one on the Studio. The theme has the picture's colors |
-| Your desktop | Press **From the wallpaper** |
-| A color | Press one under **From a color** |
-| Nothing at all | Press **Surprise me**, as often as you like. Under **Ideas**, **Six others** shows more, and **More like this** stays near what you have |
+| A word or a mood | Type it, such as "rainy night". Six themes come up for it |
+| A picture | Press **A picture…**, or drop one on the Studio. Drag the dot over the picture, and the window takes the color that is under it |
+| Your desktop | Press **The wallpaper** |
+| A color | Press **One color** |
+| The light at some hour | Press **An hour of the day**, and drag the sun through the sky |
+| Nothing at all | Press **Surprise me**, as often as you like. **Six others** shows more, and **More like this** stays near what you have |
 
-![The first page of the Studio beside a folder. "rainy night" is typed in it, and the window is a harbor in the rain](.github/guide/make.webp)
+The signs beside **Surprise me** change one thing and leave the rest as it is: the colors, the background, the header.
 
-**Then change what you like.** Press **Point at a part**, and then any part of the window: the Studio shows what there is to change
-about it. Or go through its pages, by the signs at the top:
+![The first page of the Studio beside a folder. "rainy night" is typed in it, and the window is a city in the rain](.github/guide/make.webp)
+
+**Then change what you like.** Press the pointer at the foot of the Studio, **Point at a part**, and then any part of the window: the
+Studio shows what there is to change about it. Or go through its pages, by the signs at the top:
 
 | Page | What is there |
 | :--- | :--- |
-| **New theme** | All the beginnings, and **Start over** |
-| **Colors** | The window, the files, the text, the accent and each part. Two or three are enough: Glint works out the others |
-| **Background** | Scenes, patterns, the light behind the window, and weather that moves |
-| **Shapes** | Corners, lines, shadows, and what the files lie on |
+| **Begin** | All the beginnings |
+| **Colors** | The colors on one wheel: drag one, and the others follow. Two or three are enough, and Glint works out the rest |
+| **Effects** | What goes over the whole look, as a filter goes over a photo: neon, newsprint, first snow |
+| **Background** | Drawings that are made for your theme in its colors, patterns, the light behind the window, and weather that moves |
+| **Shapes and text** | Corners, lines, shadows, what the files lie on, and fonts |
 | **Files** | How folders and files are drawn, how rows and tiles look |
 | **Header and bars** | The folder's name over the files, the tabs, the sidebar, the address and the toolbar: how they look and where they are |
-| **Text** | Fonts, and how heavy text is |
-| **Stickers** | Signs, emoji, words and drawings to put on the window. Drag one to where you want it |
+| **Stickers** | A pad to draw on, and signs, emoji, words and pictures to put on the window. Drag one to where you want it |
+| **Garden** | Two looks have children. Choose one, and it has children of its own |
+| **Save and share** | A name for your theme, what is hard to read in it, and all the ways to give it to others |
 
-![The Stickers page of the Studio. An orange cat sits on the lower edge of the files, chosen, with handles to turn it and to make it larger](.github/guide/stickers.webp)
+![The Stickers page of the Studio. A face is drawn in it, square by square. In the window an orange cat sits on the lower edge of the files, chosen, with handles to turn it and to make it larger](.github/guide/stickers.webp)
 
-- **Mix it up** on a page changes what is on that page, and leaves the rest as it is.
-- The arrows at the top take back a step, or do it again.
+- The arrows at the foot take back a step, or do it again. The clock beside them, **All steps**, has every look you tried.
 - The sun, or the moon, shows your theme in the light or in the dark. A theme can be for one of them, or for both.
+- The magnifier finds anything there is to change, by its name.
 - Nothing is lost: if you had made a look of your own and not saved it when you put another theme on, **Bring it back** in
   **Settings**, **Themes** has it for you until Glint closes. Themes that you had on hang in the gallery, under **Yours**.
 
 ## 2. Save it
 
-Press **Save or share** at the foot of the Studio.
+Press **Save…** at the foot of the Studio.
 
-<img src=".github/guide/save.webp" width="440" alt="Save this look: the name Harbor Rain, the author Mika, the line &quot;Low clouds over the cranes&quot; and the tags dark, city and rain">
+<img src=".github/guide/save.webp" width="440" alt="The page Save and share: a picture of the theme in the light and in the dark, the name Harbor Rain, made by Mika, about it &quot;Low clouds over the cranes&quot;, and tags to press">
 
 - **The name** is all it needs. The dice think of one for you.
-- **Your name** is what the list says after "by". Any name you like, or none.
-- **A line about it and tags** help people find it. Press a tag to add it.
+- **Made by** is what the list says after "by". Any name you like, or none.
+- **About it** and **the tags** help people find it. Press a tag to add it.
 
 **Save** puts it among **Your themes** in **Settings**, **Themes**, and in Glint's gallery under **Yours**. It is on your PC and
-nowhere else. **Export** writes it to a file, to give to a friend.
+nowhere else. **Save its file**, further down, writes it to a file, to give to a friend.
 
 ## 3. Share it
 
@@ -77,8 +85,9 @@ account at GitHub. Once it is taken in, everybody may use and change your theme,
 
 Sign in at [GitHub](https://github.com/login) first. Then:
 
-1. Press **Share** in the Studio. Or find your theme in Glint's gallery, under **Yours**, press it with the right mouse button, and
-   then **Share**. Glint copies the theme and opens GitHub's page for a new file.
+1. On the page **Save and share** of the Studio, press **Offer it to everyone**. Or find your theme in Glint's gallery, under
+   **Yours**, press it with the right mouse button, and then **Share**. Glint copies the theme and opens GitHub's page for a new
+   file.
 2. The first time, GitHub asks you to make a copy of this repository for yourself: press **Fork this repository**.
 3. Click into the large empty box and press `Ctrl+V`. That is your theme, as text.
 4. Over the box is the name of the file, such as `harbor-rain.json`. It is there already. If it isn't, type it: the name of your
@@ -145,8 +154,11 @@ Only who made a theme changes it or takes it out. If something is wrong with som
 
 Glint makes a theme out of a color theme of Visual Studio Code (a file such as `night-color-theme.json`), of a color scheme of
 Windows Terminal (its `settings.json` will do) or of a base16 file. In **Settings**, **Themes**, press **Import** and choose the
-file. Or copy its text, and press **Paste** on the first page of the Studio. That gives you the colors, and the rest is up to
-you. If somebody else chose them, say who in the line about your theme.
+file. Or copy its text, and press **Paste** there. That gives you the colors, and the rest is up to you. If somebody else chose
+them, say who in the line about your theme.
+
+The Studio can do more with a few colors: copy them, as `#1b2430 #f6a878` or as they are in a style sheet, and press **Something
+copied** on its first page.
 
 ### By hand
 
@@ -175,8 +187,8 @@ A theme is a small text file. This is a whole one:
 
 [Every option](OPTIONS.md) is on a page of its own. There are three ways to write one:
 
-- **In your editor, with Glint beside it.** On the first page of the Studio, **Edit the file** opens your look in your editor, and
-  Glint changes each time you save it.
+- **In your editor, with Glint beside it.** In **Settings**, **Themes**, **Edit the file** opens your look in your editor, and Glint
+  changes each time you save it.
 - **In the browser.** [Try one out](https://shadijhade.github.io/glint-themes/#/try) draws the theme while you type, and says what has
   to be changed. When you are done, press **Copy**, and then **Open GitHub to share it**.
 - **On your own computer**, in a copy of this repository. Visual Studio Code completes and explains every option as you type,
@@ -233,7 +245,7 @@ Taste is no reason. Loud themes are welcome.
 | :--- | :--- |
 | **Settings** has no page called **Themes** | Your Glint is 0.27.0 or older. **Settings**, **About** looks for a newer one |
 | GitHub asks you to sign in | Sign in, or make an account. The page for the new file comes after that |
-| `Ctrl+V` pastes something else | Something was copied since. Press **Share** in Glint again |
+| `Ctrl+V` pastes something else | Something was copied since. Press **Offer it to everyone**, or **Share** in the gallery, again |
 | GitHub says that a file with this name exists | A theme here has that name already. Give yours another one, and share it again |
 | The check has a red cross | Press it. The summary says what has to be changed, and [here is how](#4-what-happens-then) |
 | The check hasn't begun | It waits for somebody to start it, which is needed for your first pull request alone |

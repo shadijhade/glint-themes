@@ -158,7 +158,7 @@
       'li',
       { class: 'free' },
       make('p', {}, 'This place is free.'),
-      make('p', { class: 'quiet' }, 'In Glint, save a look of yours in the Theme Studio and press Share.'),
+      make('p', { class: 'quiet' }, 'In Glint, save a look of yours in the Theme Studio and press “Offer it to everyone”.'),
       make('p', {}, make('a', { href: `${REPOSITORY}/blob/master/GUIDE.md` }, 'How it works')),
     );
 
