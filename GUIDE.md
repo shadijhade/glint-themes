@@ -232,6 +232,10 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **A figure that makes way.** With `"room": 400` a sticker is there only where the head is at least 400 pixels wide, so that the
   folder's name can be read in a narrow window too. A drawing with letters in it gets `"mirrors": false`: nobody has to read it in
   a mirror.
+- **A poster in the gallery.** Themes hang there as posters, which are higher than wide: your theme's name, and under it a part of
+  its drawing `head`. That is the part with the most to see in it, of what is near the drawing's end. Have what your theme is about
+  stand there, whole, and the largest part of it in the lower two thirds. A figure with `"on": "head"` and a `room` comes to stand
+  in front of that, at the poster's foot.
 - **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
 
 ## What is checked
