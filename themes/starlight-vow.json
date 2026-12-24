@@ -122,8 +122,9 @@
         "on": "head",
         "at": "top-end",
         "x": -20,
-        "y": -13,
-        "size": 237
+        "y": -9,
+        "size": 237,
+        "room": 540
       },
       {
         "draw": "own:pal",
@@ -149,16 +150,18 @@
         "on": "head",
         "at": "top-end",
         "x": -20,
-        "y": -13,
-        "size": 237
+        "y": -9,
+        "size": 237,
+        "room": 540
       },
       {
         "draw": "own:aura",
         "on": "head",
         "at": "top-end",
         "x": -20,
-        "y": -13,
+        "y": -9,
         "size": 237,
+        "room": 540,
         "moves": "glows"
       },
       {
@@ -176,7 +179,7 @@
         "at": "bottom-end",
         "x": -60,
         "y": -2,
-        "size": 68,
+        "size": 80,
         "moves": "drifts"
       },
       {
@@ -184,7 +187,7 @@
         "on": "head",
         "at": "top-end",
         "x": -20,
-        "y": -13,
+        "y": -9,
         "size": 300,
         "moves": "glows"
       }
