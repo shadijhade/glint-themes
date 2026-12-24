@@ -212,6 +212,9 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **A picture behind the folder's name.** Draw something wide and low, call it `head`, and choose `"headCover": "scene"`. More of
   that is in [Drawings of your own](OPTIONS.md#drawings-of-your-own).
 - **Something stuck beside the name.** A sticker with `"on": "head"` is on the head, behind its words: a lamp, a stamp, a cat.
+- **A figure that steps out of the frame.** With `"on": "breakout"` a sticker is on the head too, and where it is higher than that
+  it goes on over the tabs and the title bar: the ears of a cat that sits in the head, the mast of a ship, or, at `"top-end"` with a
+  `y` of less than 0, a bird on its edge.
 - **Cards.** `"rows": "cards"` puts each file on a card. In the grid, `"tiles": "polaroid"` makes a print of each, and `"shelf"`
   stands them on shelves. The color `card` is what they are made of.
 - **Glass.** `"glass": "all"` makes the panes of it: what is behind the window's parts is seen through them, blurred, bent at their

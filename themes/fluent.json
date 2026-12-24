@@ -56,6 +56,7 @@
       "purple": "#b9a0ff",
       "pink": "#f08bcb"
     },
+    "accentFrom": "windows",
     "corners": "slight",
     "cornerTabs": "soft",
     "cornerPanels": "soft",
@@ -90,6 +91,7 @@
     "headChips": false,
     "headBand": false,
     "tabs": "folder",
+    "tabMarks": "fill",
     "sidebar": "start",
     "bar": "top",
     "barAlign": "start",

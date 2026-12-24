@@ -83,13 +83,17 @@ const OTHERS = {
   stickers: ['cat', 'own:moon', 'words:Hi', ROCKET].map((draw) => [{ draw }]),
   drawings: [{ folder: MOON }, { file: MOON }, { folder: MOON, file: MOON }],
 };
-/** What the picture has no place for: nothing moves in it, its files are in a list, no menu is open, and it reads from the left. */
-const UNSEEN = ['motion', 'tiles', 'cornerPanels', 'mirrors'];
+/**
+ * What the picture has no place for: nothing moves in it, its files are in a list, no menu is open, and it reads from the left.
+ * Nor does it know what color somebody has chosen in Windows.
+ */
+const UNSEEN = ['accentFrom', 'motion', 'tiles', 'cornerPanels', 'mirrors'];
 /**
  * What looks the same in it as Glint's own: the light of a folder that is no place is the accent's, and so is one that is the
- * theme's own and names no color. A window this wide has its switches in the View menu. Corners are soft to begin with.
+ * theme's own and names no color. A window this wide has its switches in the View menu. Corners are soft to begin with, and the
+ * open tab is marked by a fill, as the rest is.
  */
-const SAME = /^(glowFrom accent|barHides switches|corner[A-Z][a-z]+ soft)$/;
+const SAME = /^(glowFrom accent|barHides switches|corner[A-Z][a-z]+ soft|tabMarks fill)$/;
 
 test('every value of every option is seen', () => {
   for (const { key, type, values, usual } of STYLE) {
@@ -301,6 +305,19 @@ test('what is stuck on the sidebar is on its ground and under its words, and now
     assert.ok(ground > 0 && ground < ahoy && ahoy < words, `${sheet}: ${ground}, ${ahoy}, ${words}`);
     assert.match(svg, /<g clip-path="url\(#side\)">/);
   }
+});
+
+test('what goes out of the head is on it behind its words, and over the tabs beyond its top', () => {
+  const stuck = (on, more) => drawn(themed({ head: 'poster', tabs: 'top', stickers: [{ draw: 'words:ahoy', on }], ...more }));
+  const places = (svg) => ['>ahoy<', '>Studio<', '>Downloads<'].map((text) => [...svg.matchAll(new RegExp(text, 'g'))].map(({ index }) => index));
+  const [ahoy, studio, tabs] = places(stuck('breakout'));
+  assert.equal(ahoy.length, 2);
+  assert.ok(ahoy[0] < studio.at(-1) && ahoy[1] > Math.max(...studio, ...tabs));
+  // Over the head means as wide as it, from the window's top to its own.
+  assert.match(stuck('breakout'), /<clipPath id="over"><rect x="\d+" width="\d+" height="\d+"\/><\/clipPath>/);
+  assert.equal(places(stuck('head'))[0].length, 1);
+  // One line has no room for it, and without a head there is nothing it could go out of.
+  assert.deepEqual(['small', 'hidden'].map((head) => places(stuck('breakout', { head }))[0].length), [0, 0]);
 });
 
 test('what is its own behind words gives way to them on the ground they are on', () => {

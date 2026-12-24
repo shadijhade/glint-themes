@@ -43,6 +43,7 @@ type, in a copy of this repository.
 | --- | --- | --- |
 | `light` | The colors Glint has in its light mode. Name as many as you like: the others follow from them. | [The colors](#colors-in-light-and-in-dark) |
 | `dark` | The colors Glint has in its dark mode. Name as many as you like: the others follow from them. | [The colors](#colors-in-light-and-in-dark) |
+| `accentFrom` | Whose highlight color it is: `accent` of the theme, or the accent color that somebody has chosen in Windows. | **`own`** the theme's own<br>`windows` the accent color chosen in Windows |
 | `corners` | How round corners are. | `square` not round at all<br>`slight` half as round as usual<br>**`soft`** as Glint has them<br>`round` rounder<br>`full` twice as round as usual |
 | `cornerRows` | How round what is selected is, in the list and in the grid. Without it, the same as corners. | The same as `corners` |
 | `cornerTabs` | How round tabs are. Without it, the same as corners. | The same as `corners` |
@@ -86,6 +87,7 @@ type, in a copy of this repository.
 | `headChips` | Whether the head counts each kind of file. | **`true`** or `false` |
 | `headBand` | Whether there is a band under the head with the share of each kind of file. | **`true`** or `false` |
 | `tabs` | Where the open tabs are. | **`sidebar`** a list at the top of the sidebar<br>`top` a row over the files<br>`folder` a row over the files, the open one a part of the sheet, as the tabs of paper folders are |
+| `tabMarks` | What marks the open tab. Without it, the same as marks. | The same as `marks` |
 | `sidebar` | The side of the window the sidebar is on. In a language read from the right, the other way round. | **`start`** on the left<br>`end` on the right |
 | `bar` | The edge of the files the toolbar is at. | `top` over the files<br>**`bottom`** under the files |
 | `barAlign` | Where the toolbar is along that edge. In a language read from the right, the other way round. | `start` on the left<br>**`center`** in the middle<br>`end` on the right |
@@ -165,7 +167,7 @@ What a sticker shows is written in one of these ways, and so are `emblem` and `f
 | `x` | How many pixels it is from there: into the window from a side, to the right from the middle. Less than 0 is over the edge. | -4000 to 4000, **24** |
 | `y` | How many pixels it is from there: into the window from the top or the foot, down from the middle. | -4000 to 4000, **24** |
 | `size` | How many pixels it is high. | 12 to 1000, **120** |
-| `on` | How far to the front it is. | `window` behind everything<br>**`files`** on the sheet, under the files<br>`head` on the head over the files, behind its words<br>`sidebar` on the sidebar, behind its words, also where that is a card<br>`top` over everything; the pointer goes through it |
+| `on` | How far to the front it is. | `window` behind everything<br>**`files`** on the sheet, under the files<br>`head` on the head over the files, behind its words<br>`breakout` on the head too, and out over its top where it is higher than that: over the tabs and the title bar<br>`sidebar` on the sidebar, behind its words, also where that is a card<br>`top` over everything; the pointer goes through it |
 | `turn` | How many degrees it is turned round the clock. Emoji and words are not turned. | -360 to 360, **0** |
 | `flip` | Whether it looks the other way than it was drawn. Emoji and words do not. | `true` or **`false`** |
 | `color` | What a sign or words are drawn in, and what a drawing calls "@color": a color of the window by what it is for, or one of its own. | A name from [the colors by what they are for](#colors-by-what-they-are-for), **`accent`**, or a color |

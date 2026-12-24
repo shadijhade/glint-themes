@@ -134,6 +134,13 @@ export const PALETTE = [
   choice('weather', 'Weather in this mode', 'The weather in this mode alone.', undefined, WEATHERS),
 ];
 
+const MARKS = [
+  ['fill', 'Fill', 'one even fill'],
+  ['solid', 'Full color', 'the whole color, with what is written on it in one that reads there'],
+  ['outline', 'Outlined', 'an outline'],
+  ['line', 'Line at the edge', 'a line at the edge'],
+];
+
 /** What stands under "style". */
 export const STYLE = [
   {
@@ -148,6 +155,10 @@ export const STYLE = [
     title: 'Colors in the dark',
     about: 'The colors Glint has in its dark mode. Name as many as you like: the others follow from them.',
   },
+  choice('accentFrom', 'Highlight color from', 'Whose highlight color it is: `accent` of the theme, or the accent color that somebody has chosen in Windows.', 'own', [
+    ['own', 'The theme', "the theme's own"],
+    ['windows', 'Windows', 'the accent color chosen in Windows'],
+  ]),
   choice('corners', 'Corners', 'How round corners are.', 'soft', CORNERS),
   ...[
     ['cornerRows', 'Corners of rows', 'what is selected is, in the list and in the grid'],
@@ -224,12 +235,7 @@ export const STYLE = [
     ['acrylic', 'Acrylic', 'flat and very blurred, as the menus of Windows 11'],
   ]),
   percent('glassTint', 'Color in the glass', "How much of the part's own color is in the glass. 0 is none, 30 is what Glint has.", 30),
-  choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', [
-    ['fill', 'Fill', 'one even fill'],
-    ['solid', 'Full color', 'the whole color, with what is written on it in one that reads there'],
-    ['outline', 'Outlined', 'an outline'],
-    ['line', 'Line at the edge', 'a line at the edge'],
-  ]),
+  choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', MARKS),
   choice('rows', 'Rows', 'What the rows of files look like.', 'plain', [
     ['plain', 'Plain', 'plain rows'],
     ['ruled', 'Lines between', 'a line under each row'],
@@ -324,6 +330,7 @@ export const STYLE = [
     ['top', 'On top', 'a row over the files'],
     ['folder', 'Folder tabs', 'a row over the files, the open one a part of the sheet, as the tabs of paper folders are'],
   ]),
+  choice('tabMarks', 'Mark on the open tab', 'What marks the open tab. Without it, the same as marks.', undefined, MARKS),
   choice(
     'sidebar',
     'Side of the sidebar',
@@ -448,6 +455,7 @@ export const STICKER = [
     ['window', 'Behind', 'behind everything'],
     ['files', 'Under the files', 'on the sheet, under the files'],
     ['head', 'Folder header', 'on the head over the files, behind its words'],
+    ['breakout', 'Out of the header', 'on the head too, and out over its top where it is higher than that: over the tabs and the title bar'],
     ['sidebar', 'Sidebar', 'on the sidebar, behind its words, also where that is a card'],
     ['top', 'On top', 'over everything; the pointer goes through it'],
   ]),

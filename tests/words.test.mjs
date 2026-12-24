@@ -43,7 +43,7 @@ test('every value has something to be said of it', () => {
   for (const { key, title, type, values, usual } of STYLE.filter(({ type: kind }) => kind === 'choice')) {
     for (const { value } of values.filter((one) => one.value !== usual)) {
       // The corners of a part that are those of all the others are nothing to speak of, nor is a mirror where nothing is stuck on.
-      const others = { ...(/^corner[A-Z]/.test(key) && { corners: value === 'square' ? 'full' : 'square' }), ...(key === 'mirrors' && { stickers: [{ draw: 'cat' }] }), ...(key === 'glassKind' && { glass: 'all' }) };
+      const others = { ...(/^corner[A-Z]/.test(key) && { corners: value === 'square' ? 'full' : 'square' }), ...(key === 'mirrors' && { stickers: [{ draw: 'cat' }] }), ...(key === 'glassKind' && { glass: 'all' }), ...(key === 'tabMarks' && { marks: value === 'fill' ? 'line' : 'fill' }) };
       assert.match(said({ ...others, [key]: value })[title], /^[A-Z].{3,}/, `${type} ${key}: ${value}`);
     }
   }

@@ -741,7 +741,7 @@ class Look {
         const why = `can't be read in the ${mode} on "${on}" ${hex(ground)}, with a contrast of ${much} where ${least} is needed`;
         this.note(at(key), `"${key}" ${hex(is)} ${why}: Glint will show ${hex(colors.on[key])}.`);
       }
-      const marks = looks.marks === 'solid' ? [palette.selection ? 'selection' : 'accent'] : [];
+      const marks = looks.marks === 'solid' || looks.tabMarks === 'solid' ? [palette.selection ? 'selection' : 'accent'] : [];
       for (const key of ['title', 'sidebar', 'head', 'toolbar', 'preview', ...marks]) {
         const fill = palette[key];
         if (!fill || readsOn(fill, writtenOn(palette, fill, colors.on.accent).text) >= 4.5) continue;

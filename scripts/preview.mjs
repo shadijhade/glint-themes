@@ -544,9 +544,13 @@ class Drawing {
     this.add(`<g clip-path="url(#${id})">`, ...added, '</g>');
   }
 
+  /** What marks the open tab, which can be something else than on the rest. */
+  get tabMarks() {
+    return this.is('tabMarks') ?? this.is('marks');
+  }
+
   /** What marks a box as the one that is chosen: its `fill` alone, a whole color, an outline, or a line at its edge. */
-  mark(x, y, wide, high, fill, t, round, isAtFoot = false) {
-    const marks = this.is('marks');
+  mark(x, y, wide, high, fill, t, round, { marks = this.is('marks'), isAtFoot = false } = {}) {
     if (marks === 'solid') this.box(x, y, wide, high, { round, fill: this.marked.ground });
     else if (marks === 'outline') this.box(x, y, wide, high, { round, line: t.primary, thick: 1.25 });
     else this.box(x, y, wide, high, { round, fill: marks === 'line' ? paint(fill.rgb, fill.a * 0.55) : fill });
@@ -556,8 +560,8 @@ class Drawing {
   }
 
   /** The colors of what is marked, on a part of the window with the colors `t`. */
-  onMark(t) {
-    return this.is('marks') === 'solid' ? this.marked : t;
+  onMark(t, marks = this.is('marks')) {
+    return marks === 'solid' ? this.marked : t;
   }
 
   // ----------------------------------------------------------------------------------------------- Signs, words and drawings
@@ -604,12 +608,16 @@ class Drawing {
     }
   }
 
-  /** What is stuck on one `layer` of the window, which is all of the box and has the colors `t`. */
+  /**
+   * What is stuck on one `layer` of the window, which is all of the box and has the colors `t`. What goes out of a head is on that
+   * as well.
+   */
   stickers(layer, { x, y, right, bottom }, t) {
+    const isOn = (on) => on === layer || (layer === 'head' && on === 'breakout');
     for (const said of this.is('stickers')) {
       const sticker = { ...STUCK, ...said };
       const motif = motifOf(sticker.draw);
-      if (sticker.on !== layer || sticker.strength === 0 || !this.isThere(motif)) continue;
+      if (!isOn(sticker.on) || sticker.strength === 0 || !this.isThere(motif)) continue;
       const color = parse(sticker.color) ?? this.inks(t)[sticker.color];
       const { turn, flip } = ['emoji', 'words'].includes(motif.kind) ? STUCK : sticker;
       const [sin, cos] = [Math.sin, Math.cos].map((of) => Math.abs(of((turn * Math.PI) / 180)));
@@ -849,8 +857,9 @@ class Drawing {
     if (this.is('tabs') === 'sidebar') {
       label('Open tabs', y + 14);
       y += 28;
-      const [high, on] = [this.row(28), this.onMark(t)];
-      this.mark(x + 8, y, right - x - 16, high, t.current, t, this.round('Tabs', 6));
+      const [high, marks] = [this.row(28), this.tabMarks];
+      const on = this.onMark(t, marks);
+      this.mark(x + 8, y, right - x - 16, high, t.current, t, this.round('Tabs', 6), { marks });
       (on === t ? pictures : this.pictured(on)).folder(x + 18, y + high / 2 - 8, 16);
       this.say('Studio', x + 42, y + high / 2, { color: on.foreground, weight: this.medium });
       this.sign('x', right - 21, y + high / 2, on.quiet, 12);
@@ -1051,6 +1060,7 @@ class Drawing {
     }
     tab?.write();
     this.clipped('files', `<path d="${wayRound(sheet, corners, undefined, 1)}"/>`, () => this.list({ ...files, y: this.head(files) }));
+    this.outOfHead();
     this.toolbar(bar, sheet, corners, words);
   }
 
@@ -1059,7 +1069,7 @@ class Drawing {
    * it is written after that. No tab is over a round corner of the sheet, which ends at `after`.
    */
   tabs({ x, y }, after) {
-    const [tabs, t] = [this.tabsAt, this.window];
+    const [tabs, t, marks] = [this.tabsAt, this.window, this.tabMarks];
     if (tabs === 'sidebar') return undefined;
     const isFolder = tabs === 'folder';
     const high = this.row(30);
@@ -1072,9 +1082,9 @@ class Drawing {
       this.sign('x', from + wide - 16, middle, inside.quiet, 12);
     };
     if (!isFolder) {
-      if (this.is('marks') === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, this.round('Tabs', 6), plainly(t.glass));
-      else this.mark(from + 1, y, wide - 2, high, t.current, t, this.round('Tabs', 6), true);
-      write(this.onMark(t), y + high / 2);
+      if (marks === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, this.round('Tabs', 6), plainly(t.glass));
+      else this.mark(from + 1, y, wide - 2, high, t.current, t, this.round('Tabs', 6), { marks, isAtFoot: true });
+      write(this.onMark(t, marks), y + high / 2);
     }
     const [next, middle] = [from + wide, y + (high - (isFolder ? 4 : 0)) / 2];
     this.pictured(t, t.chrome).emblem(next + 11, middle - 9, 18, 'downloads');
@@ -1089,7 +1099,7 @@ class Drawing {
       round: Math.min(this.round('Tabs', 8), high / 2),
       fill,
       write: () => {
-        if (this.is('marks') === 'line') this.box(from + 10, y, wide - 20, 2, { round: this.round('Controls', 'pill'), fill: inside.primary });
+        if (marks === 'line') this.box(from + 10, y, wide - 20, 2, { round: this.round('Controls', 'pill'), fill: inside.primary });
         write(inside, y + high / 2);
       },
     };
@@ -1125,7 +1135,10 @@ class Drawing {
     this.behindHead(cover, box, t, (taken + AFTER_WORDS) / (box.right - box.x));
     const edge = `width="${n(box.right - box.x)}" height="${n(box.bottom - box.y)}"${cover === 'card' ? ` rx="${this.rounding}"` : ''}`;
     // One line has no room for what is stuck on it.
-    if (!isOneLine) this.clipped('head', `<rect x="${n(box.x)}" y="${n(box.y)}" ${edge}/>`, () => this.stickers('head', box, t));
+    if (!isOneLine) {
+      this.clipped('head', `<rect x="${n(box.x)}" y="${n(box.y)}" ${edge}/>`, () => this.stickers('head', box, t));
+      this.stuckHead = { box, t };
+    }
 
     const [from, to, top] = [box.x + 12, box.right - 12, box.y + over];
     const middle = isStacked ? (from + to) / 2 : top + high / 2;
@@ -1161,6 +1174,14 @@ class Drawing {
     }
     if (hasBand) this.band(from, to, top + high + gap, t);
     return box.bottom + below;
+  }
+
+  /** What goes out over the top of the head: the part of it that is over that. */
+  outOfHead() {
+    if (!this.stuckHead || !this.is('stickers').some(({ on }) => on === 'breakout')) return;
+    const { box, t } = this.stuckHead;
+    const over = `<rect x="${n(box.x)}" width="${n(box.right - box.x)}" height="${n(box.y)}"/>`;
+    this.clipped('over', over, () => this.stickers('breakout', box, t));
   }
 
   /** How large `name` is in a head so much `across`: as large as such a head has it, or as there is room for all of it. */
