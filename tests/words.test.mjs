@@ -30,6 +30,7 @@ test('it says nothing of what is as Glint has it, or does nothing', () => {
   assert.deepEqual(said({ patternStrength: 90, sceneStrength: 10, weatherStrength: 10 }), {});
   assert.deepEqual(said({ corners: 'round', cornerRows: 'round' }), { Corners: 'Rounder' });
   assert.deepEqual(said({ sheet: 'open', seeThrough: 90 }), said({ sheet: 'open' }));
+  assert.deepEqual(said({ glassKind: 'acrylic', glassTint: 80 }), {}, 'nothing is of glass');
   assert.deepEqual(said({ barFill: 'ink', dark: { toolbar: '#ff0000' }, light: { toolbar: '#ff0000' } }), {});
   const head = { headAlign: 'center', headCase: 'upper', headWeight: 'heavy', headCover: 'block', headPicture: false, headChips: false, headBand: false };
   assert.deepEqual(said({ head: 'hidden', ...head }), { 'Header size': 'No head' });
@@ -42,7 +43,7 @@ test('every value has something to be said of it', () => {
   for (const { key, title, type, values, usual } of STYLE.filter(({ type: kind }) => kind === 'choice')) {
     for (const { value } of values.filter((one) => one.value !== usual)) {
       // The corners of a part that are those of all the others are nothing to speak of, nor is a mirror where nothing is stuck on.
-      const others = { ...(/^corner[A-Z]/.test(key) && { corners: value === 'square' ? 'full' : 'square' }), ...(key === 'mirrors' && { stickers: [{ draw: 'cat' }] }) };
+      const others = { ...(/^corner[A-Z]/.test(key) && { corners: value === 'square' ? 'full' : 'square' }), ...(key === 'mirrors' && { stickers: [{ draw: 'cat' }] }), ...(key === 'glassKind' && { glass: 'all' }) };
       assert.match(said({ ...others, [key]: value })[title], /^[A-Z].{3,}/, `${type} ${key}: ${value}`);
     }
   }

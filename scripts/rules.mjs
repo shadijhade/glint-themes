@@ -4,7 +4,7 @@
 import { colorsOf, contrast, endsOf, fillText, fromHsl, hex, middleOf, paletteOf, parse, parseFill, readsOn, same, solid, writtenOn } from './colors.mjs';
 import { hasOwnColor, readDrawing } from './drawings.mjs';
 import { LABEL, LIMITS, MUCH, PALETTE, ROOT, STICKER, STYLE, TAKEN, USES, VERSION } from './format.mjs';
-import { asGlintReads, bytesOf, chosen, drawingOf, fileName, hasHidden, isDevice, isDrawingName, isFileName, isSameName } from './format.mjs';
+import { asGlintReads, bothOf, bytesOf, chosen, drawingOf, fileName, hasHidden, isDevice, isDrawingName, isFileName, isSameName } from './format.mjs';
 import { lengthOf, modesOf, motifOf, motifsOf, oneLine, option, weightOf } from './format.mjs';
 import { placeOf, plain, quoted, read } from './json.mjs';
 
@@ -51,6 +51,9 @@ const ALSO = {
   particles: ['weather'],
   overlay: ['film'],
   shadows: ['depth'],
+  acrylic: ['glass'],
+  frosted: ['glass'],
+  blur: ['glass', 'glassKind'],
   grid: ['tiles'],
   animation: ['motion'],
   animations: ['motion'],
@@ -491,7 +494,7 @@ class Look {
     const read = motifOf(value);
     const { kind, name } = read ?? {};
     if (kind === 'words') this.words('The text after "words:"', { ...node, value: value.trim().slice(6) }, LIMITS.words);
-    if (kind === 'own') this.hasIn(node, 'drawing', name, new Map([...this.drawn.keys()].map((one) => [one, one])), 'add it under "drawings"', 'own:');
+    if (kind === 'own') this.hasIn(node, 'drawing', name, new Map([...this.drawn.keys()].flatMap((one) => [one, bothOf(one)]).map((one) => [one, one])), 'add it under "drawings"', 'own:');
     if (kind === 'sign' && this.signs) this.hasIn(node, 'sign', name, this.signs, 'take a name from https://lucide.dev/icons');
     if (kind === 'art' && this.art?.size > 0) this.hasIn(node, 'drawing that comes with Glint', name, this.art, 'draw it yourself, as "own:"', 'art:');
     else if (kind === 'art') this.note(node, `Whether Glint has a drawing called ${quoted(name)} isn't known here yet: say in the pull request that you saw it.`);
@@ -642,8 +645,8 @@ class Look {
       if (sticker.turn && isText) this.note(said('turn'), '"turn" does nothing here: emoji and words are not turned.');
       if (sticker.flip && isText) this.note(said('flip'), '"flip" does nothing here: emoji and words never look the other way.');
       if (sticker.color && kind === 'emoji') this.note(said('color'), '"color" does nothing here: an emoji has its own colors.');
-      const drawing = kind === 'own' ? drawingOf(theme, name) : undefined;
-      if (sticker.color && drawing && !hasOwnColor(drawing)) {
+      const drawings = kind === 'own' ? [name, `${name}-dark`, `${name}-light`].map((one) => drawingOf(theme, one)).filter(Boolean) : [];
+      if (sticker.color && drawings.length > 0 && !drawings.some(hasOwnColor)) {
         this.note(said('color'), '"color" is what this drawing calls "@color", and it calls nothing that: write fill="@color" in the drawing, or take "color" out.');
       }
       if (sticker.on === 'head' && ['hidden', 'small'].includes(looks.head)) {
@@ -691,7 +694,10 @@ class Look {
       }
     }
     for (const [name, at] of this.drawn) {
-      if (!shown.has(name) && (placeIn(name) || !USES.includes(name))) this.note({ at }, `Nothing shows the drawing ${quoted(name)}: ${this.unseen(theme, name)}.`);
+      // What is shown is so in both modes, or in the one that it is drawn for.
+      const isShown = shown.has(name) || (!placeIn(name) && shown.has(bothOf(name)));
+      const isUsed = USES.includes(name) || USES.includes(bothOf(name));
+      if (!isShown && (placeIn(name) || !isUsed)) this.note({ at }, `Nothing shows the drawing ${quoted(name)}: ${this.unseen(theme, name)}.`);
     }
   }
 

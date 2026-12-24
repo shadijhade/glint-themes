@@ -205,6 +205,25 @@ export const STYLE = [
     ['deep', 'Deep', 'wide shadows'],
     ['hard', 'Hard', 'shadows with an edge, as a print has that is stuck on'],
   ]),
+  choice(
+    'glass',
+    'Made of glass',
+    'What of the window is of glass, which shows what is behind it, blurred and bent at its edges. There has to be something to see: a scene, a pattern, a light or a window in two colors.',
+    'none',
+    [
+      ['none', 'None', 'nothing'],
+      ['floats', 'Menus and the toolbar', 'what floats: menus, dialogs, and a toolbar that is "floating"'],
+      ['panels', 'The panels too', 'the address as well, and the sidebar and the preview where the sheet is "islands"'],
+      ['all', "The files' sheet too", 'the sheet under the files as well'],
+    ],
+  ),
+  choice('glassKind', 'Kind of glass', 'What kind of glass that is.', 'soft', [
+    ['clear', 'Clear as water', 'hardly blurred, with thick edges that bend what is behind them'],
+    ['soft', 'Frosted', 'frosted a little'],
+    ['thick', 'Milky', 'thick and milky, with only the colors behind it to be seen'],
+    ['acrylic', 'Acrylic', 'flat and very blurred, as the menus of Windows 11'],
+  ]),
+  percent('glassTint', 'Color in the glass', "How much of the part's own color is in the glass. 0 is none, 30 is what Glint has.", 30),
   choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', [
     ['fill', 'Fill', 'one even fill'],
     ['solid', 'Full color', 'the whole color, with what is written on it in one that reads there'],
@@ -429,6 +448,7 @@ export const STICKER = [
     ['window', 'Behind', 'behind everything'],
     ['files', 'Under the files', 'on the sheet, under the files'],
     ['head', 'Folder header', 'on the head over the files, behind its words'],
+    ['sidebar', 'Sidebar', 'on the sidebar, behind its words, also where that is a card'],
     ['top', 'On top', 'over everything; the pointer goes through it'],
   ]),
   { ...number('turn', 'Turn', 'How many degrees it is turned round the clock. Emoji and words are not turned.', 0, -360, 360), goesRound: true },
@@ -439,7 +459,8 @@ export const STICKER = [
 
 /**
  * The drawings Glint has a use for by their names: `folder` is for every folder, and `folder-music` for the one of music alone.
- * Those with any other name are there for stickers and signs, as "own:moon".
+ * Those with any other name are there for stickers and signs, as "own:moon". Each of them can be there for one mode alone, as
+ * `folder-dark` and `moon-light`, and comes before the one for both then.
  */
 export const DRAWN = [
   { name: 'scene', does: 'the scene behind the window, where scene is "own"', of: ['dark', 'light'] },
@@ -459,6 +480,9 @@ export const DRAWN = [
 ];
 /** Every one of those names. */
 export const USES = DRAWN.flatMap(({ name, of }) => [name, ...of.map((part) => `${name}-${part}`)]);
+
+/** What the drawing `name` is called without the mode it is for. */
+export const bothOf = (name) => name.replace(/-(?:dark|light)$/, '');
 
 /** What stands at the top of the file, beside "glint" and "version". */
 export const ROOT = [

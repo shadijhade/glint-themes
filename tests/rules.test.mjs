@@ -351,7 +351,7 @@ test('stickers', () => {
     '"size" is a whole number from 12 to 1000: write 12 instead of 4.',
     '"x" is a whole number from -4000 to 4000: write 2 instead of 1.5.',
     '"turn" is a whole number from -360 to 360: write 0 instead of 720.',
-    '"front" is no value of "on": write "window", "files", "head" or "top".',
+    '"front" is no value of "on": write "window", "files", "head", "sidebar" or "top".',
     '"bottom-right" is no value of "at": write "bottom-end" instead.',
     '"accnt" is no value of "color": write "accent" instead.',
   ]);
@@ -371,6 +371,13 @@ test('stickers', () => {
   for (const head of ['hidden', 'small']) {
     assert.deepEqual(onHead(head), [`This sticker is on the head, which has no room for one while "head" is "${head}", so it is seen nowhere: make the head larger, or put the sticker on "files".`]);
   }
+});
+
+test('a drawing for one mode alone is shown where the one for both would be', () => {
+  const ways = { 'moon-dark': MOON, 'moon-light': MOON, 'folder-dark': MOON, 'file-image-light': MOON };
+  assert.deepEqual([wrong(drawn(ways, { emblem: 'own:moon' })), notes(drawn(ways, { emblem: 'own:moon' }))], [[], []]);
+  assert.match(notes(drawn({ 'moon-dark': MOON }))[0], /^Nothing shows the drawing "moon-dark"/);
+  assert.equal(wrong(drawn({ 'sun-dark': MOON }, { emblem: 'own:moon' })).length, 1);
 });
 
 test('drawings of its own: what is in them, what they are called, and whether anything shows them', () => {

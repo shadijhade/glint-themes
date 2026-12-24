@@ -64,6 +64,9 @@ type, in a copy of this repository.
 | `film` | What lies over the whole window. | **`none`** nothing<br>`scan` the lines of an old screen<br>`grain` the grain of paper and film<br>`vignette` darker toward the edges |
 | `lines` | How plain the lines between the parts of the window are. | `none` no lines<br>**`soft`** as Glint has them<br>`clear` plain to see<br>`bold` in the text color |
 | `depth` | How far what floats stands off the window. | `none` no shadows<br>**`soft`** as Glint has them<br>`deep` wide shadows<br>`hard` shadows with an edge, as a print has that is stuck on |
+| `glass` | What of the window is of glass, which shows what is behind it, blurred and bent at its edges. There has to be something to see: a scene, a pattern, a light or a window in two colors. | **`none`** nothing<br>`floats` what floats: menus, dialogs, and a toolbar that is "floating"<br>`panels` the address as well, and the sidebar and the preview where the sheet is "islands"<br>`all` the sheet under the files as well |
+| `glassKind` | What kind of glass that is. | `clear` hardly blurred, with thick edges that bend what is behind them<br>**`soft`** frosted a little<br>`thick` thick and milky, with only the colors behind it to be seen<br>`acrylic` flat and very blurred, as the menus of Windows 11 |
+| `glassTint` | How much of the part's own color is in the glass. 0 is none, 30 is what Glint has. | 0 to 100, **30** |
 | `marks` | What marks what is selected, and the tab and the place you are in. | **`fill`** one even fill<br>`solid` the whole color, with what is written on it in one that reads there<br>`outline` an outline<br>`line` a line at the edge |
 | `rows` | What the rows of files look like. | **`plain`** plain rows<br>`ruled` a line under each row<br>`cards` each row a card |
 | `tiles` | What the tiles of the grid look like. | **`plain`** pictures with their names under them<br>`card` each on a card<br>`polaroid` each a print with a white edge<br>`shelf` in rows on shelves |
@@ -162,7 +165,7 @@ What a sticker shows is written in one of these ways, and so are `emblem` and `f
 | `x` | How many pixels it is from there: into the window from a side, to the right from the middle. Less than 0 is over the edge. | -4000 to 4000, **24** |
 | `y` | How many pixels it is from there: into the window from the top or the foot, down from the middle. | -4000 to 4000, **24** |
 | `size` | How many pixels it is high. | 12 to 1000, **120** |
-| `on` | How far to the front it is. | `window` behind everything<br>**`files`** on the sheet, under the files<br>`head` on the head over the files, behind its words<br>`top` over everything; the pointer goes through it |
+| `on` | How far to the front it is. | `window` behind everything<br>**`files`** on the sheet, under the files<br>`head` on the head over the files, behind its words<br>`sidebar` on the sidebar, behind its words, also where that is a card<br>`top` over everything; the pointer goes through it |
 | `turn` | How many degrees it is turned round the clock. Emoji and words are not turned. | -360 to 360, **0** |
 | `flip` | Whether it looks the other way than it was drawn. Emoji and words do not. | `true` or **`false`** |
 | `color` | What a sign or words are drawn in, and what a drawing calls "@color": a color of the window by what it is for, or one of its own. | A name from [the colors by what they are for](#colors-by-what-they-are-for), **`accent`**, or a color |
@@ -220,7 +223,9 @@ By hand, a drawing is the text of an SVG file, up to 64 KB, under a name in smal
 - Edges are drawn smooth. For pixel art, write `shape-rendering='crispEdges'` at `<svg>`: then squares are sharp, and there is no
   seam where two of them meet.
 
-These names have a use of their own. Any other name is for stickers and signs, as `"own:moon"`.
+These names have a use of their own. Any other name is for stickers and signs, as `"own:moon"`. Every drawing can be there
+for one mode alone, with `-dark` or `-light` at the end of its name: `folder-dark`, `file-image-light`, `moon-dark`. It comes
+before the one for both then, and is called without that ending where a sticker shows it: `"own:moon"`.
 
 | Name | What it draws | For some alone |
 | --- | --- | --- |

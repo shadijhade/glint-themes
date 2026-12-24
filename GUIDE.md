@@ -35,6 +35,8 @@ It opens beside your files, and all you do in it is seen at once in the whole wi
 | Your desktop | Press **The wallpaper** |
 | A color | Press **One color** |
 | The light at some hour | Press **An hour of the day**, and drag the sun through the sky |
+| Your taste | Press **This or that?**, and take the one of two looks that you like better. After a few times it knows what you like, and makes six looks of that |
+| A name | Press **A coat of arms**, and type yours. Each of the shields that come up dresses the whole window |
 | Nothing at all | Press **Surprise me**, as often as you like. **Six others** shows more, and **More like this** stays near what you have |
 
 The signs beside **Surprise me** change one thing and leave the rest as it is: the colors, the background, the header.
@@ -158,7 +160,8 @@ file. Or copy its text, and press **Paste** there. That gives you the colors, an
 them, say who in the line about your theme.
 
 The Studio can do more with a few colors: copy them, as `#1b2430 #f6a878` or as they are in a style sheet, and press **Something
-copied** on its first page.
+copied** on its first page. It also takes the scheme of a terminal there, of Windows Terminal, iTerm, Kitty, Ghostty, Alacritty,
+WezTerm or foot, and a palette of GIMP.
 
 ### By hand
 
@@ -211,6 +214,12 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **Something stuck beside the name.** A sticker with `"on": "head"` is on the head, behind its words: a lamp, a stamp, a cat.
 - **Cards.** `"rows": "cards"` puts each file on a card. In the grid, `"tiles": "polaroid"` makes a print of each, and `"shelf"`
   stands them on shelves. The color `card` is what they are made of.
+- **Glass.** `"glass": "all"` makes the panes of it: what is behind the window's parts is seen through them, blurred, bent at their
+  edges and bright. It needs something to show, such as a `scene`, a `glowFrom` or a `pattern`. `"glassKind"` says how clear it is,
+  and `"glassTint"` how much of the pane's own color is in it.
+- **One look by day, another by night.** Any drawing of your own can have two versions: `folder-light` and `folder-dark`, or
+  `moon-light` and `moon-dark` for a sticker that shows `"own:moon"`.
+- **Something on the sidebar.** A sticker with `"on": "sidebar"` is there, behind its words: a plant at its foot, a flag at its top.
 - **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
 
 ## What is checked

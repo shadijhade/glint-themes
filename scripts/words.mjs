@@ -18,7 +18,9 @@ const hasDrawn = (theme, name) => modesOf(theme).some((dark) => drawingOf(theme,
 const IDLE = {
   glowFrom: (is) => is('glowStrength') === 0,
   glowShape: (is) => is('glowStrength') === 0,
-  seeThrough: (is) => is('sheet') === 'open',
+  seeThrough: (is) => is('sheet') === 'open' || is('glass') === 'all',
+  glassKind: (is) => is('glass') === 'none',
+  glassTint: (is) => is('glass') === 'none',
   barFill: (_, theme) => palettesOf(theme).every(({ toolbar }) => toolbar),
   // Glint's own scenes are no other in a mirror.
   mirrors: (is, theme) => is('stickers').length === 0 && !hasDrawn(theme, 'scene') && !hasDrawn(theme, 'head'),

@@ -65,6 +65,9 @@ const BESIDE = {
   sceneStrength: { scene: 'sea' },
   weatherStrength: { weather: 'snow' },
   depth: { sheet: 'card' },
+  glass: { scene: 'sea', sheet: 'islands' },
+  glassKind: { scene: 'sea', glass: 'all' },
+  glassTint: { scene: 'sea', glass: 'all' },
   tones: { icons: 'flat' },
   headCover: { scene: 'sea' },
   // With words, or with the bar only over the files, there is no room for all of its parts to begin with.
@@ -170,6 +173,25 @@ test('as much of a pattern and of the weather is on the files as is seen through
   assert.deepEqual(parts({ seeThrough: 0 }), [0, 0]);
 });
 
+test('glass shows what is behind the window, and as much of the window is of it as was asked for', () => {
+  const style = { scene: 'sea', sheet: 'islands', tabs: 'folder', address: 'pill' };
+  const panes = (glass, more) => {
+    const svg = drawn(themed({ ...style, glass, ...more }));
+    assert.equal(svg.includes('id="behind"'), glass !== 'none');
+    return [...svg.matchAll(/<g clip-path="url\(#([a-z]+)\d*\)"><use href="#behind"/g)].map(([, name]) => name).sort();
+  };
+  assert.deepEqual(panes('none'), []);
+  assert.deepEqual(panes('floats'), ['dock']);
+  assert.deepEqual(panes('panels'), ['dock', 'field', 'pane']);
+  // No tab goes on into a sheet of glass: it is a pane of its own over it.
+  assert.deepEqual(panes('all'), ['dock', 'field', 'open', 'pane', 'pane']);
+  // What isn't there is no pane: a flat toolbar, a sidebar that lies on the window, an address without a box.
+  assert.deepEqual(panes('panels', { barShape: 'flat', sheet: 'card', address: 'plain' }), []);
+  // Acrylic has no edge that bends what is behind it.
+  const edges = (glassKind) => drawn(themed({ ...style, glass: 'all', glassKind })).includes('-edge');
+  assert.deepEqual(['clear', 'soft', 'thick', 'acrylic'].map(edges), [true, true, true, false]);
+});
+
 test("the dots at the window's corner are round, whatever the corners are", () => {
   for (const { value } of STYLE.find(({ key }) => key === 'corners').values) {
     const dots = drawn(themed({ buttons: 'dots', corners: value })).match(/<rect [^>]*width="13" height="13" rx="6.5" [^>]*>/g);
@@ -240,7 +262,7 @@ test('the name in the head is as large and as heavy as was chosen', () => {
 test('a drawing for the head ends where that ends, and gives way under its words', () => {
   const long = '<svg viewBox="0 0 2000 100"><path d="M0 0h2000v100H0z" fill="#ffffff"/></svg>';
   const sides = ({ is }) => ['x', 'y', 'width', 'height'].map((side) => Number(is[side]));
-  for (const [headAlign, counts] of [['start', [true, true, false]], ['center', [false, true, false]]]) {
+  for (const [headAlign, counts] of [['start', [true, false, false]], ['center', [false, true, false]]]) {
     const elements = readSvg(drawn(themed({ headAlign, headCover: 'scene', drawings: { head: long } })));
     const [left, top, across, down] = sides(elements.find(({ inside }) => inside?.is.id === 'band'));
     const behind = elements.find(({ is }) => is.filter === 'url(#head-veil)');
@@ -251,6 +273,33 @@ test('a drawing for the head ends where that ends, and gives way under its words
     const words = elements.find(({ name, is, inside }) => name === 'feFlood' && is.x && inside.is.id === 'head-veil').is;
     const [from, to] = [Number(words.x), Number(words.x) + Number(words.width)];
     assert.deepEqual([0, 0.5, 1].map((at) => from <= left + across * at && left + across * at <= to), counts, headAlign);
+  }
+  // It gives way as far as the words go, and they go further where they are larger.
+  const far = (head) => Number(/<feFlood x="[^"]*" width="([^"]*)"/.exec(drawn(themed({ head, headCover: 'scene', drawings: { head: long } })))[1]);
+  assert.ok(far('poster') > far('regular') + 40);
+});
+
+test('a drawing for one mode comes before the one for both, whatever shows it', () => {
+  const [both, night] = ['#123123', '#321321'].map((color) => `<svg viewBox="0 0 10 10"><path d="M0 0h10v10z" fill="${color}"/></svg>`);
+  for (const [name, style] of [
+    ['folder', {}],
+    ['file-image', {}],
+    ['place-home', {}],
+    ['moon', { stickers: [{ draw: 'own:moon' }] }],
+    ['moon', { emblem: 'own:moon' }],
+    ['scene', { scene: 'own' }],
+  ]) {
+    const seen = (dark) => ['#123123', '#321321'].map((color) => drawn(themed({ ...style, drawings: { [name]: both, [`${name}-dark`]: night } }), dark).includes(color));
+    assert.deepEqual([seen(true), seen(false)], [[false, true], [true, false]], name);
+  }
+});
+
+test('what is stuck on the sidebar is on its ground and under its words, and nowhere else', () => {
+  for (const sheet of ['joined', 'islands']) {
+    const svg = drawn(themed({ sheet, dark: { sidebar: '#203040' }, stickers: [{ draw: 'words:ahoy', on: 'sidebar' }] }));
+    const [ground, ahoy, words] = ['fill="#203040"', '>ahoy<', '>Quick access<'].map((text) => svg.indexOf(text));
+    assert.ok(ground > 0 && ground < ahoy && ahoy < words, `${sheet}: ${ground}, ${ahoy}, ${words}`);
+    assert.match(svg, /<g clip-path="url\(#side\)">/);
   }
 });
 
