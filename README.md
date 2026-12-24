@@ -59,8 +59,8 @@ it in Glint under your name, with the number of its downloads.
 - **Shapes:** corners, lines, shadows, and whether the files lie on a sheet, on a card or on the window itself.
 - **Pictures of folders and files:** eight ways to draw them, from glass to pixels, or drawings of your own.
 - **The header:** from none at all to a poster with the folder's name on it.
-- **Places:** the tabs in the sidebar or over the files, the sidebar at either side, the toolbar at the top or at the foot, and
-  what is on it.
+- **Places:** the tabs in the sidebar, over the files or in the title bar, the sidebar at either side, the toolbar at the top or at
+  the foot, and what is on it.
 - **Stickers:** signs, emoji, words, drawings that come with Glint, and your own.
 - **Fonts**, how heavy text is, how much air there is between rows, and how things move.
 

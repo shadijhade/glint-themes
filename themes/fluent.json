@@ -90,7 +90,7 @@
     "headPicture": true,
     "headChips": false,
     "headBand": false,
-    "tabs": "folder",
+    "tabs": "title",
     "tabMarks": "fill",
     "sidebar": "start",
     "bar": "top",

@@ -232,6 +232,28 @@ test("a tab that is a part of the sheet has the color at the sheet's head", () =
   assert.equal(tab({ headCover: 'block', dark: { head: head.replace('180', '0') } }), '#506070');
   assert.equal(tab({ headCover: 'scene', scene: 'peaks', dark: { head } }), '#102030', 'on a picture it is the color named for the head');
   assert.equal(tab({ bar: 'top', barShape: 'strip', dark: { toolbar: head } }), '#102030');
+  assert.equal(tab({ tabs: 'title', bar: 'top', barShape: 'strip', dark: { toolbar: '#102030' } }), '#102030', 'or the one of the row under it');
+});
+
+test('under tabs in the title bar is the address, and with it a toolbar that is at the top and does not float', () => {
+  /** Where the first of these words is: on the tab, in the address, on the toolbar, in the sidebar and at the foot of the files. */
+  const rows = (style) => {
+    const texts = readSvg(drawn(themed({ tabs: 'title', bar: 'top', barWords: 'auto', ...style }))).filter(({ name }) => name === 'text');
+    const all = ['Studio', 'Search Studio', 'Tools', 'Quick access', '11 items'].map((said) => texts.find(({ words }) => words.startsWith(said)).is);
+    return all.map(({ x, y }) => ({ x: Number(x), y: Number(y) }));
+  };
+  for (const sheet of ['joined', 'card', 'islands', 'open']) {
+    for (const barShape of ['strip', 'flat']) {
+      const [tab, address, bar, places, foot] = rows({ sheet, barShape });
+      assert.ok(tab.y < address.y && address.y < bar.y && bar.y < places.y, `${sheet}, ${barShape}: over all of the window`);
+      assert.ok(foot.x > 228 && foot.y > 500 - 20, `${sheet}, ${barShape}: what is there is said under the files`);
+    }
+    const [, address, bar, places] = rows({ sheet, barShape: 'floating' });
+    assert.ok(address.y < places.y && bar.x > 228, `${sheet}: one that floats is over the files`);
+  }
+  // In a window of glass no tab is a part of the row, and the toolbar is on the files' own pane.
+  const [tab, address, bar, places] = rows({ sheet: 'card', barShape: 'strip', glass: 'all' });
+  assert.ok(tab.y < address.y && address.y < places.y && bar.x > 228);
 });
 
 test('the window is as round as Windows makes it: as the sheet is, and never rounder than its own', () => {

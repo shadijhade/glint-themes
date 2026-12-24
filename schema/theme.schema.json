@@ -905,12 +905,14 @@
           "enum": [
             "sidebar",
             "top",
-            "folder"
+            "folder",
+            "title"
           ],
           "enumDescriptions": [
             "In the sidebar: a list at the top of the sidebar",
             "On top: a row over the files",
-            "Folder tabs: a row over the files, the open one a part of the sheet, as the tabs of paper folders are"
+            "Folder tabs: a row over the files, the open one a part of the sheet, as the tabs of paper folders are",
+            "In the title bar: a row in the title bar, as in Windows 11, over a row with the address: a toolbar at the top is in that too, unless it floats"
           ],
           "default": "sidebar"
         },

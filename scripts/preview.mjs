@@ -44,6 +44,13 @@ const MOST_CLEAR = 0.34;
 const TITLE = 48;
 const RAIL = 228;
 const GAP = 8;
+/** How much room Windows' three buttons take at the end of the title bar. */
+const BUTTONS_WIDE = 101;
+/** The room over the tabs in a title bar, and what the window's sign takes before them there. */
+const OVER_TABS = 10;
+const BEFORE_TABS = 52;
+/** How high the row with the address is that is under them. */
+const ADDRESS = 46;
 /** What the toolbar is in, and how high it is where it goes from side to side, or is flat and over the files. */
 const DOCK = 52;
 const FLAT = 44;
@@ -106,6 +113,8 @@ const GLASSES = {
 
 /** The one color of a part of the window, whatever it is filled with. */
 const plainly = (fill) => (Array.isArray(fill) ? fill : (fill.rgb ?? middleOf(fill)));
+/** The color that a part in the colors `t` has with a `fill` that is seen through, as those of a sheet and of a field are. */
+const seenIn = (t, { rgb, a }) => toward(t.chrome, rgb, a);
 
 /** How each pattern lies: how wide and high its tile is, and how plain it is to begin with. */
 export const TILES = {
@@ -674,7 +683,9 @@ class Drawing {
     if (this.headCover !== 'scene' || this.own.has('head')) this.scene(t, all, 1);
     this.pattern(t, 1);
     this.weather(t, 1);
-    if (this.isRailApart) this.box(this.isLeft ? 0 : WIDE - RAIL, 0, RAIL, HIGH, { fill: this.rail.ground });
+    // The rows over all of the window have a color of their own.
+    const from = this.hasRows ? this.top.end : 0;
+    if (this.isRailApart) this.box(this.isLeft ? 0 : WIDE - RAIL, from, RAIL, HIGH - from, { fill: this.rail.ground });
     this.stickers('window', all, t);
     // Glass shows it all once more.
     if (this.is('glass') !== 'none') this.drawn = ['<g id="behind">', ...this.drawn, '</g>'];
@@ -786,29 +797,77 @@ class Drawing {
 
   // ------------------------------------------------------------------------------------------------------------- Title bar
 
+  /**
+   * What is over the sidebar and the files, from one side of the window to the other: how high the `title` bar is, where the
+   * `rows` under it are where it has the tabs in it, and where all the rest begins.
+   */
+  get top() {
+    if (this.is('tabs') !== 'title') return { title: TITLE, end: TITLE };
+    // The rows are on a card where the files are.
+    const gap = this.hasRows && this.isOnCards ? GAP : 0;
+    const title = this.row(30) + OVER_TABS;
+    const bottom = title + ADDRESS + (this.isBarUnderAddress ? FLAT : 0);
+    return { title, rows: { x: gap, y: title, right: WIDE - gap, bottom }, end: bottom + gap };
+  }
+
+  /** Whether those rows are a part of the window, which the open tab goes on into. In one of glass the address is on the window itself. */
+  get hasRows() {
+    return this.is('tabs') === 'title' && !this.isSheetOfGlass;
+  }
+
+  /** Whether the toolbar is in them, under the address: where it is at the top and doesn't float. */
+  get isBarUnderAddress() {
+    return this.hasRows && this.is('bar') === 'top' && this.is('barShape') !== 'floating';
+  }
+
   titleBar() {
     const t = this.title;
-    const middle = TITLE / 2;
+    const { title, rows } = this.top;
     const isApart = t !== this.window;
-    if (isApart) this.box(0, 0, WIDE, TITLE, { fill: t.ground });
+    if (isApart) this.box(0, 0, WIDE, title, { fill: t.ground });
     // What is over the sidebar's own color goes with that, while the title bar has none.
-    const over = (isOnRail) => (isOnRail && this.isRailApart && !isApart ? this.rail : t);
-    let x = this.isLeft ? RAIL + 15 : 143;
-    this.emblem(18, middle, x - 16, over(this.isLeft));
+    const over = (isOnRail) => (isOnRail && this.isRailApart && !isApart && !this.hasRows ? this.rail : t);
+    const start = rows ? BEFORE_TABS : this.isLeft ? RAIL + 15 : 143;
+    this.emblem(18, title, start - 16, over(this.isLeft));
+    this.windowButtons(over(!this.isLeft), title / 2);
+    if (!rows) this.address(start, WIDE - BUTTONS_WIDE - 8, title / 2, t);
+  }
+
+  /** The rows under a title bar that has the tabs in it: what they are on, the address, and the tabs over it. */
+  rows() {
+    const { title, rows } = this.top;
+    if (!rows) return;
+    const isStrip = this.isBarUnderAddress && this.is('barShape') === 'strip';
+    // They have the colors of the toolbar where that is a strip of them.
+    const t = isStrip ? this.bar : this.sheet;
+    const high = this.row(30);
+    const tab = this.tabs({ x: BEFORE_TABS, y: this.hasRows ? title - high : (title - high) / 2, on: this.title }, { t });
+    if (this.hasRows) {
+      const round = this.isOnCards ? this.rounding : 0;
+      const usual = isStrip && !this.isOnCards ? this.sheet.popover : this.filling(this.sheet);
+      // Nothing that is drawn on the window is drawn here again: the address is to be read.
+      const how = { tab, t, ground: isStrip && this.hasBar ? t.ground : usual };
+      if (this.isOnCards) this.shadow(rows.x, rows.y, rows.right - rows.x, rows.bottom - rows.y, round, t.foreground);
+      // From one side of the window to the other they have no line at their ends.
+      this.sheetOf(this.isOnCards ? rows : { ...rows, x: -2, right: WIDE + 2 }, [round, round, round, round], how);
+    }
+    tab?.write();
+    this.address(rows.x + 24, rows.right - 8, rows.y + ADDRESS / 2, t);
+  }
+
+  /** The ways back, forward and up from x on, and after them the address up to `to`, and what searches in it. */
+  address(x, to, middle, t) {
     for (const [sign, isQuiet] of [['arrow-left'], ['arrow-right', true], ['arrow-up'], ['rotate-cw']]) {
       this.sign(sign, x, middle, paint(t.foreground, isQuiet ? 0.4 : 1));
       x += 32;
     }
-    this.windowButtons(over(!this.isLeft), middle);
-
-    // The address, and what searches in it.
-    const [from, to, shape] = [x - 10, WIDE - 109, this.is('address')];
+    const [from, y, shape] = [x - 10, middle - 17, this.is('address')];
     if (shape === 'box' || shape === 'pill') {
       const round = this.round('Controls', shape === 'pill' ? 'pill' : 8);
-      if (this.isGlass('field')) this.glassBox('field', from, 7, to - from, 34, round, plainly(t.glass));
-      else this.box(from, 7, to - from, 34, { round, fill: t.glass, line: t.stroke });
+      if (this.isGlass('field')) this.glassBox('field', from, y, to - from, 34, round, seenIn(t, t.glass));
+      else this.box(from, y, to - from, 34, { round, fill: t.glass, line: t.stroke });
     }
-    if (shape === 'line') this.box(from, 40, to - from, 1, { fill: t.input });
+    if (shape === 'line') this.box(from, y + 33, to - from, 1, { fill: t.input });
     x = from + 19;
     this.sign('monitor', x, middle, t.quiet);
     const step = (text, how) => {
@@ -823,22 +882,22 @@ class Drawing {
     step('Studio', { color: t.foreground, weight: this.medium });
     step();
     const search = Math.max(x + 16, from + (to - from) * 0.62);
-    this.box(search, 15, 1, 18, { fill: t.stroke });
+    this.box(search, middle - 9, 1, 18, { fill: t.stroke });
     this.sign('search', search + 18, middle, t.quiet);
     const isWide = this.wide('Search Studio', 14) > to - search - 40;
     this.say(isWide ? 'Search' : 'Search Studio', search + 32, middle, { color: t.quiet });
   }
 
-  /** What stands for the window at its corner, from x on and up to `end`: Glint's mark, or what the theme has in its place. */
-  emblem(x, middle, end, t) {
-    const motif = motifOf(this.is('emblem'));
+  /** What stands for the window at its corner in a bar so `high`, from x on and up to `end`: Glint's mark, or the theme's own. */
+  emblem(x, high, end, t) {
+    const [motif, middle] = [motifOf(this.is('emblem')), high / 2];
     if (!this.isThere(motif)) {
       this.add(`<g transform="translate(${x} ${middle - SIGN / 2}) scale(${n(SIGN / 1024, 100000)})">${renamed(opened(LOGO)[1], 'logo')}</g>`);
       return;
     }
     const wide = this.wideOf(motif, SIGN);
     const at = motif.kind === 'words' && wide > SIGN ? ['start', x] : ['middle', x + Math.max(SIGN, wide) / 2];
-    this.clipped('emblem', `<rect width="${end}" height="${TITLE}"/>`, () => this.motif(motif, at[1], middle, SIGN, t.primary, t, { to: at[0] }));
+    this.clipped('emblem', `<rect width="${end}" height="${n(high)}"/>`, () => this.motif(motif, at[1], middle, SIGN, t.primary, t, { to: at[0] }));
   }
 
   windowButtons(t, middle) {
@@ -866,8 +925,9 @@ class Drawing {
     const pictures = this.pictured(t, isCard && !ground ? t.background : t.chrome);
     const side = this.isLeft ? 0 : WIDE - RAIL;
     const [x, right] = isCard ? [side + (this.isLeft ? GAP : GAP / 2), side + RAIL - (this.isLeft ? GAP / 2 : GAP)] : [side, side + RAIL];
-    if (isCard) this.card({ x, y: TITLE, right, bottom: HIGH - GAP }, { t, ground, glass: this.isGlass('panel') });
-    const all = { x, y: TITLE, right, bottom: isCard ? HIGH - GAP : HIGH };
+    const over = this.top.end;
+    if (isCard) this.card({ x, y: over, right, bottom: HIGH - GAP }, { t, ground, glass: this.isGlass('panel') });
+    const all = { x, y: over, right, bottom: isCard ? HIGH - GAP : HIGH };
     const { top, foot } = this.kept(all.bottom - all.y);
     const bottom = foot > 0 ? all.bottom - foot : HIGH - GAP;
     const round = isCard ? this.rounding : 0;
@@ -876,7 +936,7 @@ class Drawing {
     const label = (text, at) => this.say(text, x + 16, at, { size: 12, color: t.quiet, weight: this.strong });
     // What isn't shown at the moment stands back a little.
     const name = { color: paint(t.foreground, 0.9) };
-    let y = TITLE + top + (isCard ? 6 : 0);
+    let y = over + top + (isCard ? 6 : 0);
 
     if (this.is('tabs') === 'sidebar') {
       label('Open tabs', y + 14);
@@ -984,13 +1044,13 @@ class Drawing {
 
   /**
    * A sheet in the colors `t`, of which `tab` is a part: its fill, the window's pattern and weather once more, what is `stuck` on
-   * it, and the line round it. One on a `ground` of its own is plain, and `glass` shows the window itself.
+   * it, and the line round it, or where `edge` says. One on a `ground` of its own is plain, and `glass` shows the window itself.
    */
-  sheetOf(box, corners, { tab, t = this.sheet, ground, stuck, glass = false }) {
+  sheetOf(box, corners, { tab, t = this.sheet, ground, stuck, glass = false, edge }) {
     const way = wayRound(box, corners, tab);
     const sides = { x: box.x, y: box.y, wide: box.right - box.x, high: box.bottom - box.y };
     if (glass) {
-      this.pane(`pane${n(box.x)}`, (by) => wayRound(box, corners, undefined, by), box, plainly(ground ?? t.background));
+      this.pane(`pane${n(box.x)}`, (by) => wayRound(box, corners, undefined, by), box, ground ? plainly(ground) : seenIn(t, t.sheet));
       if (stuck) this.clipped(`on${n(box.x)}`, `<path d="${way}"/>`, stuck);
       return;
     }
@@ -1005,7 +1065,7 @@ class Drawing {
       stuck?.();
     });
     this.fillTab(tab, box.y);
-    this.add(`<path d="${wayRound(box, corners, tab, 0.5)}" fill="none" ${this.painted('stroke', t.stroke)}/>`);
+    this.add(`<path d="${edge ?? wayRound(box, corners, tab, 0.5)}" fill="none" ${this.painted('stroke', t.stroke)}/>`);
   }
 
   /** What is at the head of the sheet that starts at y, on the `tab` that is a part of it. */
@@ -1029,7 +1089,17 @@ class Drawing {
   /** Where the tabs are. No tab goes on into a sheet of glass, so those of paper folders are only a row over it. */
   get tabsAt() {
     const tabs = this.is('tabs');
-    return tabs === 'folder' && this.isGlass('sheet') && this.is('sheet') !== 'open' ? 'top' : tabs;
+    return tabs === 'folder' && this.isSheetOfGlass ? 'top' : tabs;
+  }
+
+  /** Whether there is a sheet and it is a piece of glass. */
+  get isSheetOfGlass() {
+    return this.isGlass('sheet') && this.is('sheet') !== 'open';
+  }
+
+  /** Whether the files are on a card, and with them all else that is a part of the window. */
+  get isOnCards() {
+    return ['card', 'islands'].includes(this.is('sheet'));
   }
 
   /**
@@ -1044,17 +1114,20 @@ class Drawing {
     const [x, right] = this.isLeft ? [RAIL + near, WIDE - far] : [far, WIDE - RAIL - near];
     const air = isApart && shape === 'strip' ? GAP : 0;
     const high = shape === 'strip' || (isTop && shape === 'flat') ? FLAT : DOCK;
-    const over = isTop ? high + air : 0;
+    const { rows, end } = this.top;
+    const isInRows = this.isBarUnderAddress;
+    const over = isTop && !isInRows ? high + air : 0;
     const under = isTop ? FOOT : high + air * 2;
-    const row = tabs === 'sidebar' ? 0 : this.row(30) + (tabs === 'folder' ? 0 : 4);
+    const row = ['sidebar', 'title'].includes(tabs) ? 0 : this.row(30) + (tabs === 'folder' ? 0 : 4);
     // A tab that is a part of the files' island is right over it.
     const isBarFirst = isApart && tabs === 'folder';
     const foot = HIGH - (isApart ? 0 : far);
-    const sheet = { x, right, y: TITLE + row + (isApart ? over : 0), bottom: foot - (isApart ? under : 0) };
+    const sheet = { x, right, y: end + row + (isApart ? over : 0), bottom: foot - (isApart ? under : 0) };
+    const bar = { x, right, y: isTop ? end + (isBarFirst ? 0 : row) : foot - under + air, high };
     return {
       sheet,
-      tabs: { x: this.isLeft ? RAIL + near : 0, y: TITLE + (isBarFirst ? over : 0) },
-      bar: { x, right, y: isTop ? TITLE + (isBarFirst ? 0 : row) : foot - under + air, high },
+      tabs: { x: this.isLeft ? RAIL + near : 0, y: end + (isBarFirst ? over : 0) },
+      bar: isInRows ? { x: rows.x, right: rows.right, y: rows.bottom - high, high } : bar,
       files: { x, right, y: sheet.y + (isApart ? 0 : over), bottom: sheet.bottom - (isApart ? 0 : under) },
       words: isTop ? foot - FOOT / 2 : foot - under + air + high / 2,
     };
@@ -1064,17 +1137,21 @@ class Drawing {
     const { sheet, tabs, bar, files, words } = this.layout;
     const style = this.is('sheet');
     const round = this.rounding;
-    // Part of the window, it has one round corner: where the title bar and the sidebar meet.
-    const isCard = style === 'card' || style === 'islands';
-    const corners = isCard ? [round, round, round, round] : style === 'open' ? [0, 0, 0, 0] : this.isLeft ? [round, 0, 0, 0] : [0, round, 0, 0];
-    const tab = this.tabs(tabs, sheet.x + corners[0]);
+    // Part of the window, it has one round corner: where the title bar and the sidebar meet, unless it goes on from rows between.
+    const isCard = this.isOnCards;
+    const isPlain = style === 'open' || this.hasRows;
+    const corners = isCard ? [round, round, round, round] : isPlain ? [0, 0, 0, 0] : this.isLeft ? [round, 0, 0, 0] : [0, round, 0, 0];
+    const isOver = ['top', 'folder'].includes(this.tabsAt);
+    const tab = isOver ? this.tabs({ ...tabs, on: this.window }, { ...this.atHead, after: sheet.x + corners[0] }) : undefined;
     const stuck = () => this.stickers('files', sheet, this.sheet);
     const glass = this.isGlass('sheet');
     if (isCard) this.card(sheet, { tab, stuck, glass });
     // It goes on past the window's edges, where it has no line, nor the edge of glass.
     else if (style === 'joined') {
       const past = glass ? 24 : 2;
-      this.sheetOf({ ...sheet, ...(this.isLeft ? { right: WIDE + past } : { x: -past }), bottom: HIGH + past }, corners, { tab, stuck, glass });
+      // The rows over it have a line at their foot.
+      const edge = this.hasRows ? `M${n(this.isLeft ? sheet.x + 0.5 : sheet.right - 0.5)} ${n(sheet.y)}V${HIGH}` : undefined;
+      this.sheetOf({ ...sheet, ...(this.isLeft ? { right: WIDE + past } : { x: -past }), bottom: HIGH + past }, corners, { tab, stuck, glass, edge });
     }
     // The files are on the window itself, and so is a tab that belongs to them.
     else {
@@ -1091,33 +1168,32 @@ class Drawing {
   }
 
   /**
-   * The tabs in a row over the files, from the box's corner on. Gives the open one where it is a part of the sheet: what is on
-   * it is written after that. No tab is over a round corner of the sheet, which ends at `after`.
+   * The tabs in a row that begins at (x, y) and is `on` a part of the window. Gives the open one where it is a part of what is
+   * under them, which has the colors `t` and `fill` over its own there: what is on it is written after that. No tab is over a
+   * round corner of the sheet, which ends at `after`.
    */
-  tabs({ x, y }, after) {
-    const [tabs, t, marks] = [this.tabsAt, this.window, this.tabMarks];
-    if (tabs === 'sidebar') return undefined;
-    const isFolder = tabs === 'folder';
+  tabs({ x, y, on: t }, { t: inside, fill, after }) {
+    const marks = this.tabMarks;
+    const isJoined = this.tabsAt === 'folder' || this.hasRows;
     const high = this.row(30);
-    const aside = isFolder && this.rounding > 0 ? this.rounding + 4 : 0;
-    const from = isFolder ? Math.max(x + aside, after) : x + 6;
+    const aside = after !== undefined && this.rounding > 0 ? this.rounding + 4 : 0;
+    const from = isJoined ? Math.max(x + aside, after ?? 0) : x + 6;
     const wide = 200;
-    const write = (inside, middle) => {
-      this.pictured(inside, isFolder ? inside.background : inside.chrome).folder(from + 11, middle - 9, 18);
-      this.say('Studio', from + 35, middle, { color: inside.foreground, weight: this.medium });
-      this.sign('x', from + wide - 16, middle, inside.quiet, 12);
+    const write = (colors, middle) => {
+      this.pictured(colors, isJoined ? colors.background : colors.chrome).folder(from + 11, middle - 9, 18);
+      this.say('Studio', from + 35, middle, { color: colors.foreground, weight: this.medium });
+      this.sign('x', from + wide - 16, middle, colors.quiet, 12);
     };
-    if (!isFolder) {
-      if (marks === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, this.round('Tabs', 6), plainly(t.glass));
+    if (!isJoined) {
+      if (marks === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, this.round('Tabs', 6), seenIn(t, t.glass));
       else this.mark(from + 1, y, wide - 2, high, t.current, t, this.round('Tabs', 6), { marks, isAtFoot: true });
       write(this.onMark(t, marks), y + high / 2);
     }
-    const [next, middle] = [from + wide, y + (high - (isFolder ? 4 : 0)) / 2];
+    const [next, middle] = [from + wide, y + (high - (isJoined ? 4 : 0)) / 2];
     this.pictured(t, t.chrome).emblem(next + 11, middle - 9, 18, 'downloads');
     this.say('Downloads', next + 35, middle, { color: t.quiet });
     this.sign('plus', next + wide + 14, middle, t.quiet, 14);
-    if (!isFolder) return undefined;
-    const { t: inside, fill } = this.atHead;
+    if (!isJoined) return undefined;
     return {
       x: from,
       y,
@@ -1366,8 +1442,9 @@ class Drawing {
     const [shape, align, style] = ['barShape', 'barAlign', 'sheet'].map((key) => this.is(key));
     const isTop = this.is('bar') === 'top';
     const isApart = style === 'islands';
+    const isInRows = this.isBarUnderAddress;
     const around = isApart ? this.window : this.sheet;
-    const t = this.hasBar ? this.bar : shape === 'flat' ? around : this.sheet;
+    const t = this.hasBar ? this.bar : shape === 'flat' && !isInRows ? around : this.sheet;
     const fill = this.hasBar ? t.ground : t.popover;
     const [hidden, isWorded] = [this.is('barHides'), this.is('barWords') === 'auto'];
     const after = (steps) =>
@@ -1385,12 +1462,14 @@ class Drawing {
     const wide = across(shown);
     const left = align === 'start' ? at.x + 8 : align === 'end' ? at.right - 8 - wide : (at.x + at.right - wide) / 2;
     const middle = at.y + at.high / 2;
-    if (shape === 'strip' && isApart && this.isGlass('bar')) {
+    // In the rows under a title bar it is on what they are on.
+    const isStrip = shape === 'strip' && !isInRows;
+    if (isStrip && isApart && this.isGlass('bar')) {
       this.glassBox('dock', at.x, at.y, at.right - at.x, at.high, this.rounding, plainly(fill));
-    } else if (shape === 'strip' && isApart) {
+    } else if (isStrip && isApart) {
       this.shadow(at.x, at.y, at.right - at.x, at.high, this.rounding, t.foreground);
       this.box(at.x, at.y, at.right - at.x, at.high, { round: this.rounding, fill, line: t.stroke });
-    } else if (shape === 'strip') {
+    } else if (isStrip) {
       // It ends where the sheet does. On one of glass there is less of it, so that the glass is seen there too.
       this.clipped('strip', `<path d="${wayRound(sheet, corners, undefined, style === 'open' ? 0 : 1)}"/>`, () => {
         if (this.isGlass('sheet')) this.add('<g opacity="0.55">');
@@ -1398,7 +1477,7 @@ class Drawing {
         if (this.isGlass('sheet')) this.add('</g>');
         this.box(at.x, isTop ? at.y + at.high - 1 : at.y, at.right - at.x, 1, { fill: t.stroke });
       });
-    } else if (shape === 'floating' || this.hasBar) {
+    } else if (shape === 'floating' || (shape === 'flat' && this.hasBar)) {
       const round = Math.min(this.round('Bar', 10), 20);
       if (shape === 'floating') this.shadow(left, middle - 20, wide, 40, round, t.foreground);
       if (shape === 'floating' && this.isGlass('bar')) this.glassBox('dock', left, middle - 20, wide, 40, round, plainly(fill));
@@ -1413,7 +1492,7 @@ class Drawing {
       this.button(button, x, middle, t);
       x += this.buttonWide(button);
     });
-    if (isTop) this.words(at, foot, around);
+    if (isTop) this.words(sheet, foot, around);
     else if (align === 'start') this.words({ ...at, x: left + wide }, foot, shape === 'strip' ? t : around);
     else if (align === 'end') this.words({ ...at, right: left }, foot, shape === 'strip' ? t : around);
     else this.words(at, foot, shape === 'strip' ? t : around, wide);
@@ -1492,6 +1571,7 @@ class Drawing {
   svg() {
     this.behind();
     this.titleBar();
+    this.rows();
     this.sidebar();
     this.files();
     this.stickers('top', { x: 0, y: 0, right: WIDE, bottom: HIGH }, this.sheet);

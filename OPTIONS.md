@@ -86,7 +86,7 @@ type, in a copy of this repository.
 | `headPicture` | Whether the folder's picture is beside its name. | **`true`** or `false` |
 | `headChips` | Whether the head counts each kind of file. | **`true`** or `false` |
 | `headBand` | Whether there is a band under the head with the share of each kind of file. | **`true`** or `false` |
-| `tabs` | Where the open tabs are. | **`sidebar`** a list at the top of the sidebar<br>`top` a row over the files<br>`folder` a row over the files, the open one a part of the sheet, as the tabs of paper folders are |
+| `tabs` | Where the open tabs are. | **`sidebar`** a list at the top of the sidebar<br>`top` a row over the files<br>`folder` a row over the files, the open one a part of the sheet, as the tabs of paper folders are<br>`title` a row in the title bar, as in Windows 11, over a row with the address: a toolbar at the top is in that too, unless it floats |
 | `tabMarks` | What marks the open tab. Without it, the same as marks. | The same as `marks` |
 | `sidebar` | The side of the window the sidebar is on. In a language read from the right, the other way round. | **`start`** on the left<br>`end` on the right |
 | `bar` | The edge of the files the toolbar is at. | `top` over the files<br>**`bottom`** under the files |

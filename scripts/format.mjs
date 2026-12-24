@@ -329,6 +329,7 @@ export const STYLE = [
     ['sidebar', 'In the sidebar', 'a list at the top of the sidebar'],
     ['top', 'On top', 'a row over the files'],
     ['folder', 'Folder tabs', 'a row over the files, the open one a part of the sheet, as the tabs of paper folders are'],
+    ['title', 'In the title bar', 'a row in the title bar, as in Windows 11, over a row with the address: a toolbar at the top is in that too, unless it floats'],
   ]),
   choice('tabMarks', 'Mark on the open tab', 'What marks the open tab. Without it, the same as marks.', undefined, MARKS),
   choice(
