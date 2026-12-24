@@ -37,6 +37,9 @@ import { weatherOf } from './weather.mjs';
 export const WIDE = 840;
 export const HIGH = 525;
 
+/** How much of the sidebar's height is kept clear for a sticker at the most, as in Glint. */
+const MOST_CLEAR = 0.34;
+
 /** The title bar, the sidebar, and the room round a card. */
 const TITLE = 48;
 const RAIL = 228;
@@ -614,16 +617,14 @@ class Drawing {
    */
   stickers(layer, { x, y, right, bottom }, t) {
     const isOn = (on) => on === layer || (layer === 'head' && on === 'breakout');
+    const { isThere } = this.kept(bottom - y);
     for (const said of this.is('stickers')) {
       const sticker = { ...STUCK, ...said };
       const motif = motifOf(sticker.draw);
-      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motif)) continue;
+      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motif) || !isThere(sticker)) continue;
       const color = parse(sticker.color) ?? this.inks(t)[sticker.color];
       const { turn, flip } = ['emoji', 'words'].includes(motif.kind) ? STUCK : sticker;
-      const [sin, cos] = [Math.sin, Math.cos].map((of) => Math.abs(of((turn * Math.PI) / 180)));
-      // The box that holds all of it once it is turned, and where that is.
-      const [own, high] = [this.wideOf(motif, sticker.size), sticker.size];
-      const [wide, tall] = [own * cos + high * sin, own * sin + high * cos];
+      const [wide, tall, high] = [...this.boxOf(sticker), sticker.size];
       const along = (part, off, from, to, side) => [from + off, (from + to - side) / 2 + off, to - side - off][part];
       const [across, down] = spotOf(sticker.at);
       const [left, top] = [along(across, sticker.x, x, right, wide), along(down, sticker.y, y, bottom, tall)];
@@ -633,6 +634,28 @@ class Drawing {
       this.motif(motif, at, top + tall / 2, high, color, t, { turn, flip, to });
       if (sticker.strength < 100) this.add('</g>');
     }
+  }
+
+  /** The sides of the box that holds all of a sticker, turned as it is. */
+  boxOf(sticker) {
+    const motif = motifOf(sticker.draw);
+    const turn = ['emoji', 'words'].includes(motif.kind) ? 0 : sticker.turn;
+    const [sin, cos] = [Math.sin, Math.cos].map((of) => Math.abs(of((turn * Math.PI) / 180)));
+    const [own, high] = [this.wideOf(motif, sticker.size), sticker.size];
+    return [own * cos + high * sin, own * sin + high * cos];
+  }
+
+  /** How much of the top and of the foot of a sidebar so `high` nothing lies on but a sticker, and which stickers are there. */
+  kept(high) {
+    const farOf = (sticker) => {
+      const down = spotOf(sticker.at)[1];
+      return sticker.keepsClear && sticker.on === 'sidebar' && down !== 1 ? Math.max(0, sticker.y + this.boxOf(sticker)[1]) : 0;
+    };
+    const isThere = (sticker) => farOf(sticker) <= high * MOST_CLEAR;
+    const all = this.is('stickers').map((said) => ({ ...STUCK, ...said }));
+    const there = all.filter((sticker) => isThere(sticker) && RAIL >= sticker.room && this.isThere(motifOf(sticker.draw)));
+    const [top, , foot] = [0, 1, 2].map((part) => Math.max(0, ...there.filter(({ at }) => spotOf(at)[1] === part).map(farOf)));
+    return { top, foot, isThere };
   }
 
   // ----------------------------------------------------------------------------------------------------- Behind everything
@@ -843,16 +866,17 @@ class Drawing {
     const pictures = this.pictured(t, isCard && !ground ? t.background : t.chrome);
     const side = this.isLeft ? 0 : WIDE - RAIL;
     const [x, right] = isCard ? [side + (this.isLeft ? GAP : GAP / 2), side + RAIL - (this.isLeft ? GAP / 2 : GAP)] : [side, side + RAIL];
-    const bottom = HIGH - GAP;
-    if (isCard) this.card({ x, y: TITLE, right, bottom }, { t, ground, glass: this.isGlass('panel') });
-    const all = { x, y: TITLE, right, bottom: isCard ? bottom : HIGH };
+    if (isCard) this.card({ x, y: TITLE, right, bottom: HIGH - GAP }, { t, ground, glass: this.isGlass('panel') });
+    const all = { x, y: TITLE, right, bottom: isCard ? HIGH - GAP : HIGH };
+    const { top, foot } = this.kept(all.bottom - all.y);
+    const bottom = foot > 0 ? all.bottom - foot : HIGH - GAP;
     const round = isCard ? this.rounding : 0;
     this.clipped('side', `<path d="${wayRound(all, [round, round, round, round])}"/>`, () => this.stickers('sidebar', all, t));
     const row = this.row(32);
     const label = (text, at) => this.say(text, x + 16, at, { size: 12, color: t.quiet, weight: this.strong });
     // What isn't shown at the moment stands back a little.
     const name = { color: paint(t.foreground, 0.9) };
-    let y = TITLE + (isCard ? 6 : 0);
+    let y = TITLE + top + (isCard ? 6 : 0);
 
     if (this.is('tabs') === 'sidebar') {
       label('Open tabs', y + 14);
@@ -883,10 +907,12 @@ class Drawing {
     }
 
     y += 10;
+    if (y + 22 + this.row(38) > bottom) return;
     label('This PC', y + 9);
     y += 22;
     for (const { letter, name: called, used, isFull } of DRIVES) {
       const [high, color] = [this.row(38), isFull ? t.red : undefined];
+      if (y + high > bottom) return;
       const middle = y + high / 2 - 3;
       this.sign('chevron-right', x + 20, middle, paint(t.quiet, 0.8), 12);
       pictures.emblem(x + 33, middle - 7, 16, 'drive', { color, letter });

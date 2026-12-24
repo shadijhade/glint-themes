@@ -244,7 +244,8 @@
         "x": 16,
         "y": 8,
         "size": 107,
-        "on": "sidebar"
+        "on": "sidebar",
+        "keepsClear": true
       }
     ],
     "drawings": {

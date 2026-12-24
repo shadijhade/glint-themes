@@ -356,8 +356,8 @@ test('everything a sticker says is seen', () => {
   const said = { draw: 'cat', on: 'top', turn: 10, x: 40, y: 40, strength: 90 };
   const look = (more) => drawn(themed({ stickers: [{ ...said, ...more }] }));
   const others = { draw: ['dog', ROCKET], x: [-30, 200], y: [-30, 200], size: [16, 600], turn: [0, -45], flip: [true], color: ['second', '#123456'], strength: [0, 100], room: [2000] };
-  // How it moves, and whether it does so in a mirror, can't be seen in a picture.
-  for (const { key, usual, values } of STICKER.filter((one) => !['moves', 'mirrors'].includes(one.key))) {
+  // How it moves, and whether it does so in a mirror, can't be seen in a picture, and nothing is kept clear over the window.
+  for (const { key, usual, values } of STICKER.filter((one) => !['moves', 'mirrors', 'keepsClear'].includes(one.key))) {
     const pictures = new Set([look({})]);
     for (const value of others[key] ?? values.map((one) => one.value).filter((one) => one !== (said[key] ?? usual))) {
       const svg = look({ [key]: value });
@@ -368,6 +368,21 @@ test('everything a sticker says is seen', () => {
   assert.equal(look({ strength: 0 }), drawn(themed({})), 'one without any strength is not there');
   assert.equal(look({ room: 2000 }), drawn(themed({})), 'nor is one that has no room');
   assert.equal(look({ room: 800 }), look({}), 'the window here is wide enough for this one');
+});
+
+test('no row of the sidebar lies on a sticker that keeps its place clear', () => {
+  const look = (at, more = {}) => {
+    const stickers = [{ draw: ROCKET, on: 'sidebar', at, y: 0, size: 150, keepsClear: true, ...more }];
+    const words = readSvg(drawn(themed({ stickers }))).filter(({ words }) => words);
+    const placeOf = (said) => Number(words.find(({ words }) => words === said)?.is.y);
+    return { quick: placeOf('Quick access'), rocket: placeOf(ROCKET), isWritten: (said) => words.some(({ words }) => words === said) };
+  };
+  const usual = look('bottom', { keepsClear: false });
+  assert.ok(usual.isWritten('Tags') && usual.isWritten('Recycle Bin'));
+  assert.ok(!look('bottom').isWritten('Tags') && look('bottom').quick === usual.quick, 'the rows end over it');
+  assert.ok(Math.abs(look('top').quick - usual.quick - 150) < 0.02, 'or begin under it');
+  assert.ok(!Number.isFinite(look('bottom', { size: 400 }).rocket), 'one that needs too much is not there');
+  assert.equal(look('bottom', { size: 400 }).isWritten('Tags'), true, 'and keeps nothing');
 });
 
 test('a sticker is where its spot says, and so far in from there', () => {

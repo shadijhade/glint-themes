@@ -3687,6 +3687,12 @@
           "minimum": 0,
           "maximum": 4000,
           "default": 0
+        },
+        "keepsClear": {
+          "title": "Nothing lies over it",
+          "description": "At the top or the foot of the sidebar: the rows begin under it, or end over it, and none of them lies on it. Where it would take more than a third of a low sidebar, it is not there.",
+          "type": "boolean",
+          "default": false
         }
       },
       "required": [

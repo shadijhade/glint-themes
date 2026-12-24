@@ -159,7 +159,8 @@
         "at": "bottom-start",
         "x": 44,
         "y": 0,
-        "size": 62
+        "size": 62,
+        "keepsClear": true
       },
       {
         "draw": "own:light",

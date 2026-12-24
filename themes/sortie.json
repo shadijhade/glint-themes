@@ -178,7 +178,8 @@
         "y": 6,
         "size": 112,
         "on": "sidebar",
-        "moves": "glows"
+        "moves": "glows",
+        "keepsClear": true
       }
     ],
     "drawings": {

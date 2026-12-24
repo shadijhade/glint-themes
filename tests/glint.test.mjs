@@ -127,8 +127,10 @@ test('a sticker says what it says in Glint', { skip }, () => {
   for (const key of ['x', 'y']) assert.deepEqual(numbers(key), [Number(find(new RegExp(`\\b${key}: (\\d+),`), usual)[1]), -far, far], key);
   assert.deepEqual(numbers('size'), [number(code, 'USUAL_SIZE'), Number(least), Number(most)]);
   assert.deepEqual([is.room.least, is.room.most], [0, number(code, 'ROOMIEST')]);
-  assert.match(usual, /turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,\s+moves: Moves::default\(\),\s+mirrors: true,\s+room: 0,/);
-  assert.deepEqual([is.turn.usual, is.flip.usual, is.strength.usual, is.mirrors.usual, is.room.usual], [0, false, 100, true, 0]);
+  assert.match(usual, /turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,\s+moves: Moves::default\(\),\s+mirrors: true,\s+room: 0,\s+keeps_clear: false,/);
+  const said = ['turn', 'flip', 'strength', 'mirrors', 'room', 'keepsClear'].map((key) => is[key].usual);
+  assert.deepEqual(said, [0, false, 100, true, 0, false]);
+  assert.match(readFileSync(new URL('../scripts/preview.mjs', import.meta.url), 'utf8'), new RegExp(`MOST_CLEAR = ${find(/MOST_CLEAR: f32 = ([\d.]+);/, code)[1]};`));
 });
 
 test('a color can be named by what it is for as in Glint', { skip }, () => {

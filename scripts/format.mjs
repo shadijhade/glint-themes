@@ -472,6 +472,12 @@ export const STICKER = [
   ]),
   onOff('mirrors', 'Mirrors', 'Whether it can look the other way where "mirrors" is "all" and the window is read from the right. false is for what has letters in it.', true),
   number('room', 'Room', 'How many pixels wide what it is on has to be for it to be there: the window, the files, the head, the sidebar. It is there everywhere without it.', 0, 0, 4000),
+  onOff(
+    'keepsClear',
+    'Nothing lies over it',
+    'At the top or the foot of the sidebar: the rows begin under it, or end over it, and none of them lies on it. Where it would take more than a third of a low sidebar, it is not there.',
+    false,
+  ),
 ];
 
 /**

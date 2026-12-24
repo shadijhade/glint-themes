@@ -175,6 +175,7 @@ What a sticker shows is written in one of these ways, and so are `emblem` and `f
 | `moves` | How it moves: slowly, from the place it has, and only while the window is in front. | **`still`** it stays where it is<br>`floats` up and down, as a balloon<br>`drifts` to one side and back, farther than it floats: a leaf on water<br>`glows` it turns pale and comes back, as embers do<br>`passes` across all of what it is on, to the right or, with "flip", to the left, and in again at the other side: a cloud, a train |
 | `mirrors` | Whether it can look the other way where "mirrors" is "all" and the window is read from the right. false is for what has letters in it. | **`true`** or `false` |
 | `room` | How many pixels wide what it is on has to be for it to be there: the window, the files, the head, the sidebar. It is there everywhere without it. | 0 to 4000, **0** |
+| `keepsClear` | At the top or the foot of the sidebar: the rows begin under it, or end over it, and none of them lies on it. Where it would take more than a third of a low sidebar, it is not there. | `true` or **`false`** |
 
 ## Colors by what they are for
 

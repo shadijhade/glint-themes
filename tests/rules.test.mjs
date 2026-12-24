@@ -370,6 +370,11 @@ test('stickers', () => {
     '"mirrors" does nothing here: only where "mirrors" of the style is "all" does a sticker look the other way.',
     '"mirrors" does nothing here: emoji and words never look the other way.',
   ]);
+  const kept = { draw: 'cat', keepsClear: true };
+  assert.deepEqual(notes(stuck({ ...kept, on: 'sidebar' }, { ...kept, on: 'sidebar', at: 'top' })), []);
+  assert.deepEqual(notes(stuck({ ...kept, on: 'sidebar', at: 'middle' })), [
+    '"keepsClear" does nothing here: only at the top or the foot of the sidebar are rows kept away from a sticker.',
+  ]);
   // One on the head is seen where there is room for it.
   const onHead = (head) => notes(styled({ head, stickers: [{ draw: 'cat', on: 'head' }] }));
   for (const head of [undefined, 'regular', 'large', 'huge', 'poster']) assert.deepEqual(onHead(head), []);

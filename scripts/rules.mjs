@@ -651,6 +651,9 @@ class Look {
       if (sticker.mirrors === false && (isText || looks.mirrors !== 'all')) {
         this.note(said('mirrors'), `"mirrors" does nothing here: ${isText ? 'emoji and words never look the other way' : 'only where "mirrors" of the style is "all" does a sticker look the other way'}.`);
       }
+      if (sticker.keepsClear && (sticker.on !== 'sidebar' || ['start', 'middle', 'end'].includes(sticker.at))) {
+        this.note(said('keepsClear'), '"keepsClear" does nothing here: only at the top or the foot of the sidebar are rows kept away from a sticker.');
+      }
       if (sticker.color && kind === 'emoji') this.note(said('color'), '"color" does nothing here: an emoji has its own colors.');
       const drawings = kind === 'own' ? [name, `${name}-dark`, `${name}-light`].map((one) => drawingOf(theme, one)).filter(Boolean) : [];
       if (sticker.color && drawings.length > 0 && !drawings.some(hasOwnColor)) {
