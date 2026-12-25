@@ -1302,7 +1302,8 @@ class Drawing {
   outOfHead() {
     if (!this.stuckHead || !this.is('stickers').some(({ on }) => on === 'breakout')) return;
     const { box, t } = this.stuckHead;
-    const over = `<rect x="${n(box.x)}" width="${n(box.right - box.x)}" height="${n(box.y)}"/>`;
+    // The files end a pixel inside of their sheet, whose line would be seen through it there.
+    const over = `<rect x="${n(box.x)}" width="${n(box.right - box.x)}" height="${n(box.y + 1)}"/>`;
     this.clipped('over', over, () => this.stickers('breakout', box, t));
   }
 

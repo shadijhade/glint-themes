@@ -234,8 +234,10 @@ All of these are in the Studio too. The words here are those a theme's file has 
   a mirror.
 - **A poster in the gallery.** Themes hang there as posters, which are higher than wide: your theme's name, and under it a part of
   its drawing `head`. That is the part with the most to see in it, of what is near the drawing's end. Have what your theme is about
-  stand there, whole, and the largest part of it in the lower two thirds. A figure with `"on": "head"` and a `room` comes to stand
-  in front of that, at the poster's foot.
+  stand there, whole, and the largest part of it in the lower two thirds. A figure stands in front of that at the poster's foot, as
+  large as there is room for: a sticker with `"on": "head"` and a `room` that hangs from a top corner of the head, such as
+  `"at": "top-end"`, and goes on down to its foot. Stickers of any other kind stay as large as on the head, and what is only on
+  `"breakout"` isn't there. A theme for both modes hangs there half in the light and half in the dark, cut in the middle.
 - **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
 
 ## What is checked
