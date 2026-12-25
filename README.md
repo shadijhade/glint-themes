@@ -85,3 +85,20 @@ How this repository works, and what there is to look after, is in [MAINTAINING.m
 
 [MIT](LICENSE), for the scripts and for the themes. The signs in `art/signs` are from [Lucide](https://lucide.dev), under
 [a license of their own](art/signs/LICENSE).
+
+Twelve themes are drawn in colors that others have chosen, and share under the MIT license too:
+
+| Theme | Colors |
+| --- | --- |
+| Pack Ice | [Nord](https://github.com/nordtheme/nord), by Sven Greb |
+| Lookout | [Everforest](https://github.com/sainnhe/everforest), by Sainnhe Park |
+| Midnight Matinee | [Dracula](https://github.com/dracula/dracula-theme), by Zeno Rocha |
+| Last Set | [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), by its community |
+| Kiln | [Gruvbox](https://github.com/morhetz/gruvbox), by Pavel Pertsev |
+| Cat Nap | [Catppuccin](https://github.com/catppuccin/catppuccin), by its community |
+| Sunflower Hour | [Solarized](https://github.com/altercation/solarized), by Ethan Schoonover |
+| Sweetfish | [Ayu](https://github.com/ayu-theme/ayu-colors), by Ike Ku |
+| Great Swell | [Kanagawa](https://github.com/rebelot/kanagawa.nvim), by Tommaso Laurenzi |
+| Owl Hours | [Night Owl](https://github.com/sdras/night-owl-vscode-theme), by Sarah Drasner |
+| Sunburst | [One Dark](https://github.com/atom/one-dark-syntax) and [One Light](https://github.com/atom/one-light-syntax), by the makers of Atom |
+| Jihanki | [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), by enkia |

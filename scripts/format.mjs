@@ -464,9 +464,9 @@ export const STICKER = [
   number('size', 'Height', 'How many pixels it is high.', 120, 12, 1000),
   choice('on', 'Layer', 'How far to the front it is.', 'files', [
     ['window', 'Behind', 'behind everything'],
-    ['files', 'Under the files', 'on the sheet, under the files'],
+    ['files', 'Under the files', 'on the sheet, under the files; at its top it ends where they do, also with a preview beside them'],
     ['head', 'Folder header', 'on the head over the files, behind its words'],
-    ['breakout', 'Out of the header', 'on the head too, and out over its top where it is higher than that: over the tabs and the title bar'],
+    ['breakout', 'Out of the header', 'on the head too, and out over its top where it is higher than that: over the tabs and the title bar, and over the words there'],
     ['sidebar', 'Sidebar', 'on the sidebar, behind its words, also where that is a card'],
     ['top', 'On top', 'over everything; the pointer goes through it'],
   ]),
