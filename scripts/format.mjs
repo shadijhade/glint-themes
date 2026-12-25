@@ -241,7 +241,10 @@ export const STYLE = [
     ['acrylic', 'Acrylic', 'flat and very blurred, as the menus of Windows 11'],
   ]),
   percent('glassTint', 'Color in the glass', "How much of the part's own color is in the glass. 0 is none, 30 is what Glint has.", 30),
-  choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', MARKS),
+  choice('marks', 'Selected items', 'What marks what is selected, and the tab and the place you are in.', 'fill', [
+    ...MARKS.slice(0, -1),
+    ['line', 'Line at the edge', 'a line at the edge, and one at the foot of the field that you type in'],
+  ]),
   choice('rows', 'Rows', 'What the rows of files look like.', 'plain', [
     ['plain', 'Plain', 'plain rows'],
     ['ruled', 'Lines between', 'a line under each row'],

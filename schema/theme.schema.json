@@ -628,7 +628,7 @@
             "Fill: one even fill",
             "Full color: the whole color, with what is written on it in one that reads there",
             "Outlined: an outline",
-            "Line at the edge: a line at the edge"
+            "Line at the edge: a line at the edge, and one at the foot of the field that you type in"
           ],
           "default": "fill"
         },

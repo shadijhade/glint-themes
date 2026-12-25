@@ -69,7 +69,7 @@ type, in a copy of this repository.
 | `glass` | What of the window is of glass, which shows what is behind it, blurred and bent at its edges. There has to be something to see: a scene, a pattern, a light or a window in two colors. | **`none`** nothing<br>`floats` what floats: menus, dialogs, and a toolbar that is "floating"<br>`panels` the address as well, and the sidebar and the preview where the sheet is "islands"<br>`all` the sheet under the files as well |
 | `glassKind` | What kind of glass that is. | `clear` hardly blurred, with thick edges that bend what is behind them<br>**`soft`** frosted a little<br>`thick` thick and milky, with only the colors behind it to be seen<br>`acrylic` flat and very blurred, as the menus of Windows 11 |
 | `glassTint` | How much of the part's own color is in the glass. 0 is none, 30 is what Glint has. | 0 to 100, **30** |
-| `marks` | What marks what is selected, and the tab and the place you are in. | **`fill`** one even fill<br>`solid` the whole color, with what is written on it in one that reads there<br>`outline` an outline<br>`line` a line at the edge |
+| `marks` | What marks what is selected, and the tab and the place you are in. | **`fill`** one even fill<br>`solid` the whole color, with what is written on it in one that reads there<br>`outline` an outline<br>`line` a line at the edge, and one at the foot of the field that you type in |
 | `rows` | What the rows of files look like. | **`plain`** plain rows<br>`ruled` a line under each row<br>`cards` each row a card |
 | `tiles` | What the tiles of the grid look like. | **`plain`** pictures with their names under them<br>`card` each on a card<br>`polaroid` each a print with a white edge<br>`shelf` in rows on shelves |
 | `motion` | How things come, go and turn. | `quick` in half the time<br>**`usual`** as Glint has it<br>`slow` with more time<br>`springy` a little past where they go, and back |
@@ -88,7 +88,7 @@ type, in a copy of this repository.
 | `headChips` | Whether the head counts each kind of file. | **`true`** or `false` |
 | `headBand` | Whether there is a band under the head with the share of each kind of file. | **`true`** or `false` |
 | `tabs` | Where the open tabs are. | **`sidebar`** a list at the top of the sidebar<br>`top` a row over the files<br>`folder` a row over the files, the open one a part of the sheet, as the tabs of paper folders are<br>`title` a row in the title bar, as in Windows 11, over a row with the address: a toolbar at the top is in that too, unless it floats |
-| `tabMarks` | What marks the open tab. Without it, the same as marks. | The same as `marks` |
+| `tabMarks` | What marks the open tab. Without it, the same as marks. | `fill` one even fill<br>`solid` the whole color, with what is written on it in one that reads there<br>`outline` an outline<br>`line` a line at the edge |
 | `sidebar` | The side of the window the sidebar is on. In a language read from the right, the other way round. | **`start`** on the left<br>`end` on the right |
 | `bar` | The edge of the files the toolbar is at. | `top` over the files<br>**`bottom`** under the files |
 | `barAlign` | Where the toolbar is along that edge. In a language read from the right, the other way round. | `start` on the left<br>**`center`** in the middle<br>`end` on the right |
