@@ -83,7 +83,8 @@
         "x": 0,
         "y": 0,
         "size": 146,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       }
     ],
     "drawings": {

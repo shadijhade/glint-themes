@@ -79,7 +79,8 @@
         "x": 2,
         "y": 5,
         "size": 114,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:corner",

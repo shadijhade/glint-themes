@@ -95,8 +95,8 @@
         "x": 0,
         "y": 0,
         "size": 125,
-        "on": "window",
-        "room": 760
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:air",

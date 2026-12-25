@@ -131,7 +131,8 @@
         "x": 7,
         "y": 0,
         "size": 120,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       }
     ],
     "drawings": {

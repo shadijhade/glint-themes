@@ -85,7 +85,8 @@
         "x": 0,
         "y": 0,
         "size": 126,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:lamps",

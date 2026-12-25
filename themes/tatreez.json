@@ -84,7 +84,8 @@
         "x": 8,
         "y": 8,
         "size": 108,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:breast",

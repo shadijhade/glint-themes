@@ -119,8 +119,9 @@
         "x": 14,
         "y": 6,
         "size": 80,
-        "on": "window",
-        "color": "folder"
+        "on": "sidebar",
+        "color": "folder",
+        "keepsClear": true
       }
     ],
     "drawings": {

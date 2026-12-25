@@ -227,6 +227,8 @@ All of these are in the Studio too. The words here are those a theme's file has 
   `moon-light` and `moon-dark` for a sticker that shows `"own:moon"`.
 - **Something on the sidebar.** A sticker with `"on": "sidebar"` is there, behind its words: a plant at its foot, a flag at its top.
   With `"keepsClear": true` the rows end over it, or begin under it, so that a cat asleep at the foot has nothing written on it.
+  **Settings** are always the last row at the foot, and they are written over a figure without it, and over one that is on the
+  window there.
 - **Something that moves.** `"moves"` has a sticker go gently up and down (`"floats"`), to one side and back (`"drifts"`), turn pale
   and come back (`"glows"`), or go all the way across and in again at the other side (`"passes"`). For a flame that flickers, draw
   a soft light and nothing else, a circle that goes over into nothing, and put that over the flame with `"glows"`. A figure that is

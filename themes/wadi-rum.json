@@ -71,7 +71,8 @@
         "x": 0,
         "y": 0,
         "size": 124,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       }
     ],
     "drawings": {

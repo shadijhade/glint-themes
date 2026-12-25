@@ -233,7 +233,8 @@
         "x": 7,
         "y": 7,
         "size": 114,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:sun",

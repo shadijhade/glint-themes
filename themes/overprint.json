@@ -110,7 +110,8 @@
         "x": -36,
         "y": -34,
         "size": 150,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:marks",

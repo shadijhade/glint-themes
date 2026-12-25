@@ -66,7 +66,8 @@
         "x": 0,
         "y": 0,
         "size": 90,
-        "on": "window"
+        "on": "sidebar",
+        "keepsClear": true
       },
       {
         "draw": "own:edge",
