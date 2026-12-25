@@ -748,13 +748,15 @@
             "thin",
             "regular",
             "thick",
-            "sharp"
+            "sharp",
+            "windows"
           ],
           "enumDescriptions": [
             "Thin: thin lines",
             "Regular: as Glint has them",
             "Thick: thick lines",
-            "Sharp: corners instead of round ends"
+            "Sharp: corners instead of round ends",
+            "Like Windows: the signs of Windows itself, in thin lines"
           ],
           "default": "regular"
         },

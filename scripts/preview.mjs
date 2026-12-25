@@ -74,8 +74,17 @@ const LARGEST_TILE = 1600;
 export const TIMES = { square: 0, slight: 0.5, soft: 1, round: 1.5, full: 2 };
 /** How much higher or lower a row is. */
 export const AIR = { compact: -4, regular: 0, roomy: 6 };
-/** A sign's lines: how wide, how they end and how they meet. */
-const STROKES = { thin: [1.25, 'round', 'round'], regular: [2, 'round', 'round'], thick: [2.75, 'round', 'round'], sharp: [2, 'square', 'miter'] };
+/**
+ * A sign's lines: how wide, how they end and how they meet. The signs of Windows are in a font that comes with it, so the
+ * pictures have Glint's in their place, with lines as wide.
+ */
+const STROKES = {
+  thin: [1.25, 'round', 'round'],
+  regular: [2, 'round', 'round'],
+  thick: [2.75, 'round', 'round'],
+  sharp: [2, 'square', 'miter'],
+  windows: [1.5, 'round', 'round'],
+};
 /** How heavy text is, what stands out in it a little, and what stands out. */
 const WEIGHTS = { regular: [400, 500, 600], semibold: [600, 700, 700], bold: [700, 700, 700] };
 /** How heavy the name in the head is, where text is no heavier than usual. */

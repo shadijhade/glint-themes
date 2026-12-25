@@ -281,6 +281,7 @@ export const STYLE = [
     ['regular', 'Regular', 'as Glint has them'],
     ['thick', 'Thick', 'thick lines'],
     ['sharp', 'Sharp', 'corners instead of round ends'],
+    ['windows', 'Like Windows', 'the signs of Windows itself, in thin lines'],
   ]),
   choice('sheet', 'File list', 'What the files lie on.', 'joined', [
     ['joined', 'Part of the window', 'a sheet that goes to the edges of the window'],
