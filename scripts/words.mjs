@@ -1,7 +1,7 @@
 // What a theme does, for people who want to know before they put it on: its colors, and what it changes, in the words of
 // Glint's own Settings. This runs in a browser as it does in Node.
 
-import { colorsOf, dress, fillText, hex, paletteOf, solid } from './colors.mjs';
+import { colorsOf, dress, fillText, hex, isDark, middleOf, paletteOf, solid } from './colors.mjs';
 import { DRAWN, LABEL, PALETTE, ROOT, STYLE, asGlintReads, chosen, drawingOf, modesOf, motifOf } from './format.mjs';
 
 /** What a mode can have for itself, and the option that says how strong it is. */
@@ -150,8 +150,13 @@ export function swatchesOf(theme) {
   });
 }
 
-/** What a button is filled with, and written in, that puts `theme` on: its highlight color in the dark or the light. */
-export function buttonOf(theme, dark) {
-  const { sheet } = dress(theme, dark);
-  return { fill: hex(sheet.primary), words: hex(sheet.onPrimary) };
+/**
+ * What a page has on that wears `theme` in the dark or in the light: the color of its window, what is written on that, plainly
+ * and quietly, and what a button is filled with and written in. `dark` says what the window itself is.
+ */
+export function wornOf(theme, dark) {
+  const { window: t } = dress(theme, dark);
+  const wall = middleOf(t.ground);
+  const color = { wall, ink: t.foreground, quiet: t.quiet, fill: t.primary, words: t.onPrimary };
+  return { ...Object.fromEntries(Object.entries(color).map(([key, own]) => [key, hex(own)])), dark: isDark(wall) };
 }

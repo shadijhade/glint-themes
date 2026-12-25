@@ -15,6 +15,7 @@ import { filled, readDrawing, shadesOf } from './drawings.mjs';
 import { HERE, write } from './files.mjs';
 import { asGlintReads, chosen, modesOf } from './format.mjs';
 import { signFor } from './pictures.mjs';
+import { COVER, poster } from './poster.mjs';
 import { preview } from './preview.mjs';
 import { look } from './rules.mjs';
 import { changesOf } from './words.mjs';
@@ -51,6 +52,8 @@ function section({ path, values, problems }, art) {
     const mode = dark ? 'dark' : 'light';
     return `<figure>${picture(preview(values, { dark, art }), `${name} in the ${mode}`)}<figcaption>In the ${mode}</figcaption></figure>`;
   });
+  // As it hangs in the gallery.
+  const posters = modesOf(values).map((dark) => picture(poster(values, { dark, art }), `The poster of ${name} in the ${dark ? 'dark' : 'light'}`, ...COVER));
   const said = problems.map(({ level, line, said: what }) => `<li>${level === 'error' ? '<b>To change</b>' : 'Good to know'}, line ${line}: ${escaped(what)}</li>`);
   const drawings = drawingsOf(values, art);
   const changes = changesOf(values).map(({ title, said: what }) => `<div><dt>${escaped(title)}</dt><dd>${escaped(what)}</dd></div>`);
@@ -58,6 +61,8 @@ function section({ path, values, problems }, art) {
 <h2>${escaped(name)}</h2>
 <p>${escaped([values.author && `by ${values.author}`, path].filter(Boolean).join(', '))}</p>
 ${values.about ? `<p>${escaped(values.about)}</p>\n` : ''}${said.length > 0 ? `<ul>${said.join('')}</ul>\n` : ''}${pictures.join('\n')}
+<h3>Its poster in the gallery</h3>
+<div class="posters">${posters.join('')}</div>
 ${drawings.length > 0 ? `<h3>Its drawings</h3>\n<div class="drawings">${drawings.join('')}</div>\n` : ''}<dl>${changes.join('')}</dl>
 </section>`;
 }
@@ -78,7 +83,8 @@ h2, h3, p, ul, figure, dl { margin: 0 0 .75rem; }
 section + section { margin-top: 4rem; }
 ul { padding-left: 1.25rem; }
 img { display: block; width: 100%; height: auto; }
-.drawings { display: flex; flex-wrap: wrap; gap: .75rem; }
+.drawings, .posters { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .75rem; }
+.posters img { width: 356px; max-width: 100%; border-radius: 8px; }
 .drawings figure { width: 160px; }
 .drawings img { box-sizing: border-box; height: 160px; padding: 12px; background: #808080; border-radius: 4px; }
 .drawings .wide { width: 100%; }

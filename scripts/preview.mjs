@@ -147,9 +147,9 @@ const SCENE = [1600, 1000];
 export const HEARTS = { planets: 0.35, clouds: 0.35, sunset: 0.5, rays: 0.5, shapes: 0.5, circuit: 0.5, own: 0.5 };
 
 /** A sticker that says only what it shows. */
-const STUCK = Object.fromEntries(STICKER.map(({ key, usual }) => [key, usual]));
+export const STUCK = Object.fromEntries(STICKER.map(({ key, usual }) => [key, usual]));
 /** Where a sticker's place is in a room, across and down: 0 for the start or the top, 1 for the middle, 2 for the end or the foot. */
-const spotOf = (at) => [at.endsWith('start') ? 0 : at.endsWith('end') ? 2 : 1, at.startsWith('top') ? 0 : at.startsWith('bottom') ? 2 : 1];
+export const spotOf = (at) => [at.endsWith('start') ? 0 : at.endsWith('end') ? 2 : 1, at.startsWith('top') ? 0 : at.startsWith('bottom') ? 2 : 1];
 
 /** What text is written in where the theme's own font isn't installed, and what code is. */
 const SANS = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif";
@@ -239,6 +239,44 @@ const LETTERS = {
   strong: widths(
     '275 304 438 591 555 840 715 258 332 332 434 694 241 402 241 414 555 402 555 555 576 555 558 536 555 558 241 241 694 694 694 444 955 671 604 621 717 518 502 697 735 292 396 611 489 924 767 756 584 756 623 544 552 703 642 966 619 577 587 332 405 332 694 415 289 522 603 470 603 531 345 603 582 261 261 525 261 886 584 597 603 603 370 431 361 584 507 756 501 508 464 332 278 332 694',
   ),
+};
+/**
+ * How wide the letters of a font are next to those of Segoe UI: its regular ones, its heavier ones, and its capitals. Of a font
+ * that isn't here they are taken to be a little wider.
+ */
+const WIDTHS = {
+  Arial: [1.02, 1.05, 1.09],
+  'Arial Black': [1.25, 1.21, 1.23],
+  Bahnschrift: [1.01, 0.98, 0.99],
+  'Book Antiqua': [1.03, 1.04, 1.12],
+  Calibri: [0.92, 0.91, 0.9],
+  Cambria: [0.97, 1, 0.97],
+  Candara: [0.95, 0.94, 0.95],
+  'Century Gothic': [1.1, 1.06, 1.05],
+  'Comic Sans MS': [1.06, 1.07, 1.15],
+  Constantia: [0.99, 1.05, 1.07],
+  Corbel: [0.94, 0.95, 0.97],
+  'Franklin Gothic Medium': [0.99, 0.96, 0.97],
+  Gabriola: [0.7, 0.68, 0.75],
+  Garamond: [0.9, 0.96, 1.06],
+  Georgia: [1.01, 1.14, 1.1],
+  Impact: [0.92, 0.89, 0.82],
+  'Ink Free': [0.97, 0.94, 1.05],
+  'MV Boli': [1.07, 1.04, 1.13],
+  'Palatino Linotype': [1.03, 1.04, 1.12],
+  Rockwell: [1.04, 1.09, 1.06],
+  'Segoe Print': [1.16, 1.12, 1.19],
+  'Segoe Script': [1.24, 1.2, 1.24],
+  'Segoe UI Black': [1.12, 1.08, 1.11],
+  'Segoe UI Light': [0.95, 0.92, 0.96],
+  'Sitka Banner': [0.87, 0.89, 0.91],
+  'Sitka Display': [0.9, 0.92, 0.94],
+  'Sitka Heading': [0.95, 0.97, 0.97],
+  'Sitka Text': [1.07, 1.08, 1.08],
+  Tahoma: [1, 1.11, 1.01],
+  'Times New Roman': [0.93, 0.96, 1.06],
+  'Trebuchet MS': [1, 1.01, 0.95],
+  Verdana: [1.14, 1.24, 1.14],
 };
 /** The fonts whose letters are all as wide as each other. */
 const EVEN = /mono|code|consol|courier|terminal|typewriter|fixed|cascadia/i;
@@ -348,7 +386,7 @@ function wayRound(box, corners, tab, by = 0) {
   );
 }
 
-class Drawing {
+export class Drawing {
   constructor(theme, dark, art) {
     this.theme = asGlintReads(theme);
     this.dark = dark;
@@ -532,11 +570,15 @@ class Drawing {
     if (font && EVEN.test(font)) return text.length * size * 0.59;
     const letters = LETTERS[weight < 600 ? 'regular' : 'strong'];
     const all = [...text].reduce((sum, letter) => sum + (letters[letter.charCodeAt(0) - 32] ?? 560), 0);
-    return (all / 1000) * size * (font ? 1.03 : 1) * (weight < 400 ? 0.94 : weight > 700 ? 1.085 : 1);
+    const known = WIDTHS[font];
+    if (!known) return (all / 1000) * size * (font ? 1.03 : 1) * (weight < 400 ? 0.94 : weight > 700 ? 1.085 : 1);
+    const [regular, strong, capitals] = known;
+    const isInCapitals = text === text.toUpperCase();
+    return (all / 1000) * size * (weight < 600 ? regular : strong) * (isInCapitals ? capitals / regular : 1);
   }
 
-  /** Writes `text` from x on, with the middle of its line at y. */
-  say(text, x, y, { size = 14, color = this.sheet.foreground, weight = this.weight, to = 'start', room, font } = {}) {
+  /** Writes `text` from x on, with the middle of its line at y. It is as wide as `fits`, whatever font it is written in there. */
+  say(text, x, y, { size = 14, color = this.sheet.foreground, weight = this.weight, to = 'start', room, font, fits } = {}) {
     let shown = text;
     if (room !== undefined) {
       while (shown.length > 1 && this.wide(shown === text ? text : `${shown}\u2026`, size, { weight }) > room) shown = shown.slice(0, -1);
@@ -545,7 +587,8 @@ class Drawing {
     const heavy = weight === this.weight ? '' : ` font-weight="${weight}"`;
     const anchor = to === 'start' ? '' : ` text-anchor="${to}"`;
     const family = font ? ` font-family="${this.family(font)}"` : '';
-    this.add(`<text x="${n(x)}" y="${n(y + size * 0.38)}" font-size="${n(size)}"${heavy}${anchor}${family} ${this.painted('fill', color)}>${escaped(shown)}</text>`);
+    const long = fits ? ` textLength="${n(fits)}" lengthAdjust="spacingAndGlyphs"` : '';
+    this.add(`<text x="${n(x)}" y="${n(y + size * 0.38)}" font-size="${n(size)}"${heavy}${anchor}${family}${long} ${this.painted('fill', color)}>${escaped(shown)}</text>`);
   }
 
   /** The families to write in: `font` where it is installed, else Glint's `own`. */
@@ -649,20 +692,30 @@ class Drawing {
     const { isThere } = this.kept(bottom - y);
     for (const said of this.is('stickers')) {
       const sticker = { ...STUCK, ...said };
-      const motif = motifOf(sticker.draw);
-      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motif) || !isThere(sticker)) continue;
-      const color = parse(sticker.color) ?? this.inks(t)[sticker.color];
-      const { turn, flip } = ['emoji', 'words'].includes(motif.kind) ? STUCK : sticker;
-      const [wide, tall, high] = [...this.boxOf(sticker), sticker.size];
-      const along = (part, off, from, to, side) => [from + off, (from + to - side) / 2 + off, to - side - off][part];
-      const [across, down] = spotOf(sticker.at);
-      const [left, top] = [along(across, sticker.x, x, right, wide), along(down, sticker.y, y, bottom, tall)];
-      // How wide words are is only about right here, so they begin, or end, where they do in Glint.
-      const [to, at] = motif.kind === 'words' ? [['start', left], ['middle', left + wide / 2], ['end', left + wide]][across] : ['middle', left + wide / 2];
-      if (sticker.strength < 100) this.add(`<g opacity="${sticker.strength / 100}">`);
-      this.motif(motif, at, top + tall / 2, high, color, t, { turn, flip, to });
-      if (sticker.strength < 100) this.add('</g>');
+      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motifOf(sticker.draw)) || !isThere(sticker)) continue;
+      this.stick(sticker, this.placeOf(sticker, { x, y, right, bottom }), t);
     }
+  }
+
+  /** Where a sticker is in a box: the corner of it that is up and at the start, and its sides. */
+  placeOf(sticker, { x, y, right, bottom }) {
+    const [wide, tall] = this.boxOf(sticker);
+    const along = (part, off, from, to, side) => [from + off, (from + to - side) / 2 + off, to - side - off][part];
+    const [across, down] = spotOf(sticker.at);
+    return { left: along(across, sticker.x, x, right, wide), top: along(down, sticker.y, y, bottom, tall), wide, tall };
+  }
+
+  /** A sticker in its place on a part of the window with the colors `t`, so many `times` as large as it is said to be. */
+  stick(sticker, { left, top, wide, tall }, t, times = 1) {
+    const motif = motifOf(sticker.draw);
+    const color = parse(sticker.color) ?? this.inks(t)[sticker.color];
+    const { turn, flip } = ['emoji', 'words'].includes(motif.kind) ? STUCK : sticker;
+    // How wide words are is only about right here, so they begin, or end, where they do in Glint.
+    const ends = [['start', left], ['middle', left + wide / 2], ['end', left + wide]];
+    const [to, at] = motif.kind === 'words' ? ends[spotOf(sticker.at)[0]] : ends[1];
+    if (sticker.strength < 100) this.add(`<g opacity="${sticker.strength / 100}">`);
+    this.motif(motif, at, top + tall / 2, sticker.size * times, color, t, { turn, flip, to });
+    if (sticker.strength < 100) this.add('</g>');
   }
 
   /** The sides of the box that holds all of a sticker, turned as it is. */
@@ -693,12 +746,7 @@ class Drawing {
     const t = this.window;
     const all = { x: 0, y: 0, right: WIDE, bottom: HIGH };
     this.box(0, 0, WIDE, HIGH, { fill: t.ground });
-    const light = lightOf(this.theme, t, this.palette);
-    if (light) {
-      const [defs, drawn] = shone(this.is('glowShape'), light);
-      this.define(defs);
-      this.add(this.isLeft ? drawn : `<g transform="translate(${WIDE} 0) scale(-1 1)">${drawn}</g>`);
-    }
+    this.light(t);
     // The foot of a scene is at the foot of the window. It is behind the head instead where that has a picture and none of its own.
     if (this.headCover !== 'scene' || this.own.has('head')) this.scene(t, all, 1);
     this.pattern(t, 1);
@@ -709,6 +757,15 @@ class Drawing {
     this.stickers('window', all, t);
     // Glass shows it all once more.
     if (this.is('glass') !== 'none') this.drawn = ['<g id="behind">', ...this.drawn, '</g>'];
+  }
+
+  /** The light over all of the window, from the side the sidebar is at. */
+  light(t) {
+    const light = lightOf(this.theme, t, this.palette);
+    if (!light) return;
+    const [defs, drawn] = shone(this.is('glowShape'), light);
+    this.define(defs);
+    this.add(this.isLeft ? drawn : `<g transform="translate(${WIDE} 0) scale(-1 1)">${drawn}</g>`);
   }
 
   /**
@@ -751,21 +808,9 @@ class Drawing {
   veil(name, ground, t, head, reach = 1) {
     const { color, isLight, shares } = underWords(ground, t.foreground, t.quiet);
     const { x, right, y, bottom } = head ?? { x: 0, right: WIDE, y: 0, bottom: HIGH };
-    const wide = right - x;
-    let [words, more] = ['', 0];
-    if (head) {
-      const isMiddle = this.is('headAlign') === 'center';
-      const far = Math.min(reach, isMiddle ? WORDS.center : WORDS.start);
-      const [from, to] = isMiddle ? [0.5 - far, 0.5 + far] : [-1, far];
-      const blur = wide * WORDS.blur;
-      // A blur takes in what is beside it, so there has to be more before the start of the head than is seen.
-      more = blur * 3;
-      words =
-        `<feFlood x="${n(x + wide * from)}" width="${n(wide * (to - from))}"/><feGaussianBlur x="0" width="${WIDE}" stdDeviation="${n(blur)} 0"/>` +
-        '<feComposite in2="much" operator="in" result="much"/>';
-    }
+    const { words, before = 0, over = 0 } = head ? this.wordsOn(head, reach) : { words: '' };
     this.define(
-      `<filter id="${name}-veil" filterUnits="userSpaceOnUse" x="${n(x - more)}" y="${n(y)}" width="${n(wide + more)}" height="${n(bottom - y)}" color-interpolation-filters="sRGB">` +
+      `<filter id="${name}-veil" filterUnits="userSpaceOnUse" x="${n(x - before)}" y="${n(y - over)}" width="${n(right - x + before)}" height="${n(bottom - y + over)}" color-interpolation-filters="sRGB">` +
         `<feFlood flood-color="${hex(ground)}" result="ground"/><feComposite in="SourceGraphic" in2="ground" result="seen"/>` +
         // How light that is, and how much of the veil there is for so much light, where there are words.
         '<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2126 .7152 .0722 0 0" color-interpolation-filters="linearRGB"/>' +
@@ -776,6 +821,22 @@ class Drawing {
         '<feComposite in="read" in2="rest" operator="arithmetic" k2="1" k3="-1"/></filter>',
     );
     return `url(#${name}-veil)`;
+  }
+
+  /**
+   * What makes a veil fade out beyond the words on a head, which go so far into it as `reach` says. A blur takes in what is
+   * beside it, so there has to be more of the veil `before` the head's start, or `over` its top, than is seen.
+   */
+  wordsOn({ x, right }, reach) {
+    const wide = right - x;
+    const isMiddle = this.is('headAlign') === 'center';
+    const far = Math.min(reach, isMiddle ? WORDS.center : WORDS.start);
+    const [from, to] = isMiddle ? [0.5 - far, 0.5 + far] : [-1, far];
+    const blur = wide * WORDS.blur;
+    const words =
+      `<feFlood x="${n(x + wide * from)}" width="${n(wide * (to - from))}"/><feGaussianBlur x="0" width="${WIDE}" stdDeviation="${n(blur)} 0"/>` +
+      '<feComposite in2="much" operator="in" result="much"/>';
+    return { words, before: blur * 3 };
   }
 
   /** The pattern over all of the window, at `share` of its strength. */
@@ -1435,7 +1496,8 @@ class Drawing {
     if (isCard) this.box(x, y, wide, high, { round, fill: on.card, line: isSelected ? undefined : on.stroke });
     if (isSelected) this.mark(x, y, wide, high, t.selected, t, round);
     else if (!isCard && this.theme.stripes && nth % 2 === 1) this.box(x, y, wide, high, { round, fill: paint(t.hover.rgb, t.hover.a / 2) });
-    if (rows === 'ruled') this.box(x, y + high, wide, 1, { fill: this.sheet.stroke });
+    // Whoever asks for ruled rows means these lines, also where the window has no others.
+    if (rows === 'ruled') this.box(x, y + high, wide, 1, { fill: this.sheet.stroke.a > 0 ? this.sheet.stroke : paint(this.sheet.foreground, 0.09) });
 
     const middle = y + high / 2;
     if (kind === 'folder') this.pictured(t).folder(x + 6, middle - 9, 18);

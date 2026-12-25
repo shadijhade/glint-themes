@@ -8,11 +8,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { readArt } from '../scripts/art.mjs';
-import { IN_BROWSER, build, bundle, lightened, listOf, written } from '../scripts/build.mjs';
+import { FOR_THE_SHELF, IN_BROWSER, build, bundle, lightened, listOf, pageOf, written } from '../scripts/build.mjs';
 import { HERE, themesIn } from '../scripts/files.mjs';
 import { LIMITS, MUCH, ROOT, bytesOf, isFileName, modesOf, weightOf } from '../scripts/format.mjs';
+import { banner, poster } from '../scripts/poster.mjs';
 import { preview } from '../scripts/preview.mjs';
 import { look } from '../scripts/rules.mjs';
+import { ANY, ORDERS, found, offers, ofTheDay } from '../scripts/shelf.mjs';
 import { GitHub, REPOSITORY } from './github.mjs';
 import { Repository, themeOf } from './repository.mjs';
 import { isSound } from './svg.mjs';
@@ -101,19 +103,70 @@ test('what is written is all the gallery needs, and nothing else', (t) => {
   const out = join(folder(t), 'dist');
   const counts = { glint: 'theme-counts', version: 1, themes: {}, gone: {} };
   build(sample, { out, counts });
-  const previews = sample.themes.flatMap((theme) => modesOf(theme).map((dark) => `${theme.file.slice(0, -5)}-${dark ? 'dark' : 'light'}.svg`));
-  assert.deepEqual(readdirSync(join(out, 'previews')).sort(), previews.sort());
-  assert.deepEqual(readdirSync(join(out, 'texts')).sort(), sample.themes.map((theme) => theme.file.replace('.json', '.js')).sort());
+  const keys = sample.themes.map((theme) => theme.file.slice(0, -5));
+  const pictures = sample.themes.flatMap((theme) => modesOf(theme).map((dark) => `${theme.file.slice(0, -5)}-${dark ? 'dark' : 'light'}.svg`));
+  for (const folder of ['banners', 'covers', 'previews']) assert.deepEqual(readdirSync(join(out, folder)).sort(), pictures.sort(), folder);
+  assert.deepEqual(readdirSync(join(out, 'texts')).sort(), keys.map((key) => `${key}.js`).sort());
   assert.deepEqual(readdirSync(join(out, 'whole')).sort(), sample.themes.map((theme) => theme.file).sort());
-  assert.deepEqual(readdirSync(out).sort(), ['art.js', 'badges', 'card.jpg', 'counts.json', 'glint.js', 'icon.svg', 'index.html', 'index.json', 'previews', 'site.js', 'style.css', 'texts', 'theme.schema.json', 'themes.js', 'whole']);
+  const folders = ['badges', 'banners', 'covers', 'previews', 'texts', 'whole'];
+  const files = ['art.js', 'card.jpg', 'counts.json', 'glint.js', 'icon.svg', 'index.html', 'index.json', 'shelf.js', 'site.js', 'style.css', 'theme.schema.json', 'themes.js'];
+  assert.deepEqual(readdirSync(out).sort(), [...folders, ...files, ...keys].sort());
+  for (const key of keys) assert.deepEqual(readdirSync(join(out, key)), ['index.html'], key);
   assert.deepEqual(JSON.parse(read(out, 'index.json')), sample);
   assert.deepEqual(JSON.parse(read(out, 'counts.json')), counts);
   const { themes, sample: isSample } = shownIn(read(out, 'themes.js'));
   assert.deepEqual([themes.length, isSample], [sample.themes.length, false]);
   for (const theme of themes) assert.ok(!('style' in theme), 'the page has what it says of a theme, and none of its drawings');
-  // The files the page asks for are there.
-  for (const [, path] of read(out, 'index.html').matchAll(/(?:src|href)="(?!https:|#)([^"]+)"/g)) assert.ok(existsSync(join(out, path)), path);
+  // The files the page asks for are there, and those the page of a theme does, from its own folder.
+  for (const page of [['index.html'], [keys[0], 'index.html']]) {
+    const asked = [...read(out, ...page).matchAll(/(?:src|href)="(?!https:|#)([^"]+)"/g)].map(([, path]) => path);
+    assert.ok(asked.length >= 5, String(page));
+    for (const path of asked) assert.ok(existsSync(join(out, ...page.slice(0, -1), path.replace(/#.*$/, ''))), `${page}: ${path}`);
+  }
   for (const [, path] of read(out, 'site.js').matchAll(/bring\('([^']+)'\)/g)) assert.ok(existsSync(join(out, path)), path);
+});
+
+test('the gallery knows what a theme is found by, where it stands, and which are like it', (t) => {
+  const out = join(folder(t), 'dist');
+  build(sample, { out, sample: true });
+  const { themes } = shownIn(read(out, 'themes.js'));
+  assert.deepEqual(themes.map(({ place }) => place).sort((a, b) => a - b), themes.map((_, nth) => nth), 'each has a place of its own among the colors');
+  const keys = new Set(sample.themes.map(({ file: name }) => name.slice(0, -5)));
+  for (const { file: name, modes, moves, shades, like, worn } of themes) {
+    assert.ok(shades.length > 0 && modes.length > 0 && moves.every((mode) => modes.includes(mode)), name);
+    assert.deepEqual(Object.keys(worn), [...modes], name);
+    assert.ok(like.length === 6 && like.every((key) => keys.has(key)) && !like.includes(name.slice(0, -5)), name);
+    assert.equal(new Set(like).size, 6, name);
+  }
+});
+
+test('a theme has a page of its own, that says what it is called where somebody sends its address', () => {
+  const page = read(HERE, 'site', 'index.html');
+  const theme = { ...themeOf('Paper & "Ink"', { author: '<b>Mina</b>', about: 'A desk, by day.', mode: 'light' }), file: 'paper-ink.json' };
+  const own = pageOf(theme, page);
+  const meta = (key) => new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)">`).exec(own)?.[1];
+  assert.match(own, /<html lang="en" data-theme="paper-ink">/);
+  assert.match(own, /<title>Paper &#38; &#34;Ink&#34;, a theme for Glint<\/title>/);
+  assert.equal(meta('og:title'), 'Paper &#38; &#34;Ink&#34;, a theme for Glint');
+  assert.equal(meta('og:url'), 'https://shadijhade.github.io/glint-themes/paper-ink/');
+  assert.equal(meta('og:image'), 'https://shadijhade.github.io/glint-themes/card.jpg');
+  for (const key of ['description', 'og:description']) assert.equal(meta(key), 'A desk, by day. A theme for Glint, the file explorer for Windows, by &#60;b&#62;Mina&#60;/b&#62;.', key);
+  // Without a script there is a picture of it, and its file.
+  const [, plainly] = /<noscript>([\s\S]*?)<\/noscript>/.exec(own);
+  assert.match(plainly, /<h1>Paper &#38; &#34;Ink&#34;<\/h1>.*src="\.\.\/previews\/paper-ink-light\.svg".*releases\/download\/themes\/paper-ink\.json/);
+  assert.doesNotMatch(own, /<b>|\$&|"Ink"/);
+  // What the gallery has beside it is one folder up, and nothing else of the page is another one.
+  assert.doesNotMatch(own, /(?:src|href)="(?!https:|#|\.\.\/)/);
+  assert.equal(/<meta http-equiv="Content-Security-Policy"[^>]*>/.exec(own)[0], /<meta http-equiv="Content-Security-Policy"[^>]*>/.exec(page)[0]);
+  assert.throws(() => pageOf(theme, page.replace(/<title>.*<\/title>/, '')), /site\/index\.html has nothing any more/);
+});
+
+test('a theme that says little of itself has a page all the same', () => {
+  const own = pageOf({ name: 'Plum', style: {}, file: 'plum.json' }, read(HERE, 'site', 'index.html'));
+  assert.match(own, /<title>Plum, a theme for Glint<\/title>/);
+  assert.match(own, /<meta name="description" content="A theme for Glint, the file explorer for Windows\.">/);
+  assert.match(own, /previews\/plum-light\.svg/);
+  assert.doesNotMatch(own, /undefined|null/);
 });
 
 test('the README has badges with how many themes and downloads there are', (t) => {
@@ -180,19 +233,36 @@ test('what is not for the public has the files of the themes beside the list, fo
 function shownIn(script, more = {}) {
   const window = {};
   runInContext(script, createContext({ window, TextEncoder, ...more }));
-  return window.themes ?? window.glint ?? window.texts;
+  return window.themes ?? window.glint ?? window.shelf ?? window.texts;
 }
 
 test('a page checks and draws a theme as the scripts do', () => {
   const page = shownIn(bundle(IN_BROWSER));
   const art = readArt();
   for (const theme of sample.themes) {
-    for (const dark of [true, false]) assert.equal(page.preview(theme, { dark, art }), preview(theme, { dark, art }), theme.name);
+    for (const [name, draw] of Object.entries({ preview, poster, banner })) {
+      for (const dark of [true, false]) assert.equal(page[name](theme, { dark, art }), draw(theme, { dark, art }), `${name} of ${theme.name}`);
+    }
   }
   const texts = ['', '{"a": 1,}', '{"glint": "theme", "version": 1, "name": "Harbor", "style": {"cornrs": "rond", "dark": {"text": "#222", "sheet": "#202020"}}}', ...themesIn().themes.map(({ text }) => text)];
   const others = [{ file: 'harbor.json', name: 'Harbor' }];
   for (const text of texts) assert.deepEqual(plain(page.look(text, { others })), plain(look(text, { others })));
   assert.equal(page.fileName('Paper & Ink'), 'paper-ink.json');
+});
+
+test('a page finds and sorts the themes as the scripts do', (t) => {
+  const out = join(folder(t), 'dist');
+  build(sample, { out, sample: true });
+  const page = shownIn(bundle(FOR_THE_SHELF, HERE, 'shelf'));
+  const { themes } = shownIn(read(out, 'themes.js'));
+  const names = (all) => Array.from(all, ({ name }) => name);
+  for (const order of Object.keys(ORDERS)) {
+    for (const sought of [ANY, { typed: 'dark blue' }, { mode: 'light', moves: true }]) {
+      assert.deepEqual(names(page.found(themes, sought, order)), names(found(themes, sought, order)), order);
+    }
+  }
+  assert.deepEqual(plain(page.offers(themes, ANY).tags.size), offers(themes, ANY).tags.size);
+  for (const day of [0, 20_812, 20_813]) assert.deepEqual(names(page.ofTheDay(themes, day, 3)), names(ofTheDay(themes, day, 3)));
 });
 
 test('what would only be found out in somebody\'s browser is said when it is put together', (t) => {

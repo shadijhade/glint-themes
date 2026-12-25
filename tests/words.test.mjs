@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrast, parse } from '../scripts/colors.mjs';
 import { STYLE } from '../scripts/format.mjs';
-import { buttonOf, changesOf, swatchesOf } from '../scripts/words.mjs';
+import { changesOf, swatchesOf, wornOf } from '../scripts/words.mjs';
 
 const said = (style, more) => Object.fromEntries(changesOf({ name: 'x', style, ...more }).map(({ title, said: words }) => [title, words]));
 
@@ -122,11 +122,22 @@ test('a color that is seen nowhere is not shown', () => {
   assert.deepEqual(shown({ sheet: 'open' }, { window: '#101418', sheet: '#ff0000' }), ['Window']);
 });
 
-test('a button in the colors of a theme can be read', () => {
-  for (const accent of ['#000000', '#ffffff', '#808080', '#ffff00', '#0000ff', '#f6a878']) {
+test('a page that wears a theme can be read', () => {
+  const can = (words, ground, least, what) => assert.ok(contrast(parse(words), parse(ground)) >= least, `${what}: ${words} on ${ground}`);
+  for (const color of ['#000000', '#ffffff', '#808080', '#ffff00', '#0000ff', '#f6a878']) {
     for (const dark of [true, false]) {
-      const { fill, words } = buttonOf({ style: { dark: { accent }, light: { accent } } }, dark);
-      assert.ok(contrast(parse(fill), parse(words)) >= 4.4, `${words} on ${fill}`);
+      for (const palette of [{ accent: color }, { window: color }, { window: `${color}-#404040` }]) {
+        const { wall, ink, quiet, fill, words } = wornOf({ style: { dark: palette, light: palette } }, dark);
+        can(ink, wall, 4.4, 'text');
+        can(quiet, wall, 2.9, 'quiet text');
+        can(words, fill, 4.4, 'a button');
+      }
     }
   }
+});
+
+test('a page knows whether what it wears is dark, whatever mode that is for', () => {
+  const paper = { style: { dark: { window: '#f4efe4', text: '#201c14' } } };
+  assert.deepEqual([wornOf({}, true).dark, wornOf({}, false).dark, wornOf(paper, true).dark], [true, false, false]);
+  assert.equal(wornOf(paper, true).wall, '#f4efe4');
 });

@@ -108,6 +108,8 @@ That is all. GitHub writes to you when somebody answers, and when your theme is 
 2. **A person looks at it.** That can take some days.
 3. **It is in the list.** Within a quarter of an hour after it was taken in, it hangs in the gallery of everybody's Glint, and
    [on the web](https://shadijhade.github.io/glint-themes/). Who has looked at the gallery before finds it marked **Just added**.
+   On the web it has a page of its own, and **Copy link** there copies its address. Where you send that, people see what your
+   theme is called and your line about it.
 
 **If something has to be changed**, open **Files changed** in your pull request, press the three dots beside your file, and then
 **Edit file**. Once you commit that, the check looks again by itself.
@@ -232,12 +234,13 @@ All of these are in the Studio too. The words here are those a theme's file has 
 - **A figure that makes way.** With `"room": 400` a sticker is there only where the head is at least 400 pixels wide, so that the
   folder's name can be read in a narrow window too. A drawing with letters in it gets `"mirrors": false`: nobody has to read it in
   a mirror.
-- **A poster in the gallery.** Themes hang there as posters, which are higher than wide: your theme's name, and under it a part of
-  its drawing `head`. That is the part with the most to see in it, of what is near the drawing's end. Have what your theme is about
-  stand there, whole, and the largest part of it in the lower two thirds. A figure stands in front of that at the poster's foot, as
-  large as there is room for: a sticker with `"on": "head"` and a `room` that hangs from a top corner of the head, such as
-  `"at": "top-end"`, and goes on down to its foot. Stickers of any other kind stay as large as on the head, and what is only on
-  `"breakout"` isn't there. A theme for both modes hangs there half in the light and half in the dark, cut in the middle.
+- **A poster in the gallery.** Themes hang there as posters, in Glint and on the web: your theme's name in its own letters, and
+  under it a part of its drawing `head` that is only a little wider than it is high. That is the part with the most to see in it, of
+  what is near the drawing's end. Have what your theme is about stand there, whole, and the largest part of it in the lower two
+  thirds. A figure stands in front of that at the poster's foot, as large as there is room for: a sticker with `"on": "head"` or
+  `"breakout"` and a `room` that hangs from a top corner of the head, such as `"at": "top-end"`, and goes on down to its foot.
+  Stickers of any other kind stay as large as on the head. A theme for both modes hangs there half in the light and half in the
+  dark, cut in the middle.
 - **Weather in a color of its own.** `"weather": "snow"` with the color `"weatherColor": "#ff9ecb"` is pink snow.
 
 ## What is checked

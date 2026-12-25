@@ -62,6 +62,8 @@ The workflows never push to a branch. **Publish** may write to the release and t
 ## To work on it
 
 - `node --test` runs the tests. It needs Node 22 or newer, and nothing has to be installed.
-- `node scripts/build.mjs --sample` writes the gallery with made-up themes into `dist`. Open `dist/index.html`.
+- `node scripts/build.mjs --sample` writes the gallery with made-up themes into `dist`, and with `--local` it has those that are here.
+  Open `dist/index.html`.
+- What a chat shows of a link to the gallery is `site/card.jpg`. That was put together by hand, of pictures in `dist/covers`.
 - To see the themes here in Glint before they are published, write them with `node scripts/build.mjs --local`, let any small web
   server give out `dist`, and start a debug build of Glint with that address in `GLINT_THEMES`.

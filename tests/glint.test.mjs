@@ -9,9 +9,12 @@ import { test } from 'node:test';
 import { build, lightened, listOf } from '../scripts/build.mjs';
 import { KINDS, PLACES, USUAL, fromHsl, hex, hueOf } from '../scripts/colors.mjs';
 import { ROOM, SHADE, readDrawing } from '../scripts/drawings.mjs';
+import { BESIDE, COLORED, CUT, ENDS, MUCH_OF } from '../scripts/facts.mjs';
+import { HERE } from '../scripts/files.mjs';
 import { LIMITS, MUCH, PALETTE, ROLES, ROOT, STICKER, STYLE, USES, VERSION, fileName } from '../scripts/format.mjs';
 import { AIR, HEADS, HEARTS, HEFT, TILES, TIMES } from '../scripts/preview.mjs';
 import { TAG } from '../scripts/release.mjs';
+import { A_FEW, ORDERS, SHADES, SMALL } from '../scripts/shelf.mjs';
 
 const source = process.env.GLINT_SOURCE;
 const skip = source ? false : 'GLINT_SOURCE is not set';
@@ -353,6 +356,48 @@ test('patterns are as large and as plain, and heads show as much of a scene, as 
   const [, hearts] = find(/const fn heart\(scene: style::Scene\) -> f32 \{\s*match scene \{([\s\S]*?)\n    \}/, kit('art', 'scene.rs'));
   const at = Object.fromEntries(all(/([^=]+)=> ([\d.]+),/g, hearts, 2).flatMap(([, who, much]) => all(/Scene::(\w+)/g, who, 1).map(([, name]) => [name.toLowerCase(), Number(much)])));
   for (const { value } of STYLE.find(({ key }) => key === 'scene').values) assert.equal(HEARTS[value] ?? 0.68, at[value], value);
+});
+
+test('covers are laid out, and show the part of a long drawing, by the numbers Glint has', { skip }, () => {
+  /** The number that `name` is in the module `file` here. */
+  const own = (file, name) => Number(find(new RegExp(`^const ${name} = ([\\d.]+);`, 'm'), readFileSync(join(HERE, 'scripts', `${file}.mjs`), 'utf8'))[1]);
+  const same = (code, file, names) => {
+    for (const [glint, here] of Object.entries(names)) assert.equal(own(file, here), number(code, glint), `${here} in ${file}.mjs, ${glint} in Glint`);
+  };
+  const focus = kit('art', 'focus.rs');
+  same(focus, 'focus', { FAR: 'FAR', HIGH: 'HIGH', WIDE: 'WIDE', MORE: 'MORE', AT_EDGE: 'AT_EDGE' });
+  const cover = text('crates', 'glint-views', 'src', 'components', 'miniature', 'cover.rs');
+  same(cover, 'poster', { SMALLEST: 'SMALLEST', LINE: 'LINE', WORTH: 'WORTH', WORDS: 'WORDS', ALONG: 'ALONG', NOTED: 'NOTED', NAMES: 'NAMES', UNDER: 'UNDER', PLAIN: 'PLAIN', LIES: 'LIES' });
+  const [, pad, largest] = find(/const POSTER: Self = Self \{\s*pad: ([\d.]+),\s*largest: ([\d.]+),/, cover);
+  assert.deepEqual([own('poster', 'PAD'), own('poster', 'LARGEST')], [Number(pad), Number(largest)]);
+  const stuck = text('crates', 'glint-views', 'src', 'components', 'miniature', 'cover', 'stuck.rs');
+  same(stuck, 'poster', { LARGEST: 'GROWS', BROAD: 'BROAD', TALL: 'MAIN', TO_THE_END: 'TO_THE_END' });
+});
+
+test('a theme is of the same colors, and stands and is found by the same rules, as in Glint', { skip }, () => {
+  const shade = model('style', 'shade.rs');
+  const names = choicesOf(shade, 1).get('Shade').values;
+  assert.deepEqual(Object.entries(SHADES), names);
+  const [, ends] = find(/const ENDS: \[\(f64, Shade\); \d+\] = \[([\s\S]*?)\n\];/, shade);
+  assert.deepEqual(ENDS, all(/\(([\d.]+), Shade::(\w+)\)/g, ends, 8).map(([, end, name]) => [Number(end), name.toLowerCase()]));
+  assert.deepEqual(MUCH_OF, { window: number(shade, 'WINDOW'), sheet: number(shade, 'SHEET'), bar: number(shade, 'BAR'), sign: number(shade, 'SIGN') });
+  assert.equal(BESIDE, number(shade, 'BESIDE'));
+
+  const shelf = model('style', 'shelf.rs');
+  assert.deepEqual([COLORED, CUT, A_FEW], [number(shelf, 'COLORED'), number(shelf, 'CUT'), number(shelf, 'A_FEW')]);
+  assert.deepEqual(Object.values(ORDERS).map(({ name }) => name), choicesOf(shelf, 1).get('Order').values.map(([, name]) => name));
+  // What the day of each theme goes by.
+  const [, first, times, by] = find(/bytes\.fold\(0x([\da-f_]+)_u64,[\s\S]*?wrapping_mul\(0x([\da-f_]+)\)[\s\S]*?mixed \^ \(mixed >> (\d+)\)/, shelf);
+  const here = readFileSync(join(HERE, 'scripts', 'shelf.mjs'), 'utf8');
+  for (const part of [`0x${first.replaceAll('_', '')}n`, `0x${times.replaceAll('_', '').replace(/^0+/, '')}n`, `mixed >> ${by}n`]) assert.ok(here.includes(part), part);
+
+  // The words nothing is looked for by.
+  const speech = model('style', 'make', 'speech.rs');
+  const said = ['small', 'asking'].flatMap((which) => {
+    const [, words] = find(new RegExp(`const fn ${which}\\(self\\)[\\s\\S]*?Self::English => \\{\\s*"([^"]+)"`), speech);
+    return words.replace(/\\\s*/g, '').split(' ');
+  });
+  assert.deepEqual([...SMALL].sort(), said.sort());
 });
 
 test('the drawings here are the ones Glint has', { skip }, () => {

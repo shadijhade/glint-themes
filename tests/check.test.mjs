@@ -171,12 +171,13 @@ test('a theme can be named as it is typed on Windows, or as it is on the way to 
   assert.match(said, /There is no theme "themes\/harbour\.json"\./);
 });
 
-test('the page of a pull request has a picture of its theme in each mode, also where something is wrong', (t) => {
+test('the page of a pull request has its theme and the poster of it in each mode, also where something is wrong', (t) => {
   const both = { mode: undefined, style: { corners: 'rond', dark: { accent: '#ff8800' }, light: { accent: '#aa4400' } } };
   const repository = withTwo(t, ['scripts', 'schema', 'art']).merge((it) => it.put('themes/night-sea.json', themeOf('Night Sea', both)));
   assert.deepEqual(repository.run('previews.mjs', ['--changed', 'HEAD^1', '--out', 'out/previews.html']), { status: 0, said: 'Drew themes/night-sea.json\n', error: '' });
   const page = readFileSync(join(repository.root, 'out', 'previews.html'), 'utf8');
-  assert.equal(page.match(/<img /g).length, 2);
+  const shown = [...page.matchAll(/<img width="(\d+)" height="(\d+)" alt="([^"]*)"/g)].map(([, ...own]) => own.join(' '));
+  assert.deepEqual(shown, ['840 525 Night Sea in the dark', '840 525 Night Sea in the light', '356 290 The poster of Night Sea in the dark', '356 290 The poster of Night Sea in the light']);
   assert.match(page, /<b>To change<\/b>, line 11: &#34;rond&#34; is no value/);
   assert.doesNotMatch(page, /Harbor|Lantern/);
 });

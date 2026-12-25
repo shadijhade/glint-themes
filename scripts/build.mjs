@@ -15,11 +15,15 @@ import { check, errorsIn, told } from './check.mjs';
 import { dayOf, many, totalOf, weekOf, whyNot } from './counts.mjs';
 import { HERE, themesIn, write } from './files.mjs';
 import { LABEL, LIMITS, MUCH, asGlintReads, bytesOf, modesOf, weightOf } from './format.mjs';
+import { hueIn, likest, movesIn, shadesIn, wordsIn } from './facts.mjs';
+import { banner, poster } from './poster.mjs';
 import { cornerOf, preview } from './preview.mjs';
-import { buttonOf, changesOf, swatchesOf } from './words.mjs';
+import { changesOf, swatchesOf, wornOf } from './words.mjs';
 
 /** The modules that check a theme and draw it, for the page that does both in a browser: each after those it needs. */
-export const IN_BROWSER = ['colors', 'format', 'json', 'drawings', 'rules', 'pictures', 'weather', 'preview'];
+export const IN_BROWSER = ['colors', 'format', 'json', 'drawings', 'rules', 'pictures', 'weather', 'preview', 'focus', 'poster'];
+/** And those that find a theme among the others, which the gallery begins with. */
+export const FOR_THE_SHELF = ['shelf'];
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** The most downloaded this week first, then the most downloaded, then the newest. */
@@ -69,27 +73,52 @@ export function written({ themes, ...rest }) {
   return `${head},"themes":[\n${themes.map((theme) => JSON.stringify(theme)).join(',\n')}\n]}\n`;
 }
 
-/** What the name of a preview's file ends in. */
+/** What the name of a picture's file ends in. */
 const nameOf = (dark) => (dark ? 'dark' : 'light');
+/** What a theme's files are called, without the ending. */
+const keyOf = ({ file }) => basename(file, '.json');
+/** What is drawn of each theme, in each mode it is made for, and the folder that is in. */
+const PICTURES = { previews: preview, covers: poster, banners: banner };
+
+/** How many themes a theme's page shows that are like it. */
+const ALIKE = 6;
 
 /** The file of a theme in the list, without what the list says of it beside. */
 const fileOf = ({ file, downloads, week, added, ...theme }) => `${JSON.stringify(theme, null, 2)}\n`;
 
-/** What the gallery shows of a theme: what is written of it, and what its look comes to in words and in colors. */
-const shown = (theme) => ({
-  ...Object.fromEntries([...LABEL, 'file', 'downloads', 'week', 'added'].map((key) => [key, theme[key]])),
-  modes: modesOf(theme).map(nameOf),
-  corner: cornerOf(theme),
-  swatches: swatchesOf(theme),
-  changes: changesOf(theme),
-  buttons: { dark: buttonOf(theme, modesOf(theme)[0]), light: buttonOf(theme, modesOf(theme).at(-1)) },
-});
+/** The places of `themes` among each other when they stand by color. */
+function placesOf(themes) {
+  const hues = new Map(themes.map((theme) => [theme, hueIn(theme)]));
+  const sorted = [...themes].sort((one, other) => hues.get(one)[0] - hues.get(other)[0] || hues.get(one)[1] - hues.get(other)[1]);
+  return new Map(sorted.map((theme, place) => [theme, place]));
+}
+
+/**
+ * What the gallery has of each of `themes`: what is written of it, what it is found by and where it stands among the others, and
+ * what its look comes to in words and in colors.
+ */
+function shown(themes) {
+  const places = placesOf(themes);
+  return themes.map((theme) => ({
+    ...Object.fromEntries([...LABEL, 'file', 'downloads', 'week', 'added'].map((key) => [key, theme[key]])),
+    modes: modesOf(theme).map(nameOf),
+    moves: modesOf(theme).filter((dark) => movesIn(theme, dark)).map(nameOf),
+    shades: shadesIn(theme),
+    words: wordsIn(theme),
+    place: places.get(theme),
+    like: likest(theme, themes, ALIKE).map(keyOf),
+    corner: cornerOf(theme),
+    swatches: swatchesOf(theme),
+    changes: changesOf(theme),
+    worn: Object.fromEntries(modesOf(theme).map((dark) => [nameOf(dark), wornOf(theme, dark)])),
+  }));
+}
 
 /**
  * The modules called `names` as one script a page can have from anywhere, even from the disk: each in a function of its own,
- * for names are used again from one to the next. It leaves what they give in `glint`.
+ * for names are used again from one to the next. It leaves what they give in the window, `as` something.
  */
-export function bundle(names, root = HERE) {
+export function bundle(names, root = HERE, as = 'glint') {
   const given = new Map();
   const parts = names.map((name) => {
     const source = readFileSync(join(root, 'scripts', `${name}.mjs`), 'utf8');
@@ -108,7 +137,39 @@ export function bundle(names, root = HERE) {
     if (/^(import|export)\b/m.test(body)) throw new Error(`${name}.mjs has an import or an export that isn't written as the others are`);
     return `const ${name}Module = (() => {\n${body.trim()}\nreturn { ${gives.join(', ')} };\n})();`;
   });
-  return `(() => {\n'use strict';\n${parts.join('\n\n')}\nwindow.glint = { ${names.map((name) => `...${name}Module`).join(', ')} };\n})();\n`;
+  return `(() => {\n'use strict';\n${parts.join('\n\n')}\nwindow.${as} = { ${names.map((name) => `...${name}Module`).join(', ')} };\n})();\n`;
+}
+
+const escaped = (said) => String(said).replace(/[&<>"']/g, (letter) => `&#${letter.codePointAt(0)};`);
+
+/**
+ * The page of a theme at an address of its own: `page` is that of the gallery. Where somebody sends its address, a chat shows
+ * what the theme is called and what is said of it, and it can be read without a script. With one it is the gallery's own page.
+ */
+export function pageOf(theme, page) {
+  const { name, author, about = '' } = theme;
+  const key = keyOf(theme);
+  const title = escaped(`${name}, a theme for Glint`);
+  const line = escaped(`${about} A theme for Glint, the file explorer for Windows${author ? `, by ${author}` : ''}.`.trim());
+  const mode = nameOf(modesOf(theme).at(-1));
+  const put = (text, rule, into) => {
+    if (!rule.test(text)) throw new Error(`site/index.html has nothing any more that ${rule} finds: the page of a theme is made of it`);
+    return text.replace(rule, () => into);
+  };
+  const changed = [
+    [/<html lang="en">/, `<html lang="en" data-theme="${key}">`],
+    [/<title>[^<]*<\/title>/, `<title>${title}</title>`],
+    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${line}">`],
+    [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`],
+    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${line}">`],
+    [/(?<=<meta property="og:url" content=")[^"]*/, `${/<meta property="og:url" content="([^"]*)">/.exec(page)?.[1]}${key}/`],
+    [
+      /<noscript>[\s\S]*?<\/noscript>/,
+      `<noscript><h1>${escaped(name)}</h1><p>${line}</p><p><img src="previews/${key}-${mode}.svg" width="840" height="525" alt=""></p><p><a href="https://github.com/shadijhade/glint-themes/releases/download/themes/${escaped(theme.file)}">Download</a></p></noscript>`,
+    ],
+  ].reduce((text, [rule, into]) => put(text, rule, into), page);
+  // Its files and the gallery are one folder up. What has a whole address stays as it is, and so does the way to what is here.
+  return changed.replace(/(?<=\b(?:src|href)=")(?!https:|#\/main")/g, '../');
 }
 
 /** What shields.io makes a badge of: how many there are of what `label` says. */
@@ -135,19 +196,22 @@ export function build(list, { root = HERE, out = join(root, 'dist'), counts, sam
   put('badges/themes.json', badgeOf('themes', list.themes.length, 'ffb900'));
   put('badges/downloads.json', badgeOf('downloads', list.themes.reduce((sum, { downloads }) => sum + downloads, 0), 'e3008c'));
   put('theme.schema.json', readFileSync(join(root, 'schema', 'theme.schema.json')));
+  const page = readFileSync(join(site, 'index.html'), 'utf8');
   for (const theme of list.themes) {
-    for (const dark of modesOf(theme)) {
-      put(`previews/${basename(theme.file, '.json')}-${nameOf(dark)}.svg`, preview(theme, { dark, art }));
+    const key = keyOf(theme);
+    for (const [folder, draw] of Object.entries(PICTURES)) {
+      for (const dark of modesOf(theme)) put(`${folder}/${key}-${nameOf(dark)}.svg`, draw(theme, { dark, art }));
     }
+    put(`${key}/index.html`, pageOf(theme, page));
     // For Copy. With drawings in it a file is long, so each comes when it is asked for: as a script, which a page from the disk can
     // have too.
-    const key = basename(theme.file, '.json');
     put(`texts/${key}.js`, `(window.texts ??= {})[${JSON.stringify(key)}] = ${JSON.stringify(fileOf(theme))};\n`);
     // For somebody who looks at it in Glint, where the list has it without its drawings. To look is no download, so it isn't had
     // from the release, where that would be counted.
     put(`whole/${theme.file}`, fileOf(theme));
   }
-  put('themes.js', `window.themes = ${JSON.stringify({ made: list.made, sample, themes: list.themes.map(shown) })};\n`);
+  put('themes.js', `window.themes = ${JSON.stringify({ made: list.made, sample, themes: shown(list.themes) })};\n`);
+  put('shelf.js', bundle(FOR_THE_SHELF, root, 'shelf'));
   put('glint.js', bundle(IN_BROWSER, root));
   put('art.js', `window.art = ${JSON.stringify(art)};\n`);
   return out;
