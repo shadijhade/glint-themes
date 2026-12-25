@@ -317,11 +317,22 @@ const RIDGES =
 
 const arc = (radius, toX, toY) => (radius > 0 ? `A${n(radius)} ${n(radius)} 0 0 1 ${n(toX)} ${n(toY)}` : '');
 
-/** The way up one side of a tab that stands on y, over it, and down again. `by`: so far inside it. */
+/** The other way round: out of a corner. */
+const bend = (radius, toX, toY) => (radius > 0 ? `A${n(radius)} ${n(radius)} 0 0 0 ${n(toX)} ${n(toY)}` : '');
+
+/** How round a tab's foot is, to its corners. */
+const TAB_FOOT = 0.75;
+
+/**
+ * The way up one side of a tab that stands on y, over it, and down again. `by`: so far inside it. At its foot it bends into the
+ * edge of what the tab is a part of.
+ */
 function wayOver(tab, y, by = 0) {
   if (!tab) return '';
   const [x, right, top, round] = [tab.x + by, tab.right - by, tab.y + by, Math.max(0, tab.round - by)];
-  return `H${n(x)}V${n(top + round)}${arc(round, x + round, top)}H${n(right - round)}${arc(round, right, top + round)}V${n(y)}`;
+  const foot = Math.max(0, tab.round * TAB_FOOT - 1 + by);
+  const [up, down] = [`H${n(x - foot)}${bend(foot, x, y - foot)}`, `V${n(y - foot)}${bend(foot, right + foot, y)}`];
+  return `${up}V${n(top + round)}${arc(round, x + round, top)}H${n(right - round)}${arc(round, right, top + round)}${down}`;
 }
 
 /**

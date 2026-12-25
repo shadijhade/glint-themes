@@ -42,6 +42,8 @@ const ALSO = {
   glow: ['glowStrength'],
   glowcolor: ['glow'],
   glowthrough: ['seeThrough'],
+  windowopacity: ['desktop'],
+  mica: ['desktop'],
   radius: ['corners'],
   rounding: ['corners'],
   spacing: ['density'],

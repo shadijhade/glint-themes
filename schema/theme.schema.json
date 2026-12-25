@@ -370,6 +370,14 @@
           "maximum": 100,
           "default": 50
         },
+        "desktop": {
+          "title": "Seen of the desktop",
+          "description": "How much of the desktop's color is seen through the color called window, with \"backdrop\": \"mica\". 0 is nothing, 100 is Mica as the title bars of Windows 11 have it. The parts with a color of their own cover it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 18
+        },
         "pattern": {
           "title": "Pattern",
           "description": "What is drawn on the window, under everything else.",

@@ -85,9 +85,9 @@ const OTHERS = {
 };
 /**
  * What the picture has no place for: nothing moves in it, its files are in a list, no menu is open, and it reads from the left.
- * Nor does it know what color somebody has chosen in Windows.
+ * Nor does it know what color somebody has chosen in Windows, and what their desktop looks like.
  */
-const UNSEEN = ['accentFrom', 'motion', 'tiles', 'cornerPanels', 'mirrors'];
+const UNSEEN = ['accentFrom', 'desktop', 'motion', 'tiles', 'cornerPanels', 'mirrors'];
 /**
  * What looks the same in it as Glint's own: the light of a folder that is no place is the accent's, and so is one that is the
  * theme's own and names no color. A window this wide has its switches in the View menu. Corners are soft to begin with, and the

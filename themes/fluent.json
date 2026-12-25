@@ -3,7 +3,7 @@
   "version": 1,
   "name": "Fluent",
   "author": "Glint",
-  "about": "The look your PC's own apps have: quiet grays with a little of the desktop in them, a thin blue line beside what is selected, and yellow folders.",
+  "about": "The look of your PC's own apps: quiet grays that let the color of the desktop through, a thin line beside what is selected, and yellow folders.",
   "tags": [
     "light",
     "dark",
@@ -63,7 +63,8 @@
     "cornerSheet": "soft",
     "density": "regular",
     "glowStrength": 0,
-    "seeThrough": 86,
+    "seeThrough": 0,
+    "desktop": 100,
     "pattern": "none",
     "scene": "none",
     "weather": "none",

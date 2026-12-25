@@ -19,6 +19,7 @@ const IDLE = {
   glowFrom: (is) => is('glowStrength') === 0,
   glowShape: (is) => is('glowStrength') === 0,
   seeThrough: (is) => is('sheet') === 'open' || is('glass') === 'all',
+  desktop: (_, theme) => theme.backdrop === 'solid' || palettesOf(theme).every(({ window }) => !window),
   glassKind: (is) => is('glass') === 'none',
   glassTint: (is) => is('glass') === 'none',
   tabMarks: (is) => is('tabMarks') === is('marks'),

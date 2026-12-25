@@ -192,6 +192,12 @@ export const STYLE = [
     'How much of what is behind the window is seen through the file list. 0 is nothing, 50 is what Glint has.',
     50,
   ),
+  percent(
+    'desktop',
+    'Seen of the desktop',
+    'How much of the desktop\'s color is seen through the color called window, with "backdrop": "mica". 0 is nothing, 100 is Mica as the title bars of Windows 11 have it. The parts with a color of their own cover it.',
+    18,
+  ),
   choice('pattern', 'Pattern', 'What is drawn on the window, under everything else.', 'none', PATTERNS),
   percent('patternStrength', 'Strength of the pattern', 'How plain the pattern is. 0 is nothing, 50 is what Glint has.', 50),
   choice('scene', 'Scene', "A scene drawn behind everything, in the theme's own colors.", 'none', SCENES),

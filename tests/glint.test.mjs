@@ -91,12 +91,12 @@ test('the options of a style are those of Glint', { skip }, () => {
   for (const [at, [, key, path]] of options.entries()) {
     const is = STYLE[at];
     const { type, of } = typeAt(code, 'Style', path);
+    const begins = (as) => find(new RegExp(`impl Default for ${of} \\{[\\s\\S]*?\\b${path.split('.').at(-1)}: ${as},`), code)[1];
     if (type === 'Percent') {
-      const [, usual] = find(new RegExp(`impl ${of} \\{[\\s\\S]*?const USUAL: Percent = Percent::new\\((\\d+)\\)`), code);
+      const [, usual] = find(new RegExp(`impl ${of} \\{[\\s\\S]*?const ${begins('Self::(\\w+)')}: Percent = Percent::new\\((\\d+)\\)`), code);
       assert.deepEqual([is.type, is.usual], ['percent', Number(usual)], key);
     } else if (type === 'bool') {
-      const [, usual] = find(new RegExp(`impl Default for ${of} \\{[\\s\\S]*?\\b${path.split('.').at(-1)}: (true|false),`), code);
-      assert.deepEqual([is.type, is.usual], ['switch', usual === 'true'], key);
+      assert.deepEqual([is.type, is.usual], ['switch', begins('(true|false)') === 'true'], key);
     } else {
       isOf(type, is, choices);
     }
