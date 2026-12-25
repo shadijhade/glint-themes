@@ -1,0 +1,80 @@
+{
+  "glint": "theme",
+  "version": 1,
+  "name": "Less",
+  "author": "Glint",
+  "about": "Two matte tones with no lines or scenes: a thin poster title, roomy rows, single-shape ink folders, and one orange mark.",
+  "tags": [
+    "minimal",
+    "light",
+    "dark",
+    "clean",
+    "typography"
+  ],
+  "mode": "system",
+  "backdrop": "solid",
+  "font": "Bahnschrift",
+  "headFont": "Segoe UI Light",
+  "codeFont": "Cascadia Mono",
+  "style": {
+    "light": {
+      "window": "#f6f5f1",
+      "sidebar": "#eceae3",
+      "sheet": "#f6f5f1",
+      "panel": "#fcfbf8",
+      "text": "#171614",
+      "quiet": "#5c5953",
+      "accent": "#b54018",
+      "folder": "#171614",
+      "red": "#b3261e"
+    },
+    "dark": {
+      "window": "#161614",
+      "sidebar": "#0f0f0d",
+      "sheet": "#161614",
+      "panel": "#1f1e1b",
+      "text": "#efede7",
+      "quiet": "#9c988e",
+      "accent": "#ea6b3e",
+      "folder": "#efede7",
+      "red": "#f0776c"
+    },
+    "corners": "slight",
+    "cornerRows": "square",
+    "cornerTabs": "square",
+    "density": "roomy",
+    "glowStrength": 0,
+    "seeThrough": 0,
+    "lines": "none",
+    "depth": "none",
+    "marks": "line",
+    "icons": "line",
+    "tones": "ink",
+    "strokes": "thin",
+    "motion": "quick",
+    "sheet": "open",
+    "head": "poster",
+    "headAlign": "start",
+    "headWeight": "thin",
+    "headCover": "none",
+    "headPicture": false,
+    "headChips": false,
+    "headBand": false,
+    "tabs": "sidebar",
+    "bar": "bottom",
+    "barAlign": "start",
+    "barShape": "flat",
+    "barWords": "icons",
+    "barHides": [
+      "disk",
+      "palette"
+    ],
+    "address": "plain",
+    "emblem": "own:dot",
+    "drawings": {
+      "dot": "<svg viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17' fill='none' stroke='@text' stroke-width='1.4' stroke-opacity='.85'/><circle cx='15.6' cy='15.6' r='2.5' fill='@accent'/></svg>",
+      "folder": "<svg viewBox='0 0 48 48'><path d='M5 12H18.5L22 15.5H43V37H5Z' fill='@text'/><rect id='mark' x='16' y='20' width='16' height='13' fill='@sheet'/></svg>",
+      "file": "<svg viewBox='0 0 48 48'><path d='M10 7H29.5L38 15.5V41H10Z' fill='none' stroke='@text' stroke-width='2.4' stroke-linejoin='miter'/><rect id='mark' x='16' y='19' width='16' height='16' fill='@quiet'/></svg>"
+    }
+  }
+}
