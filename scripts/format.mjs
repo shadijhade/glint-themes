@@ -509,7 +509,7 @@ export const DRAWN = [
   {
     name: 'place',
     does: 'the signs of places, in the sidebar and on tabs',
-    of: 'home pc desktop documents downloads pictures music videos recent gallery search workspaces drive usb network disc cloud linux bin'.split(' '),
+    of: 'home pc desktop documents downloads pictures music videos recent gallery search workspaces drive usb network disc cloud linux bin settings'.split(' '),
   },
 ];
 /** Every one of those names. */

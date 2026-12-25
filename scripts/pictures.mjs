@@ -50,6 +50,7 @@ export const PLACE_SIGNS = {
   videos: 'film',
   drive: 'hard-drive',
   bin: 'trash',
+  settings: 'settings',
 };
 
 /** The sign that goes into the drawing a theme has called `name`, where it is shown by itself. */
@@ -182,6 +183,10 @@ const EMBLEMS = {
   bin: ({ rim, cutout }) =>
     `<path d="M9 6.6V5a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 5v1.6" stroke="${rim}" stroke-width="1.45" stroke-linecap="round"/><path d="M5.2 7.6h13.6l-1.3 11.4a2 2 0 0 1-2 1.8H8.5a2 2 0 0 1-2-1.8Z" fill="url(#b)" stroke="${rim}" stroke-width="1.25" stroke-linejoin="round"/>` +
     `<path d="M3.8 7.6h16.4" stroke="${rim}" stroke-width="1.6" stroke-linecap="round"/><path d="M9.8 11.2v6M14.2 11.2v6" stroke="${cutout}" stroke-width="1.55" stroke-linecap="round"/>`,
+  settings: ({ rim, jewel }) =>
+    `<path d="M10.23 4.92 10.57 2.41 13.43 2.41 13.77 4.92A7.3 7.3 0 0 1 15.76 5.74L17.77 4.2 19.8 6.23 18.26 8.24A7.3 7.3 0 0 1 19.08 10.23L21.59 10.57 21.59 13.43 19.08 13.77A7.3 7.3 0 0 1 18.26 15.76L19.8 17.77 17.77 19.8 15.76 18.26` +
+    `A7.3 7.3 0 0 1 13.77 19.08L13.43 21.59 10.57 21.59 10.23 19.08A7.3 7.3 0 0 1 8.24 18.26L6.23 19.8 4.2 17.77 5.74 15.76A7.3 7.3 0 0 1 4.92 13.77L2.41 13.43 2.41 10.57 4.92 10.23A7.3 7.3 0 0 1 5.74 8.24L4.2 6.23 6.23 4.2 8.24 5.74Z" fill="url(#b)" stroke="${rim}" stroke-width="1.25" stroke-linejoin="round"/>` +
+    `<circle cx="12" cy="12" r="2.9" fill="${jewel}"/>`,
 };
 
 function glintEmblem(place, color, dark, isOn, letter) {

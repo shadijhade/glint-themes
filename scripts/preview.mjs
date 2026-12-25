@@ -1068,20 +1068,27 @@ export class Drawing {
       this.say('Recycle Bin', x + 58, y + row / 2, name);
       y += row + 10;
     }
-    if (y + 46 >= bottom) return;
-    label('Tags', y + 8);
-    y += 20;
-    let at = x + 14;
-    for (const [tag, count, color] of TAGS) {
-      const wide = 24 + this.wide(tag, 12) + 16;
-      if (at + wide > right - 6) break;
-      // A tag has the shape and the color it has everywhere.
-      this.box(at, y, wide, 24, { round: 12, line: t.stroke });
-      this.box(at + 8, y + 8, 8, 8, { round: 4, fill: parse(color) });
-      this.say(tag, at + 20, y + 12, { size: 12, color: t.foreground });
-      this.say(String(count), at + wide - 9, y + 12, { size: 12, color: t.quiet, to: 'end' });
-      at += wide + 6;
+    if (y + 46 < bottom) {
+      label('Tags', y + 8);
+      y += 20;
+      let at = x + 14;
+      for (const [tag, count, color] of TAGS) {
+        const wide = 24 + this.wide(tag, 12) + 16;
+        if (at + wide > right - 6) break;
+        // A tag has the shape and the color it has everywhere.
+        this.box(at, y, wide, 24, { round: 12, line: t.stroke });
+        this.box(at + 8, y + 8, 8, 8, { round: 4, fill: parse(color) });
+        this.say(tag, at + 20, y + 12, { size: 12, color: t.foreground });
+        this.say(String(count), at + wide - 9, y + 12, { size: 12, color: t.quiet, to: 'end' });
+        at += wide + 6;
+      }
+      y += 24;
     }
+    // Settings are at its foot, where the rest leaves room for them.
+    const last = all.bottom - foot - GAP - row;
+    if (y > last) return;
+    pictures.emblem(x + 18, last + row / 2 - 8, 16, 'settings', { color: t.primary });
+    this.say('Settings', x + 42, last + row / 2, { color: t.quiet });
   }
 
   /** The pictures in the colors `t` of a part of the window, on its `ground`. */

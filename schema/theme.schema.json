@@ -1580,6 +1580,14 @@
                   "$ref": "#/definitions/drawing"
                 }
               ]
+            },
+            "place-settings": {
+              "description": "The signs of places, in the sidebar and on tabs: settings alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
             }
           },
           "additionalProperties": {

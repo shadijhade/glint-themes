@@ -463,11 +463,11 @@ test('the names of colors on a sticker are those of the window it is on', () => 
   assert.ok(new Set(colors).size > 12, `${new Set(colors).size} colors`);
 });
 
-/** The drawings that are nowhere in the folder shown: they are for what isn't in it, or have to be asked for with "own". */
+/** The drawings that are nowhere in the folder shown: they are for what isn't in it or has no room, or have to be asked for with "own". */
 const NOT_HERE =
   'scene scene-dark scene-light head head-dark head-light pattern pattern-dark pattern-light folder-home folder-desktop folder-documents folder-downloads ' +
   'folder-pictures folder-music folder-videos file-slides file-book file-data file-script file-settings file-font file-database file-disc file-key file-link ' +
-  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux';
+  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux place-settings';
 
 test("a theme's own drawing is where its name says", () => {
   const plain = drawn(themed({}));
@@ -478,6 +478,17 @@ test("a theme's own drawing is where its name says", () => {
   assert.match(both, /viewBox="0 0 160 100"/);
   assert.match(both, /viewBox="0 0 24 24"><path d="M9 3a9/);
   assert.notEqual(both, drawn(themed({ drawings: { file: MOON } })));
+});
+
+test('Settings are at the foot of the sidebar, where the rest leaves room for them', () => {
+  const has = (style) => drawn(themed(style)).includes('>Settings<');
+  assert.ok(!has({}), 'with the tabs in the sidebar there is none');
+  assert.ok(has({ tabs: 'top' }));
+  assert.notEqual(drawn(themed({ tabs: 'top', drawings: { 'place-settings': MOON } })), drawn(themed({ tabs: 'top' })));
+  // They are over a sticker that keeps its place clear, as long as that isn't too tall for both.
+  const under = (size) => ({ tabs: 'top', drawings: { moon: MOON }, stickers: [{ draw: 'own:moon', on: 'sidebar', at: 'bottom-start', y: 0, size, keepsClear: true }] });
+  assert.ok(has(under(30)));
+  assert.ok(!has(under(120)));
 });
 
 test('what is its own behind the window or the head can be one for each mode', () => {
