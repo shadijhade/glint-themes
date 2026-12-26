@@ -467,7 +467,7 @@ test('the names of colors on a sticker are those of the window it is on', () => 
 const NOT_HERE =
   'scene scene-dark scene-light head head-dark head-light pattern pattern-dark pattern-light folder-home folder-desktop folder-documents folder-downloads ' +
   'folder-pictures folder-music folder-videos file-slides file-book file-data file-script file-settings file-font file-database file-disc file-key file-link ' +
-  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux place-settings';
+  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux place-plugins place-themes place-settings';
 
 test("a theme's own drawing is where its name says", () => {
   const plain = drawn(themed({}));
@@ -480,15 +480,20 @@ test("a theme's own drawing is where its name says", () => {
   assert.notEqual(both, drawn(themed({ drawings: { file: MOON } })));
 });
 
-test('Settings are at the foot of the sidebar, where the rest leaves room for them', () => {
-  const has = (style) => drawn(themed(style)).includes('>Settings<');
-  assert.ok(!has({}), 'with the tabs in the sidebar there is none');
-  assert.ok(has({ tabs: 'top' }));
-  assert.notEqual(drawn(themed({ tabs: 'top', drawings: { 'place-settings': MOON } })), drawn(themed({ tabs: 'top' })));
-  // They are over a sticker that keeps its place clear, as long as that isn't too tall for both.
+test('Plugins, Themes and Settings are at the foot of the sidebar, where the rest leaves room for them', () => {
+  const has = (style, label = 'Settings') => drawn(themed(style)).includes(`>${label}<`);
+  assert.ok(!has({}) && !has({}, 'Plugins') && !has({}, 'Themes'), 'with the tabs in the sidebar there is none');
+  for (const label of ['Plugins', 'Themes', 'Settings']) assert.ok(has({ tabs: 'top' }, label), label);
+  for (const use of ['place-plugins', 'place-themes', 'place-settings']) {
+    assert.notEqual(drawn(themed({ tabs: 'top', drawings: { [use]: MOON } })), drawn(themed({ tabs: 'top' })), use);
+  }
+  // They are over a sticker that keeps its place clear: stacked rows when roomy, compact icons when tight, none when full.
   const under = (size) => ({ tabs: 'top', drawings: { moon: MOON }, stickers: [{ draw: 'own:moon', on: 'sidebar', at: 'bottom-start', y: 0, size, keepsClear: true }] });
-  assert.ok(has(under(30)));
-  assert.ok(!has(under(120)));
+  for (const label of ['Plugins', 'Themes', 'Settings']) assert.ok(has(under(10), label), label);
+  const uses = (style) => (drawn(themed(style)).match(/<use href=/g) || []).length;
+  assert.equal(uses(under(30)), uses(under(10)), 'compact row still draws all three emblems');
+  assert.ok(!has(under(30), 'Settings'), 'compact row omits labels');
+  assert.equal(uses(under(120)), uses(under(10)) - 3, 'no room drops all three emblems');
 });
 
 test('what is its own behind the window or the head can be one for each mode', () => {

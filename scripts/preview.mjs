@@ -1084,11 +1084,30 @@ export class Drawing {
       }
       y += 24;
     }
-    // Settings are at its foot, where the rest leaves room for them.
-    const last = all.bottom - foot - GAP - row;
-    if (y > last) return;
-    pictures.emblem(x + 18, last + row / 2 - 8, 16, 'settings', { color: t.primary });
-    this.say('Settings', x + 42, last + row / 2, { color: t.quiet });
+    // Plugins, Themes and Settings at its foot: stacked rows when there is room, a single compact icon row when only
+    // one row fits, and none otherwise.
+    const items = [
+      ['plugins', 'Plugins'],
+      ['themes', 'Themes'],
+      ['settings', 'Settings'],
+    ];
+    const fullTop = all.bottom - foot - GAP - row * items.length;
+    const compactTop = all.bottom - foot - GAP - row;
+    if (y + 6 <= fullTop) {
+      this.box(x + 8, fullTop - 4, right - x - 16, 1, { fill: t.stroke });
+      for (const [ix, [place, label]] of items.entries()) {
+        const middle = fullTop + row * ix + row / 2;
+        pictures.emblem(x + 18, middle - 8, 16, place, { color: t.primary });
+        this.say(label, x + 42, middle, { color: t.quiet });
+      }
+    } else if (y + 6 <= compactTop) {
+      this.box(x + 8, compactTop - 4, right - x - 16, 1, { fill: t.stroke });
+      const middle = compactTop + row / 2;
+      const step = (right - x - 16) / items.length;
+      for (const [ix, [place]] of items.entries()) {
+        pictures.emblem(x + 8 + step * (ix + 0.5) - 8, middle - 8, 16, place, { color: t.primary });
+      }
+    }
   }
 
   /** The pictures in the colors `t` of a part of the window, on its `ground`. */

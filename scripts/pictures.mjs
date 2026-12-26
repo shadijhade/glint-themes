@@ -50,6 +50,8 @@ export const PLACE_SIGNS = {
   videos: 'film',
   drive: 'hard-drive',
   bin: 'trash',
+  plugins: 'blocks',
+  themes: 'palette',
   settings: 'settings',
 };
 
@@ -183,6 +185,14 @@ const EMBLEMS = {
   bin: ({ rim, cutout }) =>
     `<path d="M9 6.6V5a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 5v1.6" stroke="${rim}" stroke-width="1.45" stroke-linecap="round"/><path d="M5.2 7.6h13.6l-1.3 11.4a2 2 0 0 1-2 1.8H8.5a2 2 0 0 1-2-1.8Z" fill="url(#b)" stroke="${rim}" stroke-width="1.25" stroke-linejoin="round"/>` +
     `<path d="M3.8 7.6h16.4" stroke="${rim}" stroke-width="1.6" stroke-linecap="round"/><path d="M9.8 11.2v6M14.2 11.2v6" stroke="${cutout}" stroke-width="1.55" stroke-linecap="round"/>`,
+  plugins: ({ rim, jewel }) =>
+    `<rect x="3.2" y="4.2" width="7.2" height="7.2" rx="1.7" fill="url(#b)" stroke="${rim}" stroke-width="1.25"/>` +
+    `<rect x="3.2" y="13.2" width="7.2" height="7.2" rx="1.7" fill="url(#b)" stroke="${rim}" stroke-width="1.25"/>` +
+    `<rect x="12.2" y="13.2" width="7.2" height="7.2" rx="1.7" fill="url(#b)" stroke="${rim}" stroke-width="1.25"/>` +
+    `<rect x="13.6" y="2.8" width="7.2" height="7.2" rx="1.7" fill="${jewel}" stroke="${rim}" stroke-width="1.25"/>`,
+  themes: ({ rim, jewel, bright, detail, cutout }) =>
+    `<path d="M12 2.9a9.1 9.1 0 0 0-9.1 9.1 9.1 9.1 0 0 0 9.1 9.1c1.1 0 1.9-.8 1.9-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.2a4.2 4.2 0 0 0 4.2-4.2C21.1 6.2 17 2.9 12 2.9Z" fill="url(#b)" stroke="${rim}" stroke-width="1.25" stroke-linejoin="round"/>` +
+    `<circle cx="8.1" cy="11.2" r="1.45" fill="${jewel}"/><circle cx="10.9" cy="7.3" r="1.45" fill="${bright}"/><circle cx="15.7" cy="8.1" r="1.45" fill="${detail}"/><circle cx="8.9" cy="16.2" r="1.55" fill="${cutout}" stroke="${rim}" stroke-width="1.1"/>`,
   settings: ({ rim, jewel }) =>
     `<path d="M10.23 4.92 10.57 2.41 13.43 2.41 13.77 4.92A7.3 7.3 0 0 1 15.76 5.74L17.77 4.2 19.8 6.23 18.26 8.24A7.3 7.3 0 0 1 19.08 10.23L21.59 10.57 21.59 13.43 19.08 13.77A7.3 7.3 0 0 1 18.26 15.76L19.8 17.77 17.77 19.8 15.76 18.26` +
     `A7.3 7.3 0 0 1 13.77 19.08L13.43 21.59 10.57 21.59 10.23 19.08A7.3 7.3 0 0 1 8.24 18.26L6.23 19.8 4.2 17.77 5.74 15.76A7.3 7.3 0 0 1 4.92 13.77L2.41 13.43 2.41 10.57 4.92 10.23A7.3 7.3 0 0 1 5.74 8.24L4.2 6.23 6.23 4.2 8.24 5.74Z" fill="url(#b)" stroke="${rim}" stroke-width="1.25" stroke-linejoin="round"/>` +

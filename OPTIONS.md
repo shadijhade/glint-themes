@@ -241,7 +241,7 @@ before the one for both then, and is called without that ending where a sticker 
 | `pattern` | The tile of the pattern, where pattern is "own" | `pattern-dark`, `pattern-light` |
 | `folder` | Folders | `folder-home`, `folder-desktop`, `folder-documents`, `folder-downloads`, `folder-pictures`, `folder-music`, `folder-videos` |
 | `file` | Files | `file-image`, `file-video`, `file-audio`, `file-text`, `file-sheet`, `file-slides`, `file-book`, `file-archive`, `file-code`, `file-data`, `file-script`, `file-settings`, `file-font`, `file-database`, `file-disc`, `file-key`, `file-link`, `file-app` |
-| `place` | The signs of places, in the sidebar and on tabs | `place-home`, `place-pc`, `place-desktop`, `place-documents`, `place-downloads`, `place-pictures`, `place-music`, `place-videos`, `place-recent`, `place-gallery`, `place-search`, `place-workspaces`, `place-drive`, `place-usb`, `place-network`, `place-disc`, `place-cloud`, `place-linux`, `place-bin`, `place-settings` |
+| `place` | The signs of places, in the sidebar and on tabs | `place-home`, `place-pc`, `place-desktop`, `place-documents`, `place-downloads`, `place-pictures`, `place-music`, `place-videos`, `place-recent`, `place-gallery`, `place-search`, `place-workspaces`, `place-drive`, `place-usb`, `place-network`, `place-disc`, `place-cloud`, `place-linux`, `place-bin`, `place-plugins`, `place-themes`, `place-settings` |
 
 `head` is drawn as high as the head, and ends where that ends. In a usual window there is room for its right half, and for less of
 it in a higher head, so put what matters at the right. Under the folder's name it is faint, so that the name can be read. The scene

@@ -1581,6 +1581,22 @@
                 }
               ]
             },
+            "place-plugins": {
+              "description": "The signs of places, in the sidebar and on tabs: plugins alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "place-themes": {
+              "description": "The signs of places, in the sidebar and on tabs: themes alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
             "place-settings": {
               "description": "The signs of places, in the sidebar and on tabs: settings alone.",
               "allOf": [
