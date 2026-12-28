@@ -1,0 +1,25 @@
+# The server that takes themes from Glint, at Cloudflare. .github/MAINTAINING.md says how it is set up.
+name = "glint-themes"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "glint-themes.rafd.tech", custom_domain = true }]
+
+[vars]
+# The client ID of the app at GitHub, which is no secret. Its private key is one: that is put in with
+# `wrangler secret put GITHUB_APP_KEY`, and never into a file here.
+GITHUB_APP = ""
+
+[[durable_objects.bindings]]
+name = "DOOR"
+class_name = "Door"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Door"]
+
+# What is kept is what the server itself writes, which is where GitHub refused something. Not who asked for what.
+[observability.logs]
+enabled = true
+invocation_logs = false

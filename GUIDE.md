@@ -82,14 +82,30 @@ nowhere else. **Save its file**, further down, writes it to a file, to give to a
 
 ## 3. Share it
 
-What you send is called a *pull request*: you ask for your theme to be taken in here. Everybody can see it, and the name of your
-account at GitHub. Once it is taken in, everybody may use and change your theme, under the [MIT license](LICENSE).
+What you send is called a *pull request*: you ask for your theme to be taken in here. Everybody can see it. Once it is taken in,
+everybody may use and change your theme, under the [MIT license](LICENSE).
 
-Sign in at [GitHub](https://github.com/login) first. Then:
+### In one press
+
+You need Glint 1.1 or later with the Theme Studio, and no account anywhere.
 
 1. On the page **Save and share** of the Studio, press **Offer it to everyone**. Or find your theme in Glint's gallery, under
-   **Yours**, press it with the right mouse button, and then **Share**. Glint copies the theme and opens GitHub's page for a new
-   file.
+   **Yours**, press it with the right mouse button, and then **Submit to the gallery**.
+2. Look at what is written there, tick the box that says that the theme is yours to share, and press **Submit**.
+
+That is all. **See it on GitHub** leads to your theme, and to what is said about it. Look there again after some days: nobody can
+write to you, as nobody knows who sent it.
+
+A theme has all of its drawings in it, so there is no picture to add. A photo that you have behind the window is no part of a theme.
+It stays on your PC.
+
+### With an account at GitHub
+
+This is the way without the Studio. The name of your account is seen beside your theme then. Sign in at
+[GitHub](https://github.com/login) first. Then:
+
+1. Find your theme in Glint's gallery, under **Yours**, press it with the right mouse button, and then **Share**. Glint copies the
+   theme and opens GitHub's page for a new file.
 2. The first time, GitHub asks you to make a copy of this repository for yourself: press **Fork this repository**.
 3. Click into the large empty box and press `Ctrl+V`. That is your theme, as text.
 4. Over the box is the name of the file, such as `harbor-rain.json`. It is there already. If it isn't, type it: the name of your
@@ -103,16 +119,17 @@ That is all. GitHub writes to you when somebody answers, and when your theme is 
 ## 4. What happens then
 
 1. **A check looks at it.** It takes about a minute, and says in plain words what has to be changed, on the line it is about. At the
-   end of its summary is a link to a page with pictures of your theme. If this is your first pull request here, somebody has to
-   start the check for you.
+   end of its summary is a link to a page with pictures of your theme. If you sent it with an account, and this is your first pull
+   request here, somebody has to start the check for you.
 2. **A person looks at it.** That can take some days.
 3. **It is in the list.** Within a quarter of an hour after it was taken in, it hangs in the gallery of everybody's Glint, and
    [on the web](https://shadijhade.github.io/glint-themes/). Who has looked at the gallery before finds it marked **Just added**.
    On the web it has a page of its own, and **Copy link** there copies its address. Where you send that, people see what your
    theme is called and your line about it.
 
-**If something has to be changed**, open **Files changed** in your pull request, press the three dots beside your file, and then
-**Edit file**. Once you commit that, the check looks again by itself.
+**If something has to be changed**, change it in the Studio and submit the theme again, with the same name and from the same Glint. It
+takes the place of the one before. With an account, open **Files changed** in your pull request, press the three dots beside your
+file, and then **Edit file**. Either way the check looks again by itself.
 
 ## 5. See how many have it
 
@@ -135,13 +152,18 @@ this repository, where Glint and the pages on the web take it from, and GitHub c
 replaced, GitHub begins anew: so [`counts.json`](https://shadijhade.github.io/glint-themes/counts.json) keeps what was counted
 before, and the total of each of the last days.
 
-**Nobody is tracked.** What is counted is files, not people. There is no server behind this and no account in Glint, the pages on
+**Nobody is tracked.** What is counted is files, not people. There is no server behind the counts and no account in Glint, the pages on
 the web set no cookie, and Glint sends nothing about you. GitHub sees the address your computer asks from, as every server on the web
 does. Nobody here does.
 
+**A theme that you submit** goes to a [small server](server) of ours, which opens the pull request. It gets the theme and a key that
+your Glint made up, and it keeps neither. So that nobody can send thousands, it counts for a day how many themes came from an
+address. It can tell from that count that an address comes again, and not which one it is.
+
 ## 6. Change it, rename it, take it out
 
-**To change it**, open its file in [`themes`](themes), press the pencil, and go on as you did with the new file.
+**To change it**, submit it again with the same name, from the Glint that sent it. If you sent it with an account, open its file in
+[`themes`](themes), press the pencil, and go on as you did with the new file.
 
 **To give it another name**, change the name in the file and the name of the file, both in one pull request. Its downloads go with
 it.
@@ -149,8 +171,8 @@ it.
 **To take it out**, open its file, press the three dots over it, then **Delete file**. Once that is taken in, it is gone from the
 list within a quarter of an hour. Whoever added it to their Glint keeps it. If it comes back within 30 days, so do its downloads.
 
-Only who made a theme changes it or takes it out. If something is wrong with somebody else's, please
-[open an issue](https://github.com/shadijhade/glint-themes/issues).
+Only who made a theme changes it or takes it out. If you submitted yours without an account and want another name for it, or to have it
+taken out, or if something is wrong with somebody else's, please [open an issue](https://github.com/shadijhade/glint-themes/issues).
 
 ## Other ways to make one
 

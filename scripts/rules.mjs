@@ -57,7 +57,6 @@ const ALSO = {
   frosted: ['glass'],
   blur: ['glass', 'glassKind'],
   grid: ['tiles'],
-  animation: ['motion'],
   animations: ['motion'],
   iconset: ['icons'],
   iconcolors: ['tones'],

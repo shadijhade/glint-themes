@@ -1,3 +1,5 @@
 # What the scripts write.
 /dist/
 /out/
+/.wrangler/
+/server/.wrangler/
