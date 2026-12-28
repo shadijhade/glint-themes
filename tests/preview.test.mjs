@@ -145,6 +145,16 @@ test('every color is seen in the mode it is for', () => {
   }
 });
 
+test('a drive that is nearly full is red, whatever color the bars of the others have', () => {
+  const fillsOf = (style) => [...drawn(themed(style)).matchAll(/fill="(#[0-9a-f]{6})"/g)].map(([, fill]) => fill);
+  const [red, bar] = ['#e01b24', '#60a5fa'];
+  const count = (fills, color) => fills.filter((fill) => fill === color).length;
+  const [without, having] = [{ red }, { red, driveBar: bar }].map((dark) => fillsOf({ dark }));
+  assert.ok(count(without, red) > 0, 'the red is seen');
+  assert.equal(count(having, red), count(without, red));
+  assert.deepEqual([count(without, bar), count(having, bar)], [0, 1], 'the bar of the other drive alone');
+});
+
 test('a scene, a pattern and a weather can be another one in each mode', () => {
   for (const key of ['scene', 'pattern', 'weather']) {
     const [, one, other] = STYLE.find((is) => is.key === key).values.map(({ value }) => value);

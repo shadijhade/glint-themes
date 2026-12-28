@@ -55,16 +55,20 @@ export function toward(from, to, share) {
   return from.map((part, at) => byte(part + (to[at] - part) * much));
 }
 
-/** `color` as it is where it reads on `ground`, or as much lighter or darker as that takes. */
-export function readableOn(color, ground, least) {
-  if (contrast(color, ground) >= least) return color;
-  const end = isDark(ground) ? WHITE : BLACK;
+/** `color` as it is where it reads on each of the `grounds`, or as much lighter or darker as that takes. */
+export function readableOnEach(color, grounds, least) {
+  const reads = (one) => Math.min(...grounds.map((ground) => contrast(one, ground)));
+  if (reads(color) >= least) return color;
+  const end = reads(WHITE) >= reads(BLACK) ? WHITE : BLACK;
   for (let step = 1; step <= 20; step += 1) {
     const next = toward(color, end, step / 20);
-    if (contrast(next, ground) >= least) return next;
+    if (reads(next) >= least) return next;
   }
   return end;
 }
+
+/** The same for one `ground`. */
+export const readableOn = (color, ground, least) => readableOnEach(color, [ground], least);
 
 /** The color that, covering `cover` of `under`, looks as `sheet` does. */
 export function veilOver(sheet, under, cover) {
@@ -193,15 +197,7 @@ export const readsOn = (fill, color) => Math.min(...endsOf(fill).map((end) => co
 export const isDarkFill = (fill) => readsOn(fill, WHITE) >= readsOn(fill, BLACK);
 
 /** `color` as it is where it reads on all of `fill`, or as much lighter or darker as that takes. */
-export function readableOnFill(color, fill, least) {
-  if (readsOn(fill, color) >= least) return color;
-  const end = isDarkFill(fill) ? WHITE : BLACK;
-  for (let step = 1; step <= 20; step += 1) {
-    const next = toward(color, end, step / 20);
-    if (readsOn(fill, next) >= least) return next;
-  }
-  return end;
-}
+export const readableOnFill = (color, fill, least) => readableOnEach(color, endsOf(fill), least);
 
 // ---------------------------------------------------------------------------------------------------------------- Palette
 
@@ -312,7 +308,7 @@ const INK = { dark: fromHsl([240 / 360, 0.2, 1]), light: hsl(240, 10, 10) };
 /** Glint's own colors: `ink` is what its fills are made of. */
 function own(dark) {
   const [usual, ink] = [USUAL[dark ? 'dark' : 'light'], INK[dark ? 'dark' : 'light']];
-  const [current, hover, stroke] = dark ? [0.09, 0.07, 0.08] : [0.075, 0.055, 0.09];
+  const [current, hover, pressed, stroke] = dark ? [0.09, 0.07, 0.11, 0.08] : [0.075, 0.055, 0.1, 0.09];
   return {
     dark,
     background: usual.sheet,
@@ -321,6 +317,7 @@ function own(dark) {
     sheet: dark ? paint(ink, 0.034) : paint(WHITE, 0.58),
     current: paint(ink, current),
     hover: paint(ink, hover),
+    pressed: paint(ink, pressed),
     glass: dark ? paint(ink, 0.085) : paint(WHITE, 0.62),
     card: dark ? hsl(240, 6, 13.5) : WHITE,
     raised: dark ? paint(usual.text, 0.16) : paint(WHITE),
@@ -363,6 +360,7 @@ function lay(t, window, sheet, paper, panel, on) {
     quiet: on.quiet,
     current: paint(on.text, t.current.a),
     hover: paint(on.text, t.hover.a),
+    pressed: paint(on.text, t.pressed.a),
     stroke: paint(on.text, t.stroke.a),
     border: paint(raise(dark ? 0.09 : 0.11)),
     input: paint(raise(dark ? 0.18 : 0.2)),
@@ -386,6 +384,17 @@ function colorFolders(t, palette, folder, tones) {
     t.folder = color;
     t.folderFill = paint(toward(color, WHITE, 0.15), t.folderFill.a);
   }
+}
+
+/**
+ * The bars that show how full a drive is, in the color the `palette` has for them, or in the nearest to it that is told from the
+ * empty part of a bar. That lies on the `ground` in the sidebar, and on a pane of glass in This PC.
+ */
+function colorDriveBars(t, palette, ground) {
+  if (!palette.driveBar) return;
+  const under = (color, { rgb, a }) => toward(color, rgb, a);
+  const empty = [...endsOf(ground), t.background].flatMap((color) => [color, under(color, t.glass)].map((on) => under(on, t.pressed)));
+  t.driveBar = readableOnEach(palette.driveBar, empty, 1.5);
 }
 
 /** Lines as plain as `lines` says: [what is drawn on whatever is there, a divider, a field's outline]. */
@@ -426,6 +435,7 @@ function onItsOwn(fill, standsAlone, written, palette, style) {
   const [sheet, panel] = standsAlone ? [on, on] : [paper, toward(on, WHITE, dark ? 0.09 : 0.8)];
   lay(t, on, sheet, paper, panel, written);
   color(t, palette, written.folder, style);
+  colorDriveBars(t, palette, fill);
   if (palette.selection && !standsAlone) select(t, palette.selection.first);
   t.ground = fill;
   return rule(t, style.lines ?? 'soft', palette.line);
@@ -463,6 +473,8 @@ export function dress(theme, dark) {
     lay(t, middleOf(colors.window), colors.sheet, paper, colors.panel, colors.on);
   }
   color(t, palette, colors.on.folder, style);
+  // The sidebar is on the window, and has these colors too where it has none of its own.
+  colorDriveBars(t, palette, colors.turned ? solid(colors.sheet) : colors.window);
   if (palette.selection) select(t, palette.selection.first);
   rule(t, style.lines ?? 'soft', palette.line);
   const through = style.seeThrough ?? 50;

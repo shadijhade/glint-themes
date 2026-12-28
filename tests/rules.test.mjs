@@ -71,6 +71,7 @@ test('a misspelt option gets the nearest one', () => {
     'There is no option "tabz": write "tabs" instead.',
   ]);
   assert.deepEqual(wrong({ auther: 'x' }), ['There is no option "auther": write "author" instead.']);
+  assert.deepEqual(wrong(styled({ dark: { driveBarColor: '#60a5fa' } })), ['There is no option "driveBarColor": write "driveBar" instead.']);
   assert.deepEqual(wrong(styled({ head_align: 'center', 'Head align': 'center' })).length, 2);
   assert.deepEqual(wrong(stuck({ draw: 'cat', trun: 12, hight: 40 })), [
     'There is no option "trun": write "turn" instead.',

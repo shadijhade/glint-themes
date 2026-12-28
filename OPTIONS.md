@@ -128,6 +128,7 @@ second at the foot. `"#1b1030 to #ff4d8d at 90"` goes to the right. The number i
 | `accent` | What is selected or on, and what else is to be noticed. | A color, or one that goes to another |
 | `selection` | What marks what is selected, where the highlight color isn't to. | A color, or one that goes to another |
 | `line` | The lines between the parts of the window. | A color |
+| `driveBar` | The bars that show how full each drive is. One that is nearly full stays red. Without it, gray in the sidebar and the highlight color in This PC. | A color |
 | `folder` | The pictures of folders that have no color of their own. | A color |
 | `red` | Pictures, and what is wrong. | A color |
 | `orange` | Music and archives. | A color |

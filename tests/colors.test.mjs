@@ -322,6 +322,27 @@ test('cards have a color of their own where there is one, and what is written on
   }
 });
 
+test("the drives' bars have the color chosen for them, and are told from the empty part of a bar", () => {
+  assert.equal(dress({}, true).sheet.driveBar, undefined, 'each as it suits its place');
+  const both = ({ sheet, sidebar }) => [sheet, sidebar].map((t) => hex(t.driveBar));
+  const wearing = (palette, dark = true) => dress({ style: { [dark ? 'dark' : 'light']: palette } }, dark);
+  assert.deepEqual(both(wearing({ driveBar: '#60a5fa' })), ['#60a5fa', '#60a5fa'], 'as it is written');
+  assert.equal(dress({ style: { dark: { driveBar: '#60a5fa' } } }, false).sheet.driveBar, undefined, 'in that mode alone');
+  for (const window of [undefined, '#0b0620', '#f4efe6', '#101418 to #2a1650']) {
+    for (const color of GROUNDS) {
+      for (const dark of [true, false]) {
+        const { sheet, sidebar } = wearing({ window, driveBar: hex(color) }, dark);
+        for (const [t, grounds] of [[sidebar, endsOf(sidebar.ground)], [sheet, [toward(sheet.background, sheet.glass.rgb, sheet.glass.a)]]]) {
+          for (const ground of grounds) {
+            const told = contrast(t.driveBar, toward(ground, t.pressed.rgb, t.pressed.a));
+            assert.ok(told >= 1.5, `${hex(color)} on ${hex(ground)} in the ${dark ? 'dark' : 'light'}: ${told.toFixed(2)}`);
+          }
+        }
+      }
+    }
+  }
+});
+
 test('lines are as plain as was chosen, and a field is always seen', () => {
   const [soft, none, clear, bold] = ['soft', 'none', 'clear', 'bold'].map((lines) => dress({ style: { lines } }, true).sheet);
   assert.deepEqual(soft, dress({}, true).sheet);

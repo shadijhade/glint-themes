@@ -117,6 +117,7 @@ export const PALETTE = [
   color('accent', 'Highlight', 'What is selected or on, and what else is to be noticed.'),
   color('selection', 'Selected items', "What marks what is selected, where the highlight color isn't to."),
   color('line', 'Lines', 'The lines between the parts of the window.'),
+  color('driveBar', 'Drive bars', 'The bars that show how full each drive is. One that is nearly full stays red. Without it, gray in the sidebar and the highlight color in This PC.'),
   color('folder', 'Folders', 'The pictures of folders that have no color of their own.'),
   color('red', 'Red', 'Pictures, and what is wrong.'),
   color('orange', 'Orange', 'Music and archives.'),

@@ -3870,6 +3870,15 @@
             }
           ]
         },
+        "driveBar": {
+          "title": "Drive bars",
+          "description": "The bars that show how full each drive is. One that is nearly full stays red. Without it, gray in the sidebar and the highlight color in This PC.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/color"
+            }
+          ]
+        },
         "folder": {
           "title": "Folders",
           "description": "The pictures of folders that have no color of their own.",

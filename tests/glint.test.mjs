@@ -248,7 +248,7 @@ test('the list says of a theme what Glint reads there, and is where Glint asks f
   const out = mkdtempSync(join(tmpdir(), 'glint-themes-'));
   t.after(() => rmSync(out, { recursive: true, force: true, maxRetries: 5 }));
   build({ ...listOf([{ file: 'harbor.json', text: JSON.stringify(theme) }], counts, Date.UTC(2026, 11, 22)) }, { out });
-  const [, whole] = find(/of_file\(LIST, &format!\("([^"]+)", listed\.file\), listed\)/, code);
+  const [, whole] = find(/address\(usual, &format!\("([^"]+)", listed\.file\)\)/, code);
   assert.deepEqual(JSON.parse(readFileSync(join(out, whole.replace('{}', 'harbor.json')), 'utf8')), theme);
   const [, page] = find(/format!\("\{LIST\}\/#\{\}", file\.strip_suffix\("([^"]+)"\)/, code);
   assert.equal(page, '.json', 'the page of a theme is called as its file without that');

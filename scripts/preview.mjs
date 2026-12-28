@@ -1060,7 +1060,7 @@ export class Drawing {
       this.say(called, x + 58, middle, name);
       const [from, wide] = [x + 58, right - x - 74];
       this.box(from, middle + 12, wide, 4, { round: 2, fill: paint(t.foreground, 0.12) });
-      this.box(from, middle + 12, wide * used, 4, { round: 2, fill: isFull ? t.red : paint(t.quiet, 0.7) });
+      this.box(from, middle + 12, wide * used, 4, { round: 2, fill: isFull ? t.red : (t.driveBar ?? paint(t.quiet, 0.7)) });
       y += high;
     }
     if (y + row < bottom) {
