@@ -1,0 +1,26 @@
+{
+  "glint": "theme",
+  "version": 1,
+  "name": "Server test",
+  "about": "A test of the way from Glint to this gallery. It is closed again.",
+  "tags": [
+    "test"
+  ],
+  "mode": "dark",
+  "style": {
+    "dark": {
+      "window": "#1c1a2b",
+      "sheet": "#232136",
+      "text": "#f3eefc",
+      "quiet": "#b8b0cc",
+      "accent": "#f6a878",
+      "folder": "#e8b04b"
+    },
+    "corners": "round",
+    "drawings": {
+      "file-image": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\" fill=\"#2a9d8f\"/><circle cx=\"15\" cy=\"8\" r=\"2\" fill=\"#e9c46a\"/><path d=\"M4 18l5-6 4 4 3-3 4 5v2a2 2 0 01-2 2H6a2 2 0 01-2-2z\" fill=\"#264653\"/></svg>",
+      "folder": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z\" fill=\"#e8b04b\"/><path d=\"M2 10h20v8a2 2 0 01-2 2H4a2 2 0 01-2-2z\" fill=\"#f6c66e\"/></svg>",
+      "folder-music": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z\" fill=\"#7a4fd0\"/><circle cx=\"10\" cy=\"16\" r=\"2\" fill=\"#ffffff\"/><path d=\"M11.2 16V9.5l5-1V11l-3.6.8V16z\" fill=\"#ffffff\"/></svg>"
+    }
+  }
+}
