@@ -5,7 +5,7 @@ write code, and you don't have to know anything about git.
 
 1. [Make it](#1-make-it) in the Theme Studio
 2. [Save it](#2-save-it) with a name
-3. [Share it](#3-share-it): paste it at GitHub
+3. [Share it](#3-share-it) in one press
 4. [What happens then](#4-what-happens-then): a check and a person look at it, and it is in the list
 5. [See how many have it](#5-see-how-many-have-it)
 6. [Change it, rename it, take it out](#6-change-it-rename-it-take-it-out)
@@ -14,9 +14,9 @@ And also: [other ways to make one](#other-ways-to-make-one) · [some things to t
 [what is checked](#what-is-checked) · [what is turned down](#what-is-turned-down) ·
 [if something doesn't work](#if-something-doesnt-work) · [every option](OPTIONS.md)
 
-**What you need:** [Glint](https://github.com/shadijhade/glint#install) on Windows 10 or 11. Themes come with the release after
-0.27.0, and **Settings**, **About** says which one you have. To share a theme you also need a free account at
-[GitHub](https://github.com/signup). To make one and keep it for yourself, you don't.
+**What you need:** [Glint](https://github.com/shadijhade/glint#install) 1.0 or later, on Windows 10 or 11. **Settings**, **About**
+says which one you have. To share a theme in one press you need 1.1 or later, and no account. With an older one, or without the
+Studio, you need a free account at [GitHub](https://github.com/signup) for that.
 
 ## 1. Make it
 
@@ -299,7 +299,7 @@ Taste is no reason. Loud themes are welcome.
 | :--- | :--- |
 | **Settings** has no page called **Themes** | Your Glint is 0.27.0 or older. **Settings**, **About** looks for a newer one |
 | GitHub asks you to sign in | Sign in, or make an account. The page for the new file comes after that |
-| `Ctrl+V` pastes something else | Something was copied since. Press **Offer it to everyone**, or **Share** in the gallery, again |
+| `Ctrl+V` pastes something else | Something was copied since. Press **Share** in the gallery again |
 | GitHub says that a file with this name exists | A theme here has that name already. Give yours another one, and share it again |
 | The check has a red cross | Press it. The summary says what has to be changed, and [here is how](#4-what-happens-then) |
 | The check hasn't begun | It waits for somebody to start it, which is needed for your first pull request alone |

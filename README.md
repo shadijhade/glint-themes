@@ -36,7 +36,7 @@ The themes are [on the web](https://shadijhade.github.io/glint-themes/) too. Pre
 Glint's **Settings**, **Themes**.
 
 > [!NOTE]
-> Themes come with the release after Glint 0.27.0. Where **Settings** has no page called **Themes**, that Glint is older.
+> Themes need Glint 1.0 or later. Where **Settings** has no page called **Themes**, that Glint is older.
 
 ## Make one and share it
 
@@ -45,8 +45,11 @@ press any part of the window to change it, and see it all at once:
 
 [![The Theme Studio beside a folder. "rainy night" is typed in it, and Glint's window is a city in the rain](.github/guide/make.webp)](GUIDE.md)
 
-**Offer it to everyone** then copies your theme and opens the page at GitHub where you paste it. Once it is taken in, everybody finds
-it in Glint under your name, with the number of its downloads.
+Then press **Offer it to everyone**, and **Submit**. Your theme is sent here with all of its drawings, and you need no account
+anywhere, only Glint 1.1 or later. Somebody looks at it first. Once it is taken in, everybody finds it in Glint, under your name
+if you wrote one, with the number of its downloads.
+
+Would you rather use your account at GitHub? [That works too](GUIDE.md#with-an-account-at-github), even without the Studio.
 
 **[The guide goes through it step by step.](GUIDE.md)**
 
