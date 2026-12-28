@@ -9,7 +9,7 @@ routes = [{ pattern = "glint-themes.rafd.tech", custom_domain = true }]
 [vars]
 # The client ID of the app at GitHub, which is no secret. Its private key is one: that is put in with
 # `wrangler secret put GITHUB_APP_KEY`, and never into a file here.
-GITHUB_APP = ""
+GITHUB_APP = "Iv23li0OTq0aZAyd5IYf"
 
 [[durable_objects.bindings]]
 name = "DOOR"

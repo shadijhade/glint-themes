@@ -4,4 +4,4 @@
 - [ ] I made this theme, or whoever made it is fine with it being here
 - [ ] It may be shared under the [MIT license](https://github.com/shadijhade/glint-themes/blob/master/LICENSE)
 
-<!-- The check says within a minute or two whether something has to be changed. Its summary has a picture of the theme. -->
+<!-- The check says within a minute or two whether something has to be changed. Its summary has a link to pictures of the theme. -->

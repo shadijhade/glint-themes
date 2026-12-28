@@ -59,7 +59,7 @@ To set it up, once:
    homepage. Take the tick from **Active** under **Webhook**. Under **Repository permissions**, give **Contents** and **Pull requests**
    each **Read and write**, and nothing else. It is for **Only on this account**.
 2. Write its **Client ID** into `server/wrangler.toml`, as `GITHUB_APP`.
-3. Press **Generate a private key**, which downloads a file. Then **Install App**, for this repository only.
+3. Under **Credentials**, **Key pairs**, press **New key**, which downloads a file. Then **Install App**, for this repository only.
 4. In this folder, put the key in with the command below, and delete the file.
 5. Send the server off with `npx wrangler deploy --config server/wrangler.toml`. That makes the address `glint-themes.rafd.tech` too.
 
@@ -68,7 +68,8 @@ Get-Content -Raw <the file> | npx wrangler secret put GITHUB_APP_KEY --config se
 ```
 
 After a change to `scripts/rules.mjs`, `scripts/format.mjs` or `server`, do the last step again. Until then the server goes by the rules
-from before, and the check of the pull request by the new ones.
+from before, and the check of the pull request by the new ones. The new rules can take five minutes to arrive: a server that is
+just being asked something keeps the old ones for so long.
 
 **To stop it**, suspend the app under **Settings**, **Applications**. Glint then says that the theme wasn't taken, and offers the way
 over GitHub's own page. Whoever has the app's key can write to every branch but `master`, and to the files of the release, so the key is

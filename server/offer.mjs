@@ -16,7 +16,7 @@ const SAYS = `Sent from Glint, by somebody who says that they made this theme, o
 
 No account at GitHub is needed for that, so an answer here may never be read. As long as this is open, a better version of the theme can come from the same Glint.
 
-The check says within a minute or two whether something has to be changed. Its summary has a picture of the theme.`;
+The check says within a minute or two whether something has to be changed. Its summary has a link to pictures of the theme.`;
 
 /** The first `digits` of the SHA-256 of `text`. */
 export async function hashed(text, digits) {
