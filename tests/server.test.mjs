@@ -202,5 +202,5 @@ test('where GitHub fails the next one is taken all the same', async () => {
 test('of two at once with one name the second is told', async () => {
   const { github, send } = serverWith();
   const both = await Promise.all([send(themed('Harbor')), send(themed('Harbor'), { key: LENA })]);
-  assert.deepEqual([both.map(({ status }) => status), github.all.length], [[201, 409], 1]);
+  assert.deepEqual([both.map(({ status }) => status).sort(), github.all.length], [[201, 409], 1]);
 });
