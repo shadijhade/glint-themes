@@ -59,12 +59,24 @@ test('nothing moves in a mode that a theme is not made for, or where there is no
   assert.deepEqual(both({ style: { weather: 'rain', light: { weather: 'none' } } }), [true, false]);
   assert.deepEqual(both({ mode: 'light', style: { stickers: [{ draw: 'wind' }, { draw: 'cat', moves: 'drifts' }] } }), [false, true]);
   assert.deepEqual(both({}), [false, false]);
+  assert.deepEqual(both({ style: { weather: 'rain', dark: { weatherStrength: 0 } } }), [false, true]);
+  // A picture that is worked out moves where one of its steps goes by the time, the scrolling or the pointer.
+  const own = (...given) => ({ kind: 'custom', ops: [['set', 'r0', ...given]] });
+  assert.deepEqual(both({ style: { backdropFx: 'aurora' } }), [true, true]);
+  assert.deepEqual(both({ style: { light: { backdropFx: { kind: 'nebula' } } } }), [false, true]);
+  for (const backdropFx of [own('@accent'), { kind: 'aurora', strength: 0 }, { kind: 'aurora', speed: 0 }, { ...own('time'), speed: 0 }]) assert.deepEqual(both({ style: { backdropFx } }), [false, false]);
+  for (const source of ['time', 'scroll', 'pointer']) assert.deepEqual(both({ style: { backdropFx: own(source) } }), [true, true], source);
+  // Specks do, and stickers that show one picture after another.
+  assert.deepEqual(both({ style: { emitters: [{ draw: 'disk', mode: 'light' }, { draw: 'disk', amount: 0 }] } }), [false, true]);
+  const cat = (more) => both({ style: { stickers: [{ draw: 'cat', ...more }] } });
+  assert.deepEqual([cat({ frames: ['dog'] }), cat({ frames: ['dog'], fps: 4 }), cat({ moves: 'swings', mode: 'dark' })], [[false, false], [true, true], [true, false]]);
 });
 
 test('a theme is found by what falls and stands in it, by its modes and its fonts', () => {
   assert.equal(wordsIn({}), 'Dark Light');
   assert.equal(wordsIn({ mode: 'dark', headFont: 'Bahnschrift', font: 'Georgia', style: { weather: 'rain', scene: 'dunes' } }), 'Dark Rain Dunes Georgia Bahnschrift');
   assert.equal(wordsIn({ mode: 'dark', style: { weather: 'rain', weatherStrength: 0, scene: 'own', light: { weather: 'snow' } } }), 'Dark');
+  assert.equal(wordsIn({ numberFont: 'Consolas', style: { backdropFx: { kind: 'silkWaves' }, dark: { backdropFx: 'aurora' } } }), 'Dark Northern lights Light Silk Consolas');
 });
 
 test('the likest theme comes first, and never the theme itself', () => {

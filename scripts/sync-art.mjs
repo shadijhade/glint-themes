@@ -6,7 +6,7 @@
 // What is no longer there is removed here too. The signs are Lucide's, and Glint's source doesn't have them: they come with
 // the crate gpui-kit-assets, in assets/icons, and are only copied anew when their folder is named.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { SIGNS_FILE } from './art.mjs';
@@ -55,15 +55,15 @@ function main() {
   for (const part of ['patterns', 'scenes', 'looks', 'stickers']) {
     const files = filesIn(join(from, part));
     for (const file of files) {
-      const [source, target] = [join(from, part, file), join(to, part, file)];
-      const text = readFileSync(source, 'utf8');
+      const target = join(to, part, file);
+      // A checkout on Windows can have other ends of lines than these files have everywhere.
+      const text = readFileSync(join(from, part, file), 'utf8').replaceAll('\r\n', '\n');
       if (FOREIGN.test(text)) throw new Error(`${part}/${file} has something in it that no drawing needs: ${FOREIGN.exec(text)[0]}`);
       const [problem] = part === 'stickers' ? readDrawing(text).problems : [];
       if (problem) console.log(`${part}/${file} can't be shown in previews: it ${problem}`);
       if (existsSync(target) && readFileSync(target, 'utf8') === text) continue;
       counts[existsSync(target) ? 'changed' : 'added'] += 1;
-      mkdirSync(join(target, '..'), { recursive: true });
-      copyFileSync(source, target);
+      write(target, text);
     }
     for (const file of filesIn(join(to, part)).filter((file) => !files.includes(file))) {
       rmSync(join(to, part, file));

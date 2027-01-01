@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { HERE } from '../scripts/files.mjs';
+import { LIMITS } from '../scripts/format.mjs';
 import { MOST_WAITING } from '../server/offer.mjs';
 import worker, { Door, MOST, whence } from '../server/worker.mjs';
 import { APP, KEY, NEWER_KEY, Pulls } from './pulls.mjs';
@@ -177,7 +178,7 @@ test('an address with colons counts by its first half', () => {
 test('what is no theme from Glint is turned away at the door', async () => {
   const { github, env, send } = serverWith();
   assert.equal((await send(themed('Harbor'), { key: 'mine' })).status, 400);
-  assert.equal((await send(' '.repeat(512 * 1024 + 1))).status, 413);
+  assert.equal((await send(' '.repeat(LIMITS.bytes + 1))).status, 413);
   for (const [address, method] of [['/', 'GET'], ['/themes', 'GET'], ['/other', 'POST']]) {
     const answer = await worker.fetch(new Request(`https://themes.test${address}`, { method }), env);
     assert.deepEqual([answer.status, answer.headers.get('location')], [302, 'https://github.com/shadijhade/glint-themes/blob/master/GUIDE.md']);

@@ -313,12 +313,12 @@ export class Pictures {
     return this.own(['folder'], x, y, size, color, t, seen) ?? this.place(`${shape} ${seen} ${color} ${t.background}`, make, x, y, size);
   }
 
-  /** A file of `kind` in `color`. */
-  page(x, y, size, kind, color, t) {
+  /** A file of `kind` in `color`, whose name ends in `ending`. */
+  page(x, y, size, kind, color, t, ending) {
     const own = () => `<svg viewBox="0 0 48 48">${glintPage(color, this.icon(SIGNS[kind]))}</svg>`;
     const shape = size < SMALL ? 'page-small' : 'page';
     const make = this.look === 'glint' ? own : () => this.filled(shape, color, SIGNS[kind], t);
-    const names = [`file-${DRAWN_AS[kind]}`, 'file'];
+    const names = [`ext-${ending}`, `file-${DRAWN_AS[kind]}`, 'file'];
     return this.own(names, x, y, size, color, t, SIGNS[kind]) ?? this.place(`${shape} ${kind} ${color} ${t.background}`, make, x, y, size);
   }
 

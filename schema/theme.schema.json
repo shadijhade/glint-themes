@@ -108,6 +108,13 @@
       "minLength": 1,
       "maxLength": 64
     },
+    "numberFont": {
+      "title": "Number font",
+      "description": "The font of sizes, dates and counts. Without it, the same as everything else.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
     "textWeight": {
       "title": "Text weight",
       "description": "How heavy text is.",
@@ -622,13 +629,19 @@
             "fill",
             "solid",
             "outline",
-            "line"
+            "line",
+            "brackets",
+            "glow",
+            "frame"
           ],
           "enumDescriptions": [
             "Fill: one even fill",
             "Full color: the whole color, with what is written on it in one that reads there",
             "Outlined: an outline",
-            "Line at the edge: a line at the edge, and one at the foot of the field that you type in"
+            "Line at the edge: a line at the edge, and one at the foot of the field that you type in",
+            "Corner ticks: ticks at its corners, as in the viewfinder of a camera",
+            "Glow: a soft light under it",
+            "Your own frame: the frame called \"frame-selected\" in \"drawings\""
           ],
           "default": "fill"
         },
@@ -792,11 +805,15 @@
           "type": "string",
           "enum": [
             "windows",
-            "dots"
+            "dots",
+            "geometric",
+            "own"
           ],
           "enumDescriptions": [
             "Like Windows: as Windows has them",
-            "Dots: three dots"
+            "Dots: three dots",
+            "Shapes: a line, a square and a diamond",
+            "Your own: the drawings called \"btn-min\", \"btn-max\" and \"btn-close\" in \"drawings\", and those of Windows for one that isn't there"
           ],
           "default": "windows"
         },
@@ -934,13 +951,19 @@
             "fill",
             "solid",
             "outline",
-            "line"
+            "line",
+            "brackets",
+            "glow",
+            "frame"
           ],
           "enumDescriptions": [
             "Fill: one even fill",
             "Full color: the whole color, with what is written on it in one that reads there",
             "Outlined: an outline",
-            "Line at the edge: a line at the edge"
+            "Line at the edge: a line at the edge",
+            "Corner ticks: ticks at its corners, as in the viewfinder of a camera",
+            "Glow: a soft light under it",
+            "Your own frame: the frame called \"frame-selected\" in \"drawings\""
           ]
         },
         "sidebar": {
@@ -1115,9 +1138,9 @@
         },
         "stickers": {
           "title": "Stickers",
-          "description": "What is stuck on the window, from the back to the front: 24 at the most.",
+          "description": "What is stuck on the window, from the back to the front: 64 at the most.",
           "type": "array",
-          "maxItems": 24,
+          "maxItems": 64,
           "items": {
             "$ref": "#/definitions/sticker"
           },
@@ -1125,9 +1148,9 @@
         },
         "drawings": {
           "title": "Drawings",
-          "description": "Drawings of the theme's own, each the text of an SVG under its name: 64 at the most, each up to 64 KB.",
+          "description": "Drawings of the theme's own, each the text of an SVG under its name: 192 at the most, each up to 64 KB.",
           "type": "object",
-          "maxProperties": 64,
+          "maxProperties": 192,
           "propertyNames": {
             "pattern": "^[a-z][a-z0-9-]*$",
             "maxLength": 40
@@ -1263,6 +1286,134 @@
             },
             "folder-videos": {
               "description": "Folders: videos alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-back": {
+              "description": "Folders: back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-front": {
+              "description": "Folders: front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-home-back": {
+              "description": "Folders: home-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-home-front": {
+              "description": "Folders: home-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-desktop-back": {
+              "description": "Folders: desktop-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-desktop-front": {
+              "description": "Folders: desktop-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-documents-back": {
+              "description": "Folders: documents-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-documents-front": {
+              "description": "Folders: documents-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-downloads-back": {
+              "description": "Folders: downloads-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-downloads-front": {
+              "description": "Folders: downloads-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-pictures-back": {
+              "description": "Folders: pictures-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-pictures-front": {
+              "description": "Folders: pictures-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-music-back": {
+              "description": "Folders: music-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-music-front": {
+              "description": "Folders: music-front alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-videos-back": {
+              "description": "Folders: videos-back alone.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "folder-videos-front": {
+              "description": "Folders: videos-front alone.",
               "allOf": [
                 {
                   "$ref": "#/definitions/drawing"
@@ -1604,12 +1755,2288 @@
                   "$ref": "#/definitions/drawing"
                 }
               ]
+            },
+            "frame-sheet": {
+              "description": "The frame round the files, round the sheet that they lie on.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-card": {
+              "description": "The frame round cards: tiles, and the parts of a window of islands.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-panel": {
+              "description": "The frame round menus and dialogs.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-head": {
+              "description": "The frame round the head over the files.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-bar": {
+              "description": "The frame round the toolbar.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-selected": {
+              "description": "The frame round what is selected, where marks is \"frame\".",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-field": {
+              "description": "The frame round the address and other fields.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "frame-button": {
+              "description": "The frame round buttons.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "btn-min": {
+              "description": "The button that minimizes the window, where buttons is \"own\".",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "btn-max": {
+              "description": "The one that maximizes it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
+            },
+            "btn-close": {
+              "description": "The one that closes it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/drawing"
+                }
+              ]
             }
           },
           "additionalProperties": {
             "$ref": "#/definitions/drawing"
           },
           "default": {}
+        },
+        "cornerShape": {
+          "title": "Shape of corners",
+          "description": "What corners are, beside how large `corners` has them. What is a circle or a pill stays one.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ],
+          "default": "round"
+        },
+        "cornerShapeRows": {
+          "title": "Shape of the corners of rows",
+          "description": "What the corners of what is selected, in the list and in the grid are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "cornerShapeTabs": {
+          "title": "Shape of the corners of tabs",
+          "description": "What the corners of tabs are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "cornerShapeControls": {
+          "title": "Shape of buttons' corners",
+          "description": "What the corners of buttons and fields are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "cornerShapePanels": {
+          "title": "Shape of menus' corners",
+          "description": "What the corners of menus, dialogs and cards are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "cornerShapeSheet": {
+          "title": "Shape of the file list's corners",
+          "description": "What the corners of the sheet under the files are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "cornerShapeBar": {
+          "title": "Shape of the toolbar's corners",
+          "description": "What the corners of the toolbar are. Without it, the same as cornerShape.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "lineStyle": {
+          "title": "Kind of lines",
+          "description": "What the lines round the sheet, the toolbar, menus and dialogs are drawn as.",
+          "type": "string",
+          "enum": [
+            "solid",
+            "double",
+            "dashed",
+            "dotted",
+            "bevelRaised",
+            "bevelSunken",
+            "ridge",
+            "glow"
+          ],
+          "enumDescriptions": [
+            "Continuous: one line",
+            "Double: two lines",
+            "Dashed: dashes",
+            "Dotted: dots",
+            "Raised: light above and dark below, so that it stands out",
+            "Sunken: dark above and light below, so that it is pressed in",
+            "Ridge: a ridge that goes round",
+            "Glowing: a line that glows in the highlight color"
+          ],
+          "default": "solid"
+        },
+        "lineWidth": {
+          "title": "Width of lines",
+          "description": "How wide those lines are.",
+          "type": "string",
+          "enum": [
+            "hairline",
+            "medium",
+            "thick",
+            "bold"
+          ],
+          "enumDescriptions": [
+            "Hairline: one pixel",
+            "Medium: one and a half pixels",
+            "Thick: two pixels",
+            "Very thick: three pixels"
+          ],
+          "default": "hairline"
+        },
+        "cardGap": {
+          "title": "Room between cards",
+          "description": "How much room there is round the sheet where that is a card, and between islands.",
+          "type": "string",
+          "enum": [
+            "compact",
+            "regular",
+            "wide",
+            "airy"
+          ],
+          "enumDescriptions": [
+            "Compact: half of what Glint has",
+            "Regular: as Glint has it",
+            "Wide: more",
+            "Airy: much more"
+          ],
+          "default": "regular"
+        },
+        "railStyle": {
+          "title": "Kind of sidebar",
+          "description": "What the sidebar is, where the sheet isn't \"islands\".",
+          "type": "string",
+          "enum": [
+            "flush",
+            "floating",
+            "ruled"
+          ],
+          "enumDescriptions": [
+            "Part of the window: a part of the window",
+            "Floating: a card that floats",
+            "Ruled: a part of the window, with a line beside it and one under each of its headings"
+          ],
+          "default": "flush"
+        },
+        "treeGuides": {
+          "title": "Lines of the folder tree",
+          "description": "Whether lines in the sidebar show which folder is in which.",
+          "type": "string",
+          "enum": [
+            "none",
+            "hairline",
+            "dotted",
+            "curved"
+          ],
+          "enumDescriptions": [
+            "None: no lines",
+            "Lines: fine lines",
+            "Dotted lines: dots",
+            "Curved lines: lines that bend into each folder"
+          ],
+          "default": "none"
+        },
+        "tabShape": {
+          "title": "Shape of tabs",
+          "description": "What tabs look like. Those of another shape than \"plain\" are no part of the sheet.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "pills",
+            "angled",
+            "ribbons",
+            "editorial"
+          ],
+          "enumDescriptions": [
+            "Plain: as Glint has them",
+            "Pills: pills",
+            "Slanted: slanted at their sides",
+            "Ribbons: ribbons with a cut end",
+            "Numbered: numbers and words with a line under the open one, as in print"
+          ],
+          "default": "plain"
+        },
+        "meterStyle": {
+          "title": "Drive bars",
+          "description": "What the bars look like that show how full a drive is.",
+          "type": "string",
+          "enum": [
+            "smooth",
+            "segmented",
+            "striped",
+            "thin"
+          ],
+          "enumDescriptions": [
+            "Smooth: one bar",
+            "Blocks: blocks",
+            "Striped: slanted stripes",
+            "Thin: a thin line"
+          ],
+          "default": "smooth"
+        },
+        "crumbStyle": {
+          "title": "Parts of the address",
+          "description": "What is between the folders of the address.",
+          "type": "string",
+          "enum": [
+            "chevrons",
+            "slashes",
+            "pills",
+            "ribbons"
+          ],
+          "enumDescriptions": [
+            "Arrows: arrows",
+            "Slashes: slashes",
+            "Pills: nothing: each folder is a pill",
+            "Tags: nothing: each folder is a tag that points to the next"
+          ],
+          "default": "chevrons"
+        },
+        "headTracking": {
+          "title": "Room between letters",
+          "description": "How far apart the letters of the folder's name are in the head. Writing whose letters are joined, such as Arabic, stays as it is.",
+          "type": "string",
+          "enum": [
+            "tight",
+            "normal",
+            "wide",
+            "editorial"
+          ],
+          "enumDescriptions": [
+            "Tight: nearer to each other",
+            "Normal: as the font has them",
+            "Wide: farther apart",
+            "Very wide: much farther apart, as in the title of a film"
+          ],
+          "default": "normal"
+        },
+        "headEffect": {
+          "title": "Effect of the name",
+          "description": "What is done to the folder's name in the head.",
+          "type": "string",
+          "enum": [
+            "none",
+            "gradient",
+            "shadow",
+            "glow",
+            "outline"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "In two colors: it goes from the highlight color to the second one",
+            "Shadow: a shadow",
+            "Glowing: a light round it",
+            "Outlined: only its outline"
+          ],
+          "default": "none"
+        },
+        "material": {
+          "title": "Material of the glass",
+          "description": "What everything is made of that `glass` has: its blur, its edge and its surface. What it doesn't say is as `glassKind` has it.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/material"
+            }
+          ]
+        },
+        "materials": {
+          "title": "Materials of the parts",
+          "description": "What the glass of some parts is made of, where that is something else.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sheet": {
+              "title": "File list",
+              "description": "What the glass of the sheet under the files is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "sidebar": {
+              "title": "Sidebar",
+              "description": "What the glass of the sidebar is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "toolbar": {
+              "title": "Toolbar",
+              "description": "What the glass of the toolbar is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "floating": {
+              "title": "Menus",
+              "description": "What the glass of what floats: menus and dialogs is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "cards": {
+              "title": "Cards",
+              "description": "What the glass of rows and tiles that are cards is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "fields": {
+              "title": "Fields",
+              "description": "What the glass of the address and the other fields is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            },
+            "head": {
+              "title": "Header",
+              "description": "What the glass of the head over the files is made of. What it doesn't say is as `material` has it.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/material"
+                }
+              ]
+            }
+          }
+        },
+        "backdropFx": {
+          "title": "Picture that moves",
+          "description": "A picture behind the window that Glint works out and that moves: one of these by its name, or [more about it](#a-picture-that-moves) in { and }.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/backdrop"
+            }
+          ]
+        },
+        "postFx": {
+          "title": "Over the whole picture",
+          "description": "What is done to the picture of the whole window: an old screen, print, few colors, light, grain, darker corners.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "crt": {
+              "title": "Old screen",
+              "description": "The glass of an old screen.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scanlines": {
+                      "title": "Lines",
+                      "description": "How plain the lines across it are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "mask": {
+                      "title": "Dots",
+                      "description": "How plain the three colors of each of its dots are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 30
+                    },
+                    "curvature": {
+                      "title": "Bent",
+                      "description": "How dark its corners are, and how far they are bent back.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0
+                    },
+                    "bloom": {
+                      "title": "Light",
+                      "description": "How much light there is round what is bright.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 20
+                    }
+                  }
+                }
+              ]
+            },
+            "print": {
+              "title": "Print",
+              "description": "The window as something printed.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "title": "Made of",
+                      "description": "What it is made of.",
+                      "type": "string",
+                      "enum": [
+                        "halftone",
+                        "risograph"
+                      ],
+                      "enumDescriptions": [
+                        "Newspaper dots: dots that are larger where it is darker",
+                        "Two inks: two inks that don't quite lie on each other"
+                      ],
+                      "default": "halftone"
+                    },
+                    "angle": {
+                      "title": "Angle",
+                      "description": "The way its rows of dots go, in degrees.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 179,
+                      "default": 45
+                    },
+                    "frequency": {
+                      "title": "Fineness",
+                      "description": "How fine its dots are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "offset": {
+                      "title": "Shifted",
+                      "description": "Whether one ink lies a pixel beside the other.",
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                }
+              ]
+            },
+            "dither": {
+              "title": "Few colors",
+              "description": "The window in a few colors, as early screens had it.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "title": "Pattern",
+                      "description": "How the colors are strewn that stand for the others.",
+                      "type": "string",
+                      "enum": [
+                        "bayer4",
+                        "bayer8",
+                        "bluenoise"
+                      ],
+                      "enumDescriptions": [
+                        "Coarse pattern: in a pattern of four by four",
+                        "Fine pattern: in one of eight by eight",
+                        "Without a pattern: as evenly as sand"
+                      ],
+                      "default": "bayer4"
+                    },
+                    "levels": {
+                      "title": "Shades",
+                      "description": "How many shades there are of each of red, green and blue.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 8,
+                      "default": 2
+                    }
+                  }
+                }
+              ]
+            },
+            "bloom": {
+              "title": "Glow",
+              "description": "Light round what is bright.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How much of it there is.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 40
+                    },
+                    "threshold": {
+                      "title": "From",
+                      "description": "How bright something has to be to have it.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 70
+                    }
+                  }
+                }
+              ]
+            },
+            "grain": {
+              "title": "Grain",
+              "description": "The grain of film, in place of the one of `film`.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How much of it there is.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "tint": {
+                      "title": "Color",
+                      "description": "What color it has. Without it, what suits the window.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "second",
+                            "text",
+                            "quiet",
+                            "folder",
+                            "window",
+                            "sheet",
+                            "panel",
+                            "red",
+                            "orange",
+                            "yellow",
+                            "green",
+                            "teal",
+                            "blue",
+                            "purple",
+                            "pink"
+                          ],
+                          "enumDescriptions": [
+                            "The accent color: the highlight color",
+                            "The second color: the color the highlight or the light goes to, or else the folders'",
+                            "The text color: the text",
+                            "Quiet text: the second text",
+                            "Folders: folders",
+                            "The window: the window",
+                            "The files: the file list",
+                            "Menus and dialogs: menus",
+                            "Red: the theme's red",
+                            "Orange: the theme's orange",
+                            "Yellow: the theme's yellow",
+                            "Green: the theme's green",
+                            "Teal: the theme's teal",
+                            "Blue: the theme's blue",
+                            "Purple: the theme's purple",
+                            "Pink: the theme's pink"
+                          ]
+                        },
+                        {
+                          "$ref": "#/definitions/color"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "vignette": {
+              "title": "Darker corners",
+              "description": "Darker corners, in place of those of `film`.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How dark they are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "tint": {
+                      "title": "Color",
+                      "description": "What color they have. Without it, black.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "second",
+                            "text",
+                            "quiet",
+                            "folder",
+                            "window",
+                            "sheet",
+                            "panel",
+                            "red",
+                            "orange",
+                            "yellow",
+                            "green",
+                            "teal",
+                            "blue",
+                            "purple",
+                            "pink"
+                          ],
+                          "enumDescriptions": [
+                            "The accent color: the highlight color",
+                            "The second color: the color the highlight or the light goes to, or else the folders'",
+                            "The text color: the text",
+                            "Quiet text: the second text",
+                            "Folders: folders",
+                            "The window: the window",
+                            "The files: the file list",
+                            "Menus and dialogs: menus",
+                            "Red: the theme's red",
+                            "Orange: the theme's orange",
+                            "Yellow: the theme's yellow",
+                            "Green: the theme's green",
+                            "Teal: the theme's teal",
+                            "Blue: the theme's blue",
+                            "Purple: the theme's purple",
+                            "Pink: the theme's pink"
+                          ]
+                        },
+                        {
+                          "$ref": "#/definitions/color"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "emitters": {
+          "title": "Specks",
+          "description": "What falls, rises or drifts over the window: 8 kinds at the most.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/definitions/emitter"
+          }
+        },
+        "cycle": {
+          "title": "Times of day",
+          "description": "What the theme is at other [times of day](#times-of-day): two to 6 of them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stops"
+          ],
+          "properties": {
+            "stops": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "hour": {
+                    "title": "Hour",
+                    "description": "The time, in hours after midnight: 6.5 is half past six in the morning.",
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 24
+                  },
+                  "light": {
+                    "title": "Colors in the light",
+                    "description": "The colors the light has then. What isn't there is as the theme has it.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "window": {
+                        "title": "Window",
+                        "description": "The window itself: the title bar and the sidebar. It can be dark round light files, or the other way round.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "windowFill": {
+                        "title": "Window, as a blend",
+                        "description": "What `window` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `window`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "title": "Title bar",
+                        "description": "The title bar, where it isn't to be as the window is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "titleFill": {
+                        "title": "Title bar, as a blend",
+                        "description": "What `title` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `title`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "sidebar": {
+                        "title": "Sidebar",
+                        "description": "The sidebar, where it isn't to be as the window is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "sidebarFill": {
+                        "title": "Sidebar, as a blend",
+                        "description": "What `sidebar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sidebar`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "sheet": {
+                        "title": "File list",
+                        "description": "What the files lie on.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "sheetFill": {
+                        "title": "File list, as a blend",
+                        "description": "What `sheet` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sheet`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "head": {
+                        "title": "Header",
+                        "description": "What is behind the head over the files. Without it, nothing, or what headCover says. Where a drawing is behind the head, the folder's own tab has this color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "headFill": {
+                        "title": "Header, as a blend",
+                        "description": "What `head` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `head`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "toolbar": {
+                        "title": "Toolbar",
+                        "description": "The toolbar, where it isn't to be as menus are.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "toolbarFill": {
+                        "title": "Toolbar, as a blend",
+                        "description": "What `toolbar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `toolbar`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "preview": {
+                        "title": "Preview pane",
+                        "description": "The preview pane, where it isn't to be as the file list is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "previewFill": {
+                        "title": "Preview pane, as a blend",
+                        "description": "What `preview` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `preview`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "panel": {
+                        "title": "Menus",
+                        "description": "What floats: menus, dialogs and the toolbar.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "panelFill": {
+                        "title": "Menus, as a blend",
+                        "description": "What `panel` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `panel`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "card": {
+                        "title": "Cards",
+                        "description": "What rows, tiles and prints lie on where they are cards, and the boards of shelves. Without it, the same as menus.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "cardFill": {
+                        "title": "Cards, as a blend",
+                        "description": "What `card` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `card`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "text": {
+                        "title": "Text",
+                        "description": "Names, and everything else that is read.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "quiet": {
+                        "title": "Second text",
+                        "description": "Text that stands back: dates, sizes and hints.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "accent": {
+                        "title": "Highlight",
+                        "description": "What is selected or on, and what else is to be noticed.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "accentFill": {
+                        "title": "Highlight, as a blend",
+                        "description": "What `accent` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `accent`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "selection": {
+                        "title": "Selected items",
+                        "description": "What marks what is selected, where the highlight color isn't to.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "selectionFill": {
+                        "title": "Selected items, as a blend",
+                        "description": "What `selection` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `selection`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "line": {
+                        "title": "Lines",
+                        "description": "The lines between the parts of the window.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "lineFill": {
+                        "title": "Lines, as a blend",
+                        "description": "What `line` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `line`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "driveBar": {
+                        "title": "Drive bars",
+                        "description": "The bars that show how full each drive is. One that is nearly full stays red. Without it, gray in the sidebar and the highlight color in This PC.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "folder": {
+                        "title": "Folders",
+                        "description": "The pictures of folders that have no color of their own.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "red": {
+                        "title": "Red",
+                        "description": "Pictures, and what is wrong.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "orange": {
+                        "title": "Orange",
+                        "description": "Music and archives.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "yellow": {
+                        "title": "Yellow",
+                        "description": "Shortcuts and keys.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "green": {
+                        "title": "Green",
+                        "description": "Spreadsheets, downloads, and what went well.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "teal": {
+                        "title": "Teal",
+                        "description": "Programs' own files.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "blue": {
+                        "title": "Blue",
+                        "description": "Documents.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "purple": {
+                        "title": "Purple",
+                        "description": "Videos and code.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "pink": {
+                        "title": "Pink",
+                        "description": "The gallery.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "glow": {
+                        "title": "Light",
+                        "description": "The light behind the window, where glowFrom is \"own\". Without it, the highlight color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "glowFill": {
+                        "title": "Light, as a blend",
+                        "description": "What `glow` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `glow`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "patternColor": {
+                        "title": "Color of the pattern",
+                        "description": "What the pattern is drawn in. Without it, the text color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "weatherColor": {
+                        "title": "Color of the weather",
+                        "description": "What the weather is drawn in, and two lighter ones beside it. Without it, colors from the theme.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "scene": {
+                        "title": "Scene in this mode",
+                        "description": "The scene in this mode alone: a meadow by day can be a town by night.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "peaks",
+                          "dunes",
+                          "forest",
+                          "meadow",
+                          "sea",
+                          "reef",
+                          "clouds",
+                          "blossom",
+                          "city",
+                          "rooftops",
+                          "planets",
+                          "sunset",
+                          "rays",
+                          "shapes",
+                          "ribbons",
+                          "circuit",
+                          "own"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Mountains: ranges of mountains, one behind the other",
+                          "Dunes: a desert under a low sun",
+                          "Forest: pines in the fog",
+                          "Meadow: grass, flowers and fireflies",
+                          "Sea: waves and a lighthouse",
+                          "Reef: fish and corals",
+                          "Clouds: round clouds",
+                          "Blossom: a branch in flower",
+                          "City: a town by night",
+                          "Rooftops: a cat on the roofs",
+                          "Planets: planets and their paths",
+                          "Retro sunset: a sun going down over a grid",
+                          "Rays: rays from a corner",
+                          "Shapes: circles, arcs and zigzags",
+                          "Ribbons: bands that flow",
+                          "Circuit board: the paths of a circuit board",
+                          "Your own: the drawing called \"scene\" in \"drawings\""
+                        ]
+                      },
+                      "pattern": {
+                        "title": "Pattern in this mode",
+                        "description": "The pattern in this mode alone.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "dots",
+                          "grid",
+                          "lines",
+                          "hatch",
+                          "crosses",
+                          "checks",
+                          "waves",
+                          "honeycomb",
+                          "hills",
+                          "stars",
+                          "leaves",
+                          "confetti",
+                          "own"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Dots: rows of dots",
+                          "Grid: squared paper",
+                          "Scan lines: fine lines across, as an old screen has them",
+                          "Hatching: fine slanted lines",
+                          "Crosses: small crosses, far apart",
+                          "Checks: a chessboard",
+                          "Waves: waves, as they are drawn in Japan",
+                          "Honeycomb: cells with six sides",
+                          "Map of hills: the lines of a map of hills",
+                          "Stars: the night sky",
+                          "Leaves: leaves",
+                          "Confetti: bits of paper in the theme's colors",
+                          "Your own: the tile called \"pattern\" in \"drawings\""
+                        ]
+                      },
+                      "weather": {
+                        "title": "Weather in this mode",
+                        "description": "The weather in this mode alone.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "snow",
+                          "rain",
+                          "petals",
+                          "leaves",
+                          "fireflies",
+                          "bubbles",
+                          "embers",
+                          "stars",
+                          "code"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Snow: snow",
+                          "Rain: rain",
+                          "Petals: petals in the wind",
+                          "Falling leaves: leaves in the wind",
+                          "Fireflies: fireflies",
+                          "Bubbles: bubbles that rise",
+                          "Embers: sparks of a fire",
+                          "Twinkling stars: stars that twinkle",
+                          "Falling code: letters that fall, as on an old terminal"
+                        ]
+                      },
+                      "syntax": {
+                        "title": "Colors of code",
+                        "description": "What code is written in, in the preview and in the editor. What it has none for is the nearest of the colors above, from `red` to `pink`, and all of it is made as strong as it takes to read it.",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "keyword": {
+                            "title": "Words of the language",
+                            "description": "The words of a language: `fn`, `if`, `return`.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "string": {
+                            "title": "Texts",
+                            "description": "Texts between quotes.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "number": {
+                            "title": "Numbers",
+                            "description": "Numbers.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "function": {
+                            "title": "Functions",
+                            "description": "The names of functions.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "typeName": {
+                            "title": "Types",
+                            "description": "The names of types.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "comment": {
+                            "title": "Comments",
+                            "description": "Comments. They can be quieter than the rest.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "operator": {
+                            "title": "Signs",
+                            "description": "Signs between values: `+`, `=>`, `::`.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "tag": {
+                            "title": "Tags",
+                            "description": "The tags of a markup, such as those of a web page.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "attr": {
+                            "title": "Attributes",
+                            "description": "What a tag is given, and the keys of an object.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "macroName": {
+                            "title": "Macros",
+                            "description": "The names of macros.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffAdd": {
+                            "title": "Lines added",
+                            "description": "Lines that one of two texts has more.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffMod": {
+                            "title": "Lines changed",
+                            "description": "Lines that are in both and differ.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffDel": {
+                            "title": "Lines taken away",
+                            "description": "Lines that one of two texts has no more.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "treemap": {
+                        "title": "Colors of the disk map",
+                        "description": "What the map of a disk tells kinds of files apart by. Without it, each kind has its own.",
+                        "type": "string",
+                        "enum": [
+                          "kinds",
+                          "harmonic",
+                          "monochrome",
+                          "neon",
+                          "pastel",
+                          "thermal"
+                        ],
+                        "enumDescriptions": [
+                          "Each kind its own: each kind of file its own color",
+                          "In harmony with the accent: colors evenly round the wheel from the highlight color",
+                          "Shades of the accent: shades of the highlight color, the strongest for what takes up the most",
+                          "Neon: as strong as a screen has them",
+                          "Pastel: light and soft",
+                          "By heat: from red for what takes up the most to blue for what takes up the least"
+                        ]
+                      }
+                    }
+                  },
+                  "dark": {
+                    "title": "Colors in the dark",
+                    "description": "The colors the dark has then. What isn't there is as the theme has it.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "window": {
+                        "title": "Window",
+                        "description": "The window itself: the title bar and the sidebar. It can be dark round light files, or the other way round.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "windowFill": {
+                        "title": "Window, as a blend",
+                        "description": "What `window` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `window`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "title": "Title bar",
+                        "description": "The title bar, where it isn't to be as the window is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "titleFill": {
+                        "title": "Title bar, as a blend",
+                        "description": "What `title` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `title`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "sidebar": {
+                        "title": "Sidebar",
+                        "description": "The sidebar, where it isn't to be as the window is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "sidebarFill": {
+                        "title": "Sidebar, as a blend",
+                        "description": "What `sidebar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sidebar`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "sheet": {
+                        "title": "File list",
+                        "description": "What the files lie on.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "sheetFill": {
+                        "title": "File list, as a blend",
+                        "description": "What `sheet` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sheet`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "head": {
+                        "title": "Header",
+                        "description": "What is behind the head over the files. Without it, nothing, or what headCover says. Where a drawing is behind the head, the folder's own tab has this color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "headFill": {
+                        "title": "Header, as a blend",
+                        "description": "What `head` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `head`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "toolbar": {
+                        "title": "Toolbar",
+                        "description": "The toolbar, where it isn't to be as menus are.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "toolbarFill": {
+                        "title": "Toolbar, as a blend",
+                        "description": "What `toolbar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `toolbar`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "preview": {
+                        "title": "Preview pane",
+                        "description": "The preview pane, where it isn't to be as the file list is.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "previewFill": {
+                        "title": "Preview pane, as a blend",
+                        "description": "What `preview` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `preview`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "panel": {
+                        "title": "Menus",
+                        "description": "What floats: menus, dialogs and the toolbar.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "panelFill": {
+                        "title": "Menus, as a blend",
+                        "description": "What `panel` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `panel`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "card": {
+                        "title": "Cards",
+                        "description": "What rows, tiles and prints lie on where they are cards, and the boards of shelves. Without it, the same as menus.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "cardFill": {
+                        "title": "Cards, as a blend",
+                        "description": "What `card` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `card`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "text": {
+                        "title": "Text",
+                        "description": "Names, and everything else that is read.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "quiet": {
+                        "title": "Second text",
+                        "description": "Text that stands back: dates, sizes and hints.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "accent": {
+                        "title": "Highlight",
+                        "description": "What is selected or on, and what else is to be noticed.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "accentFill": {
+                        "title": "Highlight, as a blend",
+                        "description": "What `accent` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `accent`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "selection": {
+                        "title": "Selected items",
+                        "description": "What marks what is selected, where the highlight color isn't to.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "selectionFill": {
+                        "title": "Selected items, as a blend",
+                        "description": "What `selection` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `selection`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "line": {
+                        "title": "Lines",
+                        "description": "The lines between the parts of the window.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "lineFill": {
+                        "title": "Lines, as a blend",
+                        "description": "What `line` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `line`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blendOfTwo"
+                          }
+                        ]
+                      },
+                      "driveBar": {
+                        "title": "Drive bars",
+                        "description": "The bars that show how full each drive is. One that is nearly full stays red. Without it, gray in the sidebar and the highlight color in This PC.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "folder": {
+                        "title": "Folders",
+                        "description": "The pictures of folders that have no color of their own.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "red": {
+                        "title": "Red",
+                        "description": "Pictures, and what is wrong.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "orange": {
+                        "title": "Orange",
+                        "description": "Music and archives.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "yellow": {
+                        "title": "Yellow",
+                        "description": "Shortcuts and keys.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "green": {
+                        "title": "Green",
+                        "description": "Spreadsheets, downloads, and what went well.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "teal": {
+                        "title": "Teal",
+                        "description": "Programs' own files.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "blue": {
+                        "title": "Blue",
+                        "description": "Documents.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "purple": {
+                        "title": "Purple",
+                        "description": "Videos and code.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "pink": {
+                        "title": "Pink",
+                        "description": "The gallery.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "glow": {
+                        "title": "Light",
+                        "description": "The light behind the window, where glowFrom is \"own\". Without it, the highlight color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/fill"
+                          }
+                        ]
+                      },
+                      "glowFill": {
+                        "title": "Light, as a blend",
+                        "description": "What `glow` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `glow`, which is for a Glint from before 1.3.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/blend"
+                          }
+                        ]
+                      },
+                      "patternColor": {
+                        "title": "Color of the pattern",
+                        "description": "What the pattern is drawn in. Without it, the text color.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "weatherColor": {
+                        "title": "Color of the weather",
+                        "description": "What the weather is drawn in, and two lighter ones beside it. Without it, colors from the theme.",
+                        "allOf": [
+                          {
+                            "$ref": "#/definitions/color"
+                          }
+                        ]
+                      },
+                      "scene": {
+                        "title": "Scene in this mode",
+                        "description": "The scene in this mode alone: a meadow by day can be a town by night.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "peaks",
+                          "dunes",
+                          "forest",
+                          "meadow",
+                          "sea",
+                          "reef",
+                          "clouds",
+                          "blossom",
+                          "city",
+                          "rooftops",
+                          "planets",
+                          "sunset",
+                          "rays",
+                          "shapes",
+                          "ribbons",
+                          "circuit",
+                          "own"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Mountains: ranges of mountains, one behind the other",
+                          "Dunes: a desert under a low sun",
+                          "Forest: pines in the fog",
+                          "Meadow: grass, flowers and fireflies",
+                          "Sea: waves and a lighthouse",
+                          "Reef: fish and corals",
+                          "Clouds: round clouds",
+                          "Blossom: a branch in flower",
+                          "City: a town by night",
+                          "Rooftops: a cat on the roofs",
+                          "Planets: planets and their paths",
+                          "Retro sunset: a sun going down over a grid",
+                          "Rays: rays from a corner",
+                          "Shapes: circles, arcs and zigzags",
+                          "Ribbons: bands that flow",
+                          "Circuit board: the paths of a circuit board",
+                          "Your own: the drawing called \"scene\" in \"drawings\""
+                        ]
+                      },
+                      "pattern": {
+                        "title": "Pattern in this mode",
+                        "description": "The pattern in this mode alone.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "dots",
+                          "grid",
+                          "lines",
+                          "hatch",
+                          "crosses",
+                          "checks",
+                          "waves",
+                          "honeycomb",
+                          "hills",
+                          "stars",
+                          "leaves",
+                          "confetti",
+                          "own"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Dots: rows of dots",
+                          "Grid: squared paper",
+                          "Scan lines: fine lines across, as an old screen has them",
+                          "Hatching: fine slanted lines",
+                          "Crosses: small crosses, far apart",
+                          "Checks: a chessboard",
+                          "Waves: waves, as they are drawn in Japan",
+                          "Honeycomb: cells with six sides",
+                          "Map of hills: the lines of a map of hills",
+                          "Stars: the night sky",
+                          "Leaves: leaves",
+                          "Confetti: bits of paper in the theme's colors",
+                          "Your own: the tile called \"pattern\" in \"drawings\""
+                        ]
+                      },
+                      "weather": {
+                        "title": "Weather in this mode",
+                        "description": "The weather in this mode alone.",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "snow",
+                          "rain",
+                          "petals",
+                          "leaves",
+                          "fireflies",
+                          "bubbles",
+                          "embers",
+                          "stars",
+                          "code"
+                        ],
+                        "enumDescriptions": [
+                          "None: nothing",
+                          "Snow: snow",
+                          "Rain: rain",
+                          "Petals: petals in the wind",
+                          "Falling leaves: leaves in the wind",
+                          "Fireflies: fireflies",
+                          "Bubbles: bubbles that rise",
+                          "Embers: sparks of a fire",
+                          "Twinkling stars: stars that twinkle",
+                          "Falling code: letters that fall, as on an old terminal"
+                        ]
+                      },
+                      "syntax": {
+                        "title": "Colors of code",
+                        "description": "What code is written in, in the preview and in the editor. What it has none for is the nearest of the colors above, from `red` to `pink`, and all of it is made as strong as it takes to read it.",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "keyword": {
+                            "title": "Words of the language",
+                            "description": "The words of a language: `fn`, `if`, `return`.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "string": {
+                            "title": "Texts",
+                            "description": "Texts between quotes.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "number": {
+                            "title": "Numbers",
+                            "description": "Numbers.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "function": {
+                            "title": "Functions",
+                            "description": "The names of functions.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "typeName": {
+                            "title": "Types",
+                            "description": "The names of types.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "comment": {
+                            "title": "Comments",
+                            "description": "Comments. They can be quieter than the rest.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "operator": {
+                            "title": "Signs",
+                            "description": "Signs between values: `+`, `=>`, `::`.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "tag": {
+                            "title": "Tags",
+                            "description": "The tags of a markup, such as those of a web page.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "attr": {
+                            "title": "Attributes",
+                            "description": "What a tag is given, and the keys of an object.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "macroName": {
+                            "title": "Macros",
+                            "description": "The names of macros.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffAdd": {
+                            "title": "Lines added",
+                            "description": "Lines that one of two texts has more.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffMod": {
+                            "title": "Lines changed",
+                            "description": "Lines that are in both and differ.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          },
+                          "diffDel": {
+                            "title": "Lines taken away",
+                            "description": "Lines that one of two texts has no more.",
+                            "allOf": [
+                              {
+                                "$ref": "#/definitions/color"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "treemap": {
+                        "title": "Colors of the disk map",
+                        "description": "What the map of a disk tells kinds of files apart by. Without it, each kind has its own.",
+                        "type": "string",
+                        "enum": [
+                          "kinds",
+                          "harmonic",
+                          "monochrome",
+                          "neon",
+                          "pastel",
+                          "thermal"
+                        ],
+                        "enumDescriptions": [
+                          "Each kind its own: each kind of file its own color",
+                          "In harmony with the accent: colors evenly round the wheel from the highlight color",
+                          "Shades of the accent: shades of the highlight color, the strongest for what takes up the most",
+                          "Neon: as strong as a screen has them",
+                          "Pastel: light and soft",
+                          "By heat: from red for what takes up the most to blue for what takes up the least"
+                        ]
+                      }
+                    }
+                  },
+                  "glowStrength": {
+                    "title": "Strength of the light",
+                    "description": "What `glowStrength` is then.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "sceneStrength": {
+                    "title": "Strength of the scene",
+                    "description": "What `sceneStrength` is then.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "patternStrength": {
+                    "title": "Strength of the pattern",
+                    "description": "What `patternStrength` is then.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "weatherStrength": {
+                    "title": "Strength of the weather",
+                    "description": "What `weatherStrength` is then.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "seeThrough": {
+                    "title": "Seen through the file list",
+                    "description": "What `seeThrough` is then.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "hour"
+                ]
+              }
+            }
+          }
+        },
+        "moods": {
+          "title": "Kinds of places",
+          "description": "What the theme is in [some kinds of places](#kinds-of-places), such as Music.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "title": "Home",
+              "description": "What the theme is in Home.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "desktop": {
+              "title": "Desktop",
+              "description": "What the theme is in the desktop.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "documents": {
+              "title": "Documents",
+              "description": "What the theme is in Documents.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "downloads": {
+              "title": "Downloads",
+              "description": "What the theme is in Downloads.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "pictures": {
+              "title": "Pictures",
+              "description": "What the theme is in Pictures.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "music": {
+              "title": "Music",
+              "description": "What the theme is in Music.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "videos": {
+              "title": "Videos",
+              "description": "What the theme is in Videos.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "gallery": {
+              "title": "Gallery",
+              "description": "What the theme is in the gallery.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "recent": {
+              "title": "Recent",
+              "description": "What the theme is in Recent.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "code": {
+              "title": "Code projects",
+              "description": "What the theme is in a folder that somebody writes programs in.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "archive": {
+              "title": "Archives",
+              "description": "What the theme is in the inside of an archive.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "recycle": {
+              "title": "Recycle Bin",
+              "description": "What the theme is in the Recycle Bin.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            },
+            "search": {
+              "title": "Search results",
+              "description": "What the theme is in what a search has found.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/mood"
+                }
+              ]
+            }
+          }
         }
       }
     }
@@ -1618,7 +4045,7 @@
     "color": {
       "type": "string",
       "format": "color-hex",
-      "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+      "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
     },
     "fill": {
       "anyOf": [
@@ -1627,12 +4054,40 @@
         },
         {
           "type": "string",
-          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}) to #([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})( at ([0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?$",
+          "pattern": "^(?:#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}) to #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: at (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?)$",
           "description": "A color that goes to another. The number is the way it goes, round the clock: 0 is up, 90 to the right, 180 down.",
           "examples": [
             "#1b1030 to #ff4d8d",
             "#1b1030 to #ff4d8d at 90"
           ]
+        }
+      ]
+    },
+    "blend": {
+      "type": "string",
+      "pattern": "^(?:(?:srgb|oklab|oklch)\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}\\)(?: at (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?|radial\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}(?: at (?:[0-9]|[1-9][0-9]|100)% (?:[0-9]|[1-9][0-9]|100)%)?(?: ellipse)?(?: in (?:oklab|oklch))?\\)|conic\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}(?: at (?:[0-9]|[1-9][0-9]|100)% (?:[0-9]|[1-9][0-9]|100)%)?(?: from (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?(?: in (?:oklab|oklch))?\\)|mesh\\((?:2x2)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){3}\\)|mesh\\((?:2x3|3x2)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){5}\\)|mesh\\((?:3x3)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){8}\\))$",
+      "examples": [
+        "oklch(#1b1030, #7a2060 45%, #ff4d8d) at 135",
+        "radial(#ff4d8d, #1b1030 at 50% 0% in oklab)",
+        "mesh(2x2: #1b1030, #7a2060, #102040, #ff4d8d)"
+      ]
+    },
+    "blendOfTwo": {
+      "type": "string",
+      "pattern": "^(?:#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}) to #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: at (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?|(?:srgb|oklab|oklch)\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}\\)(?: at (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?|radial\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}(?: at (?:[0-9]|[1-9][0-9]|100)% (?:[0-9]|[1-9][0-9]|100)%)?(?: ellipse)?(?: in (?:oklab|oklch))?\\)|conic\\(#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: (?:[0-9]|[1-9][0-9]|100)%)?){1,7}(?: at (?:[0-9]|[1-9][0-9]|100)% (?:[0-9]|[1-9][0-9]|100)%)?(?: from (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?(?: in (?:oklab|oklch))?\\)|mesh\\((?:2x2)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){3}\\)|mesh\\((?:2x3|3x2)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){5}\\)|mesh\\((?:3x3)(?: (?:srgb|oklch))?: #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?(?:, #(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})(?: [+-](?:[0-9]|[1-4][0-9]|50) [+-](?:[0-9]|[1-4][0-9]|50))?){8}\\))$",
+      "examples": [
+        "oklch(#1b1030, #7a2060 45%, #ff4d8d) at 135",
+        "radial(#ff4d8d, #1b1030 at 50% 0% in oklab)",
+        "mesh(2x2: #1b1030, #7a2060, #102040, #ff4d8d)"
+      ]
+    },
+    "anyFill": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/fill"
+        },
+        {
+          "$ref": "#/definitions/blend"
         }
       ]
     },
@@ -3593,8 +6048,8 @@
           "title": "Height",
           "description": "How many pixels it is high.",
           "type": "integer",
-          "minimum": 12,
-          "maximum": 1000,
+          "minimum": 8,
+          "maximum": 2400,
           "default": 120
         },
         "on": {
@@ -3699,14 +6154,22 @@
             "floats",
             "drifts",
             "glows",
-            "passes"
+            "passes",
+            "swings",
+            "breathes",
+            "orbits",
+            "bobs"
           ],
           "enumDescriptions": [
             "Stays still: it stays where it is",
             "Floats: up and down, as a balloon",
             "Drifts: to one side and back, farther than it floats: a leaf on water",
             "Glows: it turns pale and comes back, as embers do",
-            "Passes by: across all of what it is on, to the right or, with \"flip\", to the left, and in again at the other side: a cloud, a train"
+            "Passes by: across all of what it is on, to the right or, with \"flip\", to the left, and in again at the other side: a cloud, a train",
+            "Swings: to one side and back round the point that \"pivot\" says: a lantern",
+            "Breathes: it grows a little and comes back, as something asleep",
+            "Circles: round and round, as a moon",
+            "Bobs: up and down while it tilts, as a boat"
           ],
           "default": "still"
         },
@@ -3729,6 +6192,129 @@
           "description": "At the top or the foot of the sidebar: the rows begin under it, or end over it, and none of them lies on it. Where it would take more than a third of a low sidebar, it is not there.",
           "type": "boolean",
           "default": false
+        },
+        "frames": {
+          "title": "Pictures after it",
+          "description": "What it shows after `draw`, one after another: 8 at the most. It needs `fps`.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/definitions/motif"
+          }
+        },
+        "fps": {
+          "title": "Pictures a second",
+          "description": "How many of those it shows in a second.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24,
+          "default": 0
+        },
+        "pingPong": {
+          "title": "To and fro",
+          "description": "Whether it goes back through them from the last, and not on from the first again.",
+          "type": "boolean",
+          "default": false
+        },
+        "pivot": {
+          "title": "Hangs from",
+          "description": "The point of it that stays where it is while it swings.",
+          "type": "string",
+          "enum": [
+            "top-start",
+            "top",
+            "top-end",
+            "start",
+            "middle",
+            "end",
+            "bottom-start",
+            "bottom",
+            "bottom-end"
+          ],
+          "enumDescriptions": [
+            "Top left: the upper left corner",
+            "Top: the middle of the top",
+            "Top right: the upper right corner",
+            "Left: the middle of the left side",
+            "Middle: the middle",
+            "Right: the middle of the right side",
+            "Bottom left: the lower left corner",
+            "Bottom: the middle of the foot",
+            "Bottom right: the lower right corner"
+          ],
+          "default": "top"
+        },
+        "speed": {
+          "title": "Speed",
+          "description": "How fast it moves. 50 is as it comes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "reach": {
+          "title": "How far",
+          "description": "How far it moves. 50 is as it comes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "parallax": {
+          "title": "Goes along",
+          "description": "How far it goes along with the files as they are scrolled, and with the pointer.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scrollX": {
+              "title": "With the files, across",
+              "description": "How much of their way it goes with the files, across, of 100. Less than 0 is the other way.",
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100,
+              "default": 0
+            },
+            "scrollY": {
+              "title": "With the files, down",
+              "description": "How much of their way it goes with the files, down, of 100. Less than 0 is the other way.",
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100,
+              "default": 0
+            },
+            "pointerX": {
+              "title": "With the pointer, across",
+              "description": "How far it goes with the pointer, across, of 100. Less than 0 is the other way.",
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100,
+              "default": 0
+            },
+            "pointerY": {
+              "title": "With the pointer, down",
+              "description": "How far it goes with the pointer, down, of 100. Less than 0 is the other way.",
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100,
+              "default": 0
+            }
+          }
+        },
+        "mode": {
+          "title": "Mode",
+          "description": "The mode it is there in.",
+          "type": "string",
+          "enum": [
+            "both",
+            "dark",
+            "light"
+          ],
+          "enumDescriptions": [
+            "Light and dark: in both",
+            "Only in the dark: in the dark alone",
+            "Only in the light: in the light alone"
+          ],
+          "default": "both"
         }
       },
       "required": [
@@ -3753,12 +6339,30 @@
             }
           ]
         },
+        "windowFill": {
+          "title": "Window, as a blend",
+          "description": "What `window` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `window`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "title": {
           "title": "Title bar",
           "description": "The title bar, where it isn't to be as the window is.",
           "allOf": [
             {
               "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "titleFill": {
+          "title": "Title bar, as a blend",
+          "description": "What `title` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `title`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
             }
           ]
         },
@@ -3771,12 +6375,30 @@
             }
           ]
         },
+        "sidebarFill": {
+          "title": "Sidebar, as a blend",
+          "description": "What `sidebar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sidebar`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "sheet": {
           "title": "File list",
           "description": "What the files lie on.",
           "allOf": [
             {
               "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "sheetFill": {
+          "title": "File list, as a blend",
+          "description": "What `sheet` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `sheet`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blendOfTwo"
             }
           ]
         },
@@ -3789,12 +6411,30 @@
             }
           ]
         },
+        "headFill": {
+          "title": "Header, as a blend",
+          "description": "What `head` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `head`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "toolbar": {
           "title": "Toolbar",
           "description": "The toolbar, where it isn't to be as menus are.",
           "allOf": [
             {
               "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "toolbarFill": {
+          "title": "Toolbar, as a blend",
+          "description": "What `toolbar` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `toolbar`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
             }
           ]
         },
@@ -3807,6 +6447,15 @@
             }
           ]
         },
+        "previewFill": {
+          "title": "Preview pane, as a blend",
+          "description": "What `preview` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `preview`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "panel": {
           "title": "Menus",
           "description": "What floats: menus, dialogs and the toolbar.",
@@ -3816,12 +6465,30 @@
             }
           ]
         },
+        "panelFill": {
+          "title": "Menus, as a blend",
+          "description": "What `panel` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `panel`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blendOfTwo"
+            }
+          ]
+        },
         "card": {
           "title": "Cards",
           "description": "What rows, tiles and prints lie on where they are cards, and the boards of shelves. Without it, the same as menus.",
           "allOf": [
             {
               "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "cardFill": {
+          "title": "Cards, as a blend",
+          "description": "What `card` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `card`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blendOfTwo"
             }
           ]
         },
@@ -3852,6 +6519,15 @@
             }
           ]
         },
+        "accentFill": {
+          "title": "Highlight, as a blend",
+          "description": "What `accent` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `accent`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "selection": {
           "title": "Selected items",
           "description": "What marks what is selected, where the highlight color isn't to.",
@@ -3861,12 +6537,30 @@
             }
           ]
         },
+        "selectionFill": {
+          "title": "Selected items, as a blend",
+          "description": "What `selection` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `selection`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
+            }
+          ]
+        },
         "line": {
           "title": "Lines",
           "description": "The lines between the parts of the window.",
           "allOf": [
             {
               "$ref": "#/definitions/color"
+            }
+          ]
+        },
+        "lineFill": {
+          "title": "Lines, as a blend",
+          "description": "What `line` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `line`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blendOfTwo"
             }
           ]
         },
@@ -3966,6 +6660,15 @@
           "allOf": [
             {
               "$ref": "#/definitions/fill"
+            }
+          ]
+        },
+        "glowFill": {
+          "title": "Light, as a blend",
+          "description": "What `glow` is where that is [a blend](#blends) of more colors, or one that goes another way. It comes before `glow`, which is for a Glint from before 1.3.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/blend"
             }
           ]
         },
@@ -4097,8 +6800,1740 @@
             "Twinkling stars: stars that twinkle",
             "Falling code: letters that fall, as on an old terminal"
           ]
+        },
+        "syntax": {
+          "title": "Colors of code",
+          "description": "What code is written in, in the preview and in the editor. What it has none for is the nearest of the colors above, from `red` to `pink`, and all of it is made as strong as it takes to read it.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "keyword": {
+              "title": "Words of the language",
+              "description": "The words of a language: `fn`, `if`, `return`.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "string": {
+              "title": "Texts",
+              "description": "Texts between quotes.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "number": {
+              "title": "Numbers",
+              "description": "Numbers.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "function": {
+              "title": "Functions",
+              "description": "The names of functions.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "typeName": {
+              "title": "Types",
+              "description": "The names of types.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "comment": {
+              "title": "Comments",
+              "description": "Comments. They can be quieter than the rest.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "operator": {
+              "title": "Signs",
+              "description": "Signs between values: `+`, `=>`, `::`.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "tag": {
+              "title": "Tags",
+              "description": "The tags of a markup, such as those of a web page.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "attr": {
+              "title": "Attributes",
+              "description": "What a tag is given, and the keys of an object.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "macroName": {
+              "title": "Macros",
+              "description": "The names of macros.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "diffAdd": {
+              "title": "Lines added",
+              "description": "Lines that one of two texts has more.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "diffMod": {
+              "title": "Lines changed",
+              "description": "Lines that are in both and differ.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            },
+            "diffDel": {
+              "title": "Lines taken away",
+              "description": "Lines that one of two texts has no more.",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/color"
+                }
+              ]
+            }
+          }
+        },
+        "treemap": {
+          "title": "Colors of the disk map",
+          "description": "What the map of a disk tells kinds of files apart by. Without it, each kind has its own.",
+          "type": "string",
+          "enum": [
+            "kinds",
+            "harmonic",
+            "monochrome",
+            "neon",
+            "pastel",
+            "thermal"
+          ],
+          "enumDescriptions": [
+            "Each kind its own: each kind of file its own color",
+            "In harmony with the accent: colors evenly round the wheel from the highlight color",
+            "Shades of the accent: shades of the highlight color, the strongest for what takes up the most",
+            "Neon: as strong as a screen has them",
+            "Pastel: light and soft",
+            "By heat: from red for what takes up the most to blue for what takes up the least"
+          ]
+        },
+        "sceneStrength": {
+          "title": "Strength of the scene",
+          "description": "The same as `sceneStrength` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "patternStrength": {
+          "title": "Strength of the pattern",
+          "description": "The same as `patternStrength` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "weatherStrength": {
+          "title": "Strength of the weather",
+          "description": "The same as `weatherStrength` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "glowFrom": {
+          "title": "Color of the light",
+          "description": "The same as `glowFrom` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "place",
+            "accent",
+            "own"
+          ],
+          "enumDescriptions": [
+            "The folder: Pictures, Music and the other places each have a color",
+            "The accent color: the highlight color, everywhere",
+            "My own: the color called glow, in \"dark\" and in \"light\""
+          ]
+        },
+        "glowShape": {
+          "title": "Where the light is from",
+          "description": "The same as `glowShape` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "corner",
+            "lamp",
+            "horizon",
+            "corners",
+            "whole"
+          ],
+          "enumDescriptions": [
+            "From the sidebar: the corner over the sidebar, thinner along the top",
+            "From above: the middle of the top edge",
+            "From below: the foot of the window",
+            "From two corners: two corners that face each other, each with its own color",
+            "All over: everywhere, from one color to the other"
+          ]
+        },
+        "glowStrength": {
+          "title": "Strength of the light",
+          "description": "The same as `glowStrength` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "seeThrough": {
+          "title": "Seen through the file list",
+          "description": "The same as `seeThrough` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "desktop": {
+          "title": "Seen of the desktop",
+          "description": "The same as `desktop` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "film": {
+          "title": "Film",
+          "description": "The same as `film` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "scan",
+            "grain",
+            "vignette"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Old screen: the lines of an old screen",
+            "Grain: the grain of paper and film",
+            "Dark edges: darker toward the edges"
+          ]
+        },
+        "postFx": {
+          "title": "Over the whole picture",
+          "description": "The same as `postFx` in \"style\", in this mode alone.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "crt": {
+              "title": "Old screen",
+              "description": "The glass of an old screen.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scanlines": {
+                      "title": "Lines",
+                      "description": "How plain the lines across it are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "mask": {
+                      "title": "Dots",
+                      "description": "How plain the three colors of each of its dots are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 30
+                    },
+                    "curvature": {
+                      "title": "Bent",
+                      "description": "How dark its corners are, and how far they are bent back.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 0
+                    },
+                    "bloom": {
+                      "title": "Light",
+                      "description": "How much light there is round what is bright.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 20
+                    }
+                  }
+                }
+              ]
+            },
+            "print": {
+              "title": "Print",
+              "description": "The window as something printed.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "title": "Made of",
+                      "description": "What it is made of.",
+                      "type": "string",
+                      "enum": [
+                        "halftone",
+                        "risograph"
+                      ],
+                      "enumDescriptions": [
+                        "Newspaper dots: dots that are larger where it is darker",
+                        "Two inks: two inks that don't quite lie on each other"
+                      ],
+                      "default": "halftone"
+                    },
+                    "angle": {
+                      "title": "Angle",
+                      "description": "The way its rows of dots go, in degrees.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 179,
+                      "default": 45
+                    },
+                    "frequency": {
+                      "title": "Fineness",
+                      "description": "How fine its dots are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "offset": {
+                      "title": "Shifted",
+                      "description": "Whether one ink lies a pixel beside the other.",
+                      "type": "boolean",
+                      "default": false
+                    }
+                  }
+                }
+              ]
+            },
+            "dither": {
+              "title": "Few colors",
+              "description": "The window in a few colors, as early screens had it.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "title": "Pattern",
+                      "description": "How the colors are strewn that stand for the others.",
+                      "type": "string",
+                      "enum": [
+                        "bayer4",
+                        "bayer8",
+                        "bluenoise"
+                      ],
+                      "enumDescriptions": [
+                        "Coarse pattern: in a pattern of four by four",
+                        "Fine pattern: in one of eight by eight",
+                        "Without a pattern: as evenly as sand"
+                      ],
+                      "default": "bayer4"
+                    },
+                    "levels": {
+                      "title": "Shades",
+                      "description": "How many shades there are of each of red, green and blue.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 8,
+                      "default": 2
+                    }
+                  }
+                }
+              ]
+            },
+            "bloom": {
+              "title": "Glow",
+              "description": "Light round what is bright.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How much of it there is.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 40
+                    },
+                    "threshold": {
+                      "title": "From",
+                      "description": "How bright something has to be to have it.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 70
+                    }
+                  }
+                }
+              ]
+            },
+            "grain": {
+              "title": "Grain",
+              "description": "The grain of film, in place of the one of `film`.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How much of it there is.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "tint": {
+                      "title": "Color",
+                      "description": "What color it has. Without it, what suits the window.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "second",
+                            "text",
+                            "quiet",
+                            "folder",
+                            "window",
+                            "sheet",
+                            "panel",
+                            "red",
+                            "orange",
+                            "yellow",
+                            "green",
+                            "teal",
+                            "blue",
+                            "purple",
+                            "pink"
+                          ],
+                          "enumDescriptions": [
+                            "The accent color: the highlight color",
+                            "The second color: the color the highlight or the light goes to, or else the folders'",
+                            "The text color: the text",
+                            "Quiet text: the second text",
+                            "Folders: folders",
+                            "The window: the window",
+                            "The files: the file list",
+                            "Menus and dialogs: menus",
+                            "Red: the theme's red",
+                            "Orange: the theme's orange",
+                            "Yellow: the theme's yellow",
+                            "Green: the theme's green",
+                            "Teal: the theme's teal",
+                            "Blue: the theme's blue",
+                            "Purple: the theme's purple",
+                            "Pink: the theme's pink"
+                          ]
+                        },
+                        {
+                          "$ref": "#/definitions/color"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "vignette": {
+              "title": "Darker corners",
+              "description": "Darker corners, in place of those of `film`.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "description": "As it comes."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "strength": {
+                      "title": "Strength",
+                      "description": "How dark they are.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "default": 50
+                    },
+                    "tint": {
+                      "title": "Color",
+                      "description": "What color they have. Without it, black.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "accent",
+                            "second",
+                            "text",
+                            "quiet",
+                            "folder",
+                            "window",
+                            "sheet",
+                            "panel",
+                            "red",
+                            "orange",
+                            "yellow",
+                            "green",
+                            "teal",
+                            "blue",
+                            "purple",
+                            "pink"
+                          ],
+                          "enumDescriptions": [
+                            "The accent color: the highlight color",
+                            "The second color: the color the highlight or the light goes to, or else the folders'",
+                            "The text color: the text",
+                            "Quiet text: the second text",
+                            "Folders: folders",
+                            "The window: the window",
+                            "The files: the file list",
+                            "Menus and dialogs: menus",
+                            "Red: the theme's red",
+                            "Orange: the theme's orange",
+                            "Yellow: the theme's yellow",
+                            "Green: the theme's green",
+                            "Teal: the theme's teal",
+                            "Blue: the theme's blue",
+                            "Purple: the theme's purple",
+                            "Pink: the theme's pink"
+                          ]
+                        },
+                        {
+                          "$ref": "#/definitions/color"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "backdropFx": {
+          "title": "Picture that moves",
+          "description": "The same as `backdropFx` in \"style\", in this mode alone.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/backdrop"
+            }
+          ]
+        },
+        "glass": {
+          "title": "Made of glass",
+          "description": "The same as `glass` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "floats",
+            "panels",
+            "all"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Menus and the toolbar: what floats: menus, dialogs, and a toolbar that is \"floating\"",
+            "The panels too: the address as well, and the sidebar and the preview where the sheet is \"islands\"",
+            "The files' sheet too: the sheet under the files as well"
+          ]
+        },
+        "glassKind": {
+          "title": "Kind of glass",
+          "description": "The same as `glassKind` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "clear",
+            "soft",
+            "thick",
+            "acrylic"
+          ],
+          "enumDescriptions": [
+            "Clear as water: hardly blurred, with thick edges that bend what is behind them",
+            "Frosted: frosted a little",
+            "Milky: thick and milky, with only the colors behind it to be seen",
+            "Acrylic: flat and very blurred, as the menus of Windows 11"
+          ]
+        },
+        "glassTint": {
+          "title": "Color in the glass",
+          "description": "The same as `glassTint` in \"style\", in this mode alone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "material": {
+          "title": "Material of the glass",
+          "description": "The same as `material` in \"style\", in this mode alone.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/material"
+            }
+          ]
+        },
+        "lines": {
+          "title": "Lines",
+          "description": "The same as `lines` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "soft",
+            "clear",
+            "bold"
+          ],
+          "enumDescriptions": [
+            "None: no lines",
+            "Soft: as Glint has them",
+            "Distinct: plain to see",
+            "Strong: in the text color"
+          ]
+        },
+        "lineStyle": {
+          "title": "Kind of lines",
+          "description": "The same as `lineStyle` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "solid",
+            "double",
+            "dashed",
+            "dotted",
+            "bevelRaised",
+            "bevelSunken",
+            "ridge",
+            "glow"
+          ],
+          "enumDescriptions": [
+            "Continuous: one line",
+            "Double: two lines",
+            "Dashed: dashes",
+            "Dotted: dots",
+            "Raised: light above and dark below, so that it stands out",
+            "Sunken: dark above and light below, so that it is pressed in",
+            "Ridge: a ridge that goes round",
+            "Glowing: a line that glows in the highlight color"
+          ]
+        },
+        "lineWidth": {
+          "title": "Width of lines",
+          "description": "The same as `lineWidth` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "hairline",
+            "medium",
+            "thick",
+            "bold"
+          ],
+          "enumDescriptions": [
+            "Hairline: one pixel",
+            "Medium: one and a half pixels",
+            "Thick: two pixels",
+            "Very thick: three pixels"
+          ]
+        },
+        "depth": {
+          "title": "Shadows",
+          "description": "The same as `depth` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "soft",
+            "deep",
+            "hard"
+          ],
+          "enumDescriptions": [
+            "No shadows: no shadows",
+            "Soft: as Glint has them",
+            "Deep: wide shadows",
+            "Hard: shadows with an edge, as a print has that is stuck on"
+          ]
+        },
+        "corners": {
+          "title": "Corners",
+          "description": "The same as `corners` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "square",
+            "slight",
+            "soft",
+            "round",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Square: not round at all",
+            "Slight: half as round as usual",
+            "Soft: as Glint has them",
+            "Round: rounder",
+            "Very round: twice as round as usual"
+          ]
+        },
+        "cornerShape": {
+          "title": "Shape of corners",
+          "description": "The same as `cornerShape` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "round",
+            "squircle",
+            "chamfer",
+            "notch",
+            "step"
+          ],
+          "enumDescriptions": [
+            "Round: round",
+            "Squircle: round, and flatter toward the sides",
+            "Cut off: cut off straight",
+            "Scooped: scooped out, as an old ticket is",
+            "Stepped: in two steps, as in large pixels"
+          ]
+        },
+        "marks": {
+          "title": "Selected items",
+          "description": "The same as `marks` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "fill",
+            "solid",
+            "outline",
+            "line",
+            "brackets",
+            "glow",
+            "frame"
+          ],
+          "enumDescriptions": [
+            "Fill: one even fill",
+            "Full color: the whole color, with what is written on it in one that reads there",
+            "Outlined: an outline",
+            "Line at the edge: a line at the edge, and one at the foot of the field that you type in",
+            "Corner ticks: ticks at its corners, as in the viewfinder of a camera",
+            "Glow: a soft light under it",
+            "Your own frame: the frame called \"frame-selected\" in \"drawings\""
+          ]
+        },
+        "tabMarks": {
+          "title": "Mark on the open tab",
+          "description": "The same as `tabMarks` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "fill",
+            "solid",
+            "outline",
+            "line",
+            "brackets",
+            "glow",
+            "frame"
+          ],
+          "enumDescriptions": [
+            "Fill: one even fill",
+            "Full color: the whole color, with what is written on it in one that reads there",
+            "Outlined: an outline",
+            "Line at the edge: a line at the edge",
+            "Corner ticks: ticks at its corners, as in the viewfinder of a camera",
+            "Glow: a soft light under it",
+            "Your own frame: the frame called \"frame-selected\" in \"drawings\""
+          ]
+        },
+        "rows": {
+          "title": "Rows",
+          "description": "The same as `rows` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "ruled",
+            "cards"
+          ],
+          "enumDescriptions": [
+            "Plain: plain rows",
+            "Lines between: a line under each row",
+            "Cards: each row a card"
+          ]
+        },
+        "tiles": {
+          "title": "Tiles",
+          "description": "The same as `tiles` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "card",
+            "polaroid",
+            "shelf"
+          ],
+          "enumDescriptions": [
+            "Plain: pictures with their names under them",
+            "Cards: each on a card",
+            "Prints: each a print with a white edge",
+            "Shelves: in rows on shelves"
+          ]
+        },
+        "icons": {
+          "title": "Icons",
+          "description": "The same as `icons` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "glint",
+            "flat",
+            "line",
+            "glass",
+            "block",
+            "pixel",
+            "sketch",
+            "neon"
+          ],
+          "enumDescriptions": [
+            "Glint: as Glint draws them",
+            "Flat: plain shapes",
+            "Outlined: outlines",
+            "Glass: bright glass",
+            "Block: thick lines and hard shadows",
+            "Pixels: large pixels",
+            "Sketch: drawn by hand",
+            "Neon: glowing tubes"
+          ]
+        },
+        "tones": {
+          "title": "Colors of the icons",
+          "description": "The same as `tones` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "kinds",
+            "pastel",
+            "muted",
+            "two",
+            "one",
+            "ink"
+          ],
+          "enumDescriptions": [
+            "Each kind its own: each kind of file its own color",
+            "Pastel: each kind its own, light and soft",
+            "Muted: each kind its own, nearly gray",
+            "Two colors: folders in their color, all else in the highlight color",
+            "One color: all in the color of folders",
+            "The text color: all in the text color"
+          ]
+        },
+        "names": {
+          "title": "Colors of the names",
+          "description": "The same as `names` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "plain",
+            "folders",
+            "kinds"
+          ],
+          "enumDescriptions": [
+            "The text color: the text color",
+            "Folders in color: folders in the color of folders",
+            "All in color: each in the color of its kind"
+          ]
+        },
+        "strokes": {
+          "title": "Signs",
+          "description": "The same as `strokes` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "thin",
+            "regular",
+            "thick",
+            "sharp",
+            "windows"
+          ],
+          "enumDescriptions": [
+            "Thin: thin lines",
+            "Regular: as Glint has them",
+            "Thick: thick lines",
+            "Sharp: corners instead of round ends",
+            "Like Windows: the signs of Windows itself, in thin lines"
+          ]
+        },
+        "headCover": {
+          "title": "Behind the head",
+          "description": "The same as `headCover` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "none",
+            "wash",
+            "block",
+            "card",
+            "scene"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "A wash of color: the color of the place, gone before the files begin",
+            "A block of color: a block of the color called head, or of the highlight color, from one side of the files to the other",
+            "A card of color: a card of that color that lies on the files",
+            "The scene: the drawing called \"head\", or else the scene, here and not behind the window (a wash of color where there is neither)"
+          ]
+        },
+        "headWeight": {
+          "title": "Weight of the name",
+          "description": "The same as `headWeight` in \"style\", in this mode alone.",
+          "type": "string",
+          "enum": [
+            "thin",
+            "regular",
+            "semibold",
+            "heavy"
+          ],
+          "enumDescriptions": [
+            "Thin: thin",
+            "Regular: as text is",
+            "Semibold: as Glint has it",
+            "Heavy: as heavy as the font gets"
+          ]
+        },
+        "emblem": {
+          "title": "Sign of the window",
+          "description": "The same as `emblem` in \"style\", in this mode alone.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
+        },
+        "folderSign": {
+          "title": "Sign on folders",
+          "description": "The same as `folderSign` in \"style\", in this mode alone.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
         }
       }
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blur": {
+          "title": "Blur",
+          "description": "How blurred what is behind it is, in pixels.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "refraction": {
+          "title": "Bent edge",
+          "description": "How many pixels its edge bends what is behind it. Less than 0 is the other way.",
+          "type": "integer",
+          "minimum": -40,
+          "maximum": 40
+        },
+        "bevelDepth": {
+          "title": "Width of the cut",
+          "description": "How many pixels wide the cut of its edge is.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "bevelProfile": {
+          "title": "Cut of the edge",
+          "description": "What its edge is cut as.",
+          "type": "string",
+          "enum": [
+            "quarterCircle",
+            "squircle",
+            "chamferFlat",
+            "doubleRidge",
+            "concaveLens"
+          ],
+          "enumDescriptions": [
+            "Round: a quarter of a circle",
+            "Squircle: a curve that begins sooner and turns later",
+            "Cut flat: cut off straight, with a flat face",
+            "Two ridges: two ridges, one inside the other",
+            "Hollow: hollow, as a lens that makes things small"
+          ]
+        },
+        "dispersion": {
+          "title": "Colors at the edge",
+          "description": "How far its edge takes light apart into its colors, in hundredths.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        },
+        "saturation": {
+          "title": "Strength of the colors",
+          "description": "How strong the colors behind it are. 100 is as they are.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "rimIntensity": {
+          "title": "Light on the rim",
+          "description": "How bright the light on its rim is. 100 is Glint's own.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "rimWidth": {
+          "title": "Width of that light",
+          "description": "How wide that light is, in tenths of a pixel.",
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "causticShadow": {
+          "title": "Light in the shadow",
+          "description": "How much of the light it gathers falls into its shadow, of 100.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "finish": {
+          "title": "Surface",
+          "description": "What its surface is.",
+          "type": "string",
+          "enum": [
+            "smooth",
+            "frostedCrystal",
+            "brushedMetal",
+            "paperFiber",
+            "linen",
+            "iridescent"
+          ],
+          "enumDescriptions": [
+            "Smooth: clear, as glass is",
+            "Frosted: frosted, with a very fine grain",
+            "Brushed metal: metal that is brushed one way",
+            "Paper: the fibers of paper",
+            "Linen: the weave of cloth",
+            "Iridescent: colors that go with the angle, as oil on water"
+          ]
+        },
+        "lightMode": {
+          "title": "Where its light is from",
+          "description": "Where the light on it comes from.",
+          "type": "string",
+          "enum": [
+            "fixed",
+            "pointer"
+          ],
+          "enumDescriptions": [
+            "From one side: always from the same side",
+            "From the pointer: from the pointer, while the window is in front"
+          ]
+        }
+      }
+    },
+    "emitter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "draw": {
+          "title": "What they are",
+          "description": "What each of them is: `disk`, `ring`, `streak`, `spark`, or [a sign, an emoji, words or a drawing](#signs-emoji-words-and-drawings). Of words, each speck is one of the letters.",
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "disk",
+                "ring",
+                "streak",
+                "spark"
+              ],
+              "enumDescriptions": [
+                "Dots: a dot",
+                "Rings: a ring",
+                "Streaks: a short line along its way",
+                "Sparks: a star of four rays"
+              ]
+            },
+            {
+              "$ref": "#/definitions/motif"
+            }
+          ]
+        },
+        "on": {
+          "title": "Layer",
+          "description": "How far to the front they are.",
+          "type": "string",
+          "enum": [
+            "window",
+            "files",
+            "head",
+            "breakout",
+            "sidebar",
+            "top"
+          ],
+          "enumDescriptions": [
+            "Behind: behind everything",
+            "Under the files: on the sheet, under the files; at its top it ends where they do, also with a preview beside them",
+            "Folder header: on the head over the files, behind its words",
+            "Out of the header: on the head too, and out over its top where it is higher than that: over the tabs and the title bar, and over the words there",
+            "Sidebar: on the sidebar, behind its words, also where that is a card",
+            "On top: over everything; the pointer goes through it"
+          ],
+          "default": "window"
+        },
+        "from": {
+          "title": "From",
+          "description": "Where they come from.",
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "start",
+            "end",
+            "anywhere",
+            "header",
+            "corners"
+          ],
+          "enumDescriptions": [
+            "From the top: the top",
+            "From the bottom: the foot",
+            "From the left: the left side",
+            "From the right: the right side",
+            "Everywhere: anywhere",
+            "From the header: the foot of the head over the files",
+            "From the corners: the four corners"
+          ],
+          "default": "top"
+        },
+        "amount": {
+          "title": "How many",
+          "description": "How many there are. 100 is 300 of them; all kinds together have 900 at the most.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50
+        },
+        "size": {
+          "title": "Size",
+          "description": "How many pixels the smallest and the largest is high.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            }
+          ],
+          "default": [
+            2,
+            6
+          ]
+        },
+        "planes": {
+          "title": "Distances",
+          "description": "How many distances from the eye they are at. Those farther away are smaller, slower and paler.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 2
+        },
+        "velocity": {
+          "title": "Way",
+          "description": "How many pixels they go in a second, across and down.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "integer",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            {
+              "type": "integer",
+              "minimum": -2000,
+              "maximum": 2000
+            }
+          ],
+          "default": [
+            0,
+            40
+          ]
+        },
+        "spread": {
+          "title": "Differences",
+          "description": "How much each of them differs from the rest in where it goes and how fast.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 30
+        },
+        "sway": {
+          "title": "Sway",
+          "description": "How many pixels they sway to either side, and how quickly, from 0 to 100.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          ],
+          "default": [
+            0,
+            50
+          ]
+        },
+        "tumble": {
+          "title": "Turn over",
+          "description": "Whether each turns over as it goes, as a leaf does.",
+          "type": "boolean",
+          "default": false
+        },
+        "spin": {
+          "title": "Spin",
+          "description": "How many degrees they turn in a second, round the clock.",
+          "type": "integer",
+          "minimum": -720,
+          "maximum": 720,
+          "default": 0
+        },
+        "life": {
+          "title": "Come and go",
+          "description": "How each of them comes and goes on its way.",
+          "type": "string",
+          "enum": [
+            "endless",
+            "fadeOut",
+            "twinkle",
+            "pulse",
+            "emberRise"
+          ],
+          "enumDescriptions": [
+            "Always there: it is there all the way",
+            "Fades away: it is paler the farther it has come",
+            "Twinkles: it is there and gone again, quickly, as a star",
+            "Pulses: it comes and goes slowly, as a firefly",
+            "Burns out: it is bright at first, then smaller and paler, as a spark of a fire"
+          ],
+          "default": "endless"
+        },
+        "halo": {
+          "title": "Halo",
+          "description": "Whether each has a soft light round it.",
+          "type": "boolean",
+          "default": false
+        },
+        "colors": {
+          "title": "Colors",
+          "description": "What colors they have, 4 at the most, each a name from [the colors by what they are for](#colors-by-what-they-are-for) or a color. Without it, what suits the window.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "accent",
+                  "second",
+                  "text",
+                  "quiet",
+                  "folder",
+                  "window",
+                  "sheet",
+                  "panel",
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "teal",
+                  "blue",
+                  "purple",
+                  "pink"
+                ],
+                "enumDescriptions": [
+                  "The accent color: the highlight color",
+                  "The second color: the color the highlight or the light goes to, or else the folders'",
+                  "The text color: the text",
+                  "Quiet text: the second text",
+                  "Folders: folders",
+                  "The window: the window",
+                  "The files: the file list",
+                  "Menus and dialogs: menus",
+                  "Red: the theme's red",
+                  "Orange: the theme's orange",
+                  "Yellow: the theme's yellow",
+                  "Green: the theme's green",
+                  "Teal: the theme's teal",
+                  "Blue: the theme's blue",
+                  "Purple: the theme's purple",
+                  "Pink: the theme's pink"
+                ]
+              },
+              {
+                "$ref": "#/definitions/color"
+              }
+            ]
+          }
+        },
+        "mode": {
+          "title": "Mode",
+          "description": "The mode they are there in.",
+          "type": "string",
+          "enum": [
+            "both",
+            "dark",
+            "light"
+          ],
+          "enumDescriptions": [
+            "Light and dark: in both",
+            "Only in the dark: in the dark alone",
+            "Only in the light: in the light alone"
+          ],
+          "default": "both"
+        }
+      },
+      "required": [
+        "draw"
+      ]
+    },
+    "mood": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "title": "Highlight",
+          "description": "What is selected or on there.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/anyFill"
+            }
+          ]
+        },
+        "glow": {
+          "title": "Light",
+          "description": "The light behind the window there, whatever `glowFrom` says.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/anyFill"
+            }
+          ]
+        },
+        "head": {
+          "title": "Header",
+          "description": "What is behind the head over the files there.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/anyFill"
+            }
+          ]
+        },
+        "headDrawing": {
+          "title": "Drawing behind the head",
+          "description": "The drawing behind that head: one of the theme's own, as \"own:moon\".",
+          "type": "string",
+          "pattern": "^own:[a-z][a-z0-9-]{0,39}$"
+        },
+        "scene": {
+          "title": "Scene",
+          "description": "The scene there.",
+          "type": "string",
+          "enum": [
+            "none",
+            "peaks",
+            "dunes",
+            "forest",
+            "meadow",
+            "sea",
+            "reef",
+            "clouds",
+            "blossom",
+            "city",
+            "rooftops",
+            "planets",
+            "sunset",
+            "rays",
+            "shapes",
+            "ribbons",
+            "circuit",
+            "own"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Mountains: ranges of mountains, one behind the other",
+            "Dunes: a desert under a low sun",
+            "Forest: pines in the fog",
+            "Meadow: grass, flowers and fireflies",
+            "Sea: waves and a lighthouse",
+            "Reef: fish and corals",
+            "Clouds: round clouds",
+            "Blossom: a branch in flower",
+            "City: a town by night",
+            "Rooftops: a cat on the roofs",
+            "Planets: planets and their paths",
+            "Retro sunset: a sun going down over a grid",
+            "Rays: rays from a corner",
+            "Shapes: circles, arcs and zigzags",
+            "Ribbons: bands that flow",
+            "Circuit board: the paths of a circuit board",
+            "Your own: the drawing called \"scene\" in \"drawings\""
+          ]
+        },
+        "weather": {
+          "title": "Weather",
+          "description": "The weather there.",
+          "type": "string",
+          "enum": [
+            "none",
+            "snow",
+            "rain",
+            "petals",
+            "leaves",
+            "fireflies",
+            "bubbles",
+            "embers",
+            "stars",
+            "code"
+          ],
+          "enumDescriptions": [
+            "None: nothing",
+            "Snow: snow",
+            "Rain: rain",
+            "Petals: petals in the wind",
+            "Falling leaves: leaves in the wind",
+            "Fireflies: fireflies",
+            "Bubbles: bubbles that rise",
+            "Embers: sparks of a fire",
+            "Twinkling stars: stars that twinkle",
+            "Falling code: letters that fall, as on an old terminal"
+          ]
+        },
+        "emitters": {
+          "title": "Specks",
+          "description": "What falls, rises or drifts there, in the place of what does everywhere.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/definitions/emitter"
+          }
+        },
+        "backdropFx": {
+          "title": "Picture that moves",
+          "description": "The picture that moves behind the window there.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/backdrop"
+            }
+          ]
+        }
+      }
+    },
+    "backdrop": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "aurora",
+            "fluidMesh",
+            "caustics",
+            "nebula",
+            "synthGrid",
+            "isolines",
+            "silkWaves"
+          ],
+          "enumDescriptions": [
+            "Northern lights: northern lights",
+            "Flowing colors: colors that flow into each other",
+            "Light in water: the light on the ground of a pool",
+            "Nebula: clouds among the stars",
+            "Grid to the horizon: a grid that goes to the horizon",
+            "Contour lines: the lines of a map of hills",
+            "Silk: folds of silk"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "title": "Which",
+              "description": "Which picture it is: one of those, or `custom` for the one that `ops` works out.",
+              "enum": [
+                "aurora",
+                "fluidMesh",
+                "caustics",
+                "nebula",
+                "synthGrid",
+                "isolines",
+                "silkWaves"
+              ]
+            },
+            "strength": {
+              "title": "Strength",
+              "description": "How plain it is.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            },
+            "speed": {
+              "title": "Speed",
+              "description": "How fast it moves. 0 is a still picture, 50 is as it comes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            },
+            "scale": {
+              "title": "Size",
+              "description": "How large what is in it is. 50 is as it comes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "ops"
+          ],
+          "properties": {
+            "kind": {
+              "title": "Which",
+              "description": "Which picture it is: one of those, or `custom` for the one that `ops` works out.",
+              "enum": [
+                "custom"
+              ]
+            },
+            "strength": {
+              "title": "Strength",
+              "description": "How plain it is.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            },
+            "speed": {
+              "title": "Speed",
+              "description": "How fast it moves. 0 is a still picture, 50 is as it comes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            },
+            "scale": {
+              "title": "Size",
+              "description": "How large what is in it is. 50 is as it comes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 50
+            },
+            "ops": {
+              "title": "Steps",
+              "description": "The steps that work it out, where `kind` is `custom`: [32 at the most](#a-picture-of-your-own).",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": [
+                      {
+                        "enum": [
+                          "set",
+                          "abs",
+                          "fract",
+                          "sin",
+                          "sinCos",
+                          "length",
+                          "polar"
+                        ]
+                      },
+                      {
+                        "$ref": "#/definitions/register"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": [
+                      {
+                        "enum": [
+                          "add",
+                          "sub",
+                          "mul",
+                          "div",
+                          "pow",
+                          "min",
+                          "max",
+                          "dot",
+                          "rotate",
+                          "fold",
+                          "noise",
+                          "worley",
+                          "warp",
+                          "step",
+                          "pick"
+                        ]
+                      },
+                      {
+                        "$ref": "#/definitions/register"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "items": [
+                      {
+                        "enum": [
+                          "smoothstep",
+                          "mix",
+                          "fbm",
+                          "circle",
+                          "box",
+                          "ring",
+                          "line",
+                          "palette",
+                          "clamp",
+                          "vec"
+                        ]
+                      },
+                      {
+                        "$ref": "#/definitions/register"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      },
+                      {
+                        "$ref": "#/definitions/given"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "register": {
+      "type": "string",
+      "pattern": "^r[0-7]$"
+    },
+    "given": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/register"
+        },
+        {
+          "enum": [
+            "uv",
+            "p",
+            "time",
+            "scroll",
+            "pointer",
+            "@window",
+            "@accent",
+            "@second",
+            "@glow",
+            "@folder"
+          ]
+        },
+        {
+          "$ref": "#/definitions/color"
+        },
+        {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          }
+        }
+      ]
     }
   }
 }

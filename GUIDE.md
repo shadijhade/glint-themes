@@ -271,7 +271,7 @@ All of these are in the Studio too. The words here are those a theme's file has 
 
 The check looks at every pull request. It stops a theme only for one of these:
 
-- The file is one that Glint reads, and has 512 KB at the most.
+- The file is one that Glint reads, and has 1 MB at the most.
 - Every option and every value is one Glint knows. Where a word is misspelt, it says the nearest one.
 - Colors are written as `#rrggbb`.
 - The file is called what the theme is called, and no other theme here has the name.

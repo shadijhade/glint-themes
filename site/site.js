@@ -406,8 +406,8 @@
       tags.length > 0 && make('p', { class: 'words' }, tags.map((tag) => make('a', { href: `${HOME}#${new URLSearchParams({ tag })}` }, tag))),
     );
 
-    const swatch = ({ title: called, color, to, angle, text: written = color }) => {
-      const fill = to ? `linear-gradient(${angle}deg, ${color}, ${to})` : color;
+    const swatch = ({ title: called, color, to, angle, css, text: written = color }) => {
+      const fill = css ?? (to ? `linear-gradient(${angle}deg, ${color}, ${to})` : color);
       const inside = [make('span', { class: 'swatch', fill }), called, make('br'), make('code', { 'data-word': true }, written)];
       return make('li', {}, press(inside, ({ currentTarget }) => copy(written, currentTarget), { title: `Copy ${written}` }));
     };

@@ -155,41 +155,325 @@ export function textOn(color) {
   return 1.05 / light >= light / 0.0563 ? WHITE : [18, 18, 18];
 }
 
+// ------------------------------------------------------------------------------------------------------------- As the eye has it
+
+/** How light `color` is, and how far it goes from gray toward red and toward yellow (OKLab). */
+export function labOf(color) {
+  const [red, green, blue] = color.map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+  const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+  const middle = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+  const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+  return [
+    0.2104542553 * long + 0.793617785 * middle - 0.0040720468 * short,
+    1.9779984951 * long - 2.428592205 * middle + 0.4505937099 * short,
+    0.0259040371 * long + 0.7827717662 * middle - 0.808675766 * short,
+  ];
+}
+
+/** How light `color` is, how much color it has, and which, in degrees round the wheel (OKLCH). */
+export function lchOf(color) {
+  const [light, toRed, toYellow] = labOf(color);
+  return [light, Math.hypot(toRed, toYellow), ((Math.atan2(toYellow, toRed) * 180) / Math.PI + 360) % 360];
+}
+
+/** The light of a screen's red, green and blue that a color takes. Outside of 0 to 1 where no screen has it. */
+function lampsOf([light, chroma, hue]) {
+  const [toRed, toYellow] = [Math.cos, Math.sin].map((of) => chroma * of((hue * Math.PI) / 180));
+  const long = (light + 0.3963377774 * toRed + 0.2158037573 * toYellow) ** 3;
+  const middle = (light - 0.1055613458 * toRed - 0.0638541728 * toYellow) ** 3;
+  const short = (light - 0.0894841775 * toRed - 1.291485548 * toYellow) ** 3;
+  return [
+    4.0767416621 * long - 3.3077115913 * middle + 0.2309699292 * short,
+    2.6097574011 * middle - 1.2684380046 * long - 0.3413193965 * short,
+    1.707614701 * short - 0.0041960863 * long - 0.7034186147 * middle,
+  ];
+}
+
+/** The color of a screen that is the nearest to one of so much light, chroma and hue: the light and the hue are kept. */
+export function fromLch([light, chroma, hue]) {
+  const own = clamp(light, 0, 1);
+  const isShown = (much) => lampsOf([own, much, hue]).every((lamp) => lamp >= -0.0005 && lamp <= 1.0005);
+  let [least, most] = [0, Math.max(0, chroma)];
+  if (isShown(most)) least = most;
+  else for (let step = 0; step < 11; step += 1) [least, most] = isShown((least + most) / 2) ? [(least + most) / 2, most] : [least, (least + most) / 2];
+  return lampsOf([own, least, hue]).map((lamp) => {
+    const part = clamp(lamp, 0, 1);
+    return byte((part <= 0.0031308 ? part * 12.92 : 1.055 * part ** (1 / 2.4) - 0.055) * 255);
+  });
+}
+
+/** What the colors between two colors are, by its name in a file: `parts` of a color that are mixed, and the `color` of such. */
+const SPACES = {
+  srgb: { parts: (color) => color, color: (parts) => parts.map(byte) },
+  oklab: { parts: labOf, color: ([light, red, yellow]) => fromLch([light, Math.hypot(red, yellow), ((Math.atan2(yellow, red) * 180) / Math.PI + 360) % 360]) },
+  oklch: { parts: lchOf, color: fromLch },
+};
+/** The chroma below which a color has no hue to speak of. */
+const GRAY = 0.004;
+
+/** The color `share` (0 to 1) of the way from `from` to `to`, mixed in `space`. */
+export function mixed(space, from, to, share) {
+  const { parts, color } = SPACES[space];
+  if (share <= 0) return from;
+  if (share >= 1) return to;
+  const [one, other] = [parts(from), parts(to)];
+  const between = one.map((part, at) => part + (other[at] - part) * share);
+  if (space === 'oklch') {
+    // A gray has the hue of the color it goes to. Two colors go the short way round.
+    const [isGray, isGrayThen] = [one, other].map(([, chroma]) => chroma < GRAY);
+    const turn = ((((other[2] - one[2] + 180) % 360) + 360) % 360) - 180;
+    between[2] = isGray ? other[2] : isGrayThen ? one[2] : (one[2] + turn * share + 360) % 360;
+  }
+  return color(between);
+}
+
 // ------------------------------------------------------------------------------------------------------------------ Fills
 //
 // What a part of the window is filled with: a color, or one that goes to another. { first, second, angle }, the angle in
-// degrees round the clock: 0 is up, 90 to the right.
+// degrees round the clock: 0 is up, 90 to the right. A blend of more colors, or that goes another way than along a line, has a
+// `spread` beside these, and they are what an older Glint draws of it. { kind, stops, space } with stops as { color, at }, the `at`
+// from 0 to 100; `center` and `shape` where it goes out of a point, `center` and `from` where it goes round one. A mesh has
+// { rows, columns, points, space } with points as { color, across, down }: how far each is from its place in the grid.
 
 /** The way a fill goes that doesn't say: down. */
 const DOWN = 180;
+/** And that of what an older Glint draws of a mesh. */
+const ACROSS = 135;
+/** The most colors a blend goes through, and the points that a side of a mesh has. */
+export const MOST_STOPS = 8;
+const SIDES = [2, 3];
+/** How far a point of a mesh can be from its place, in percent. */
+const FAR = 50;
+const MIDDLE = [50, 50];
 
 export const solid = (color) => ({ first: color, second: undefined, angle: DOWN });
 
-/** The fill `text` writes: `#1b1030`, `#1b1030 to #ff4d8d` or `#1b1030 to #ff4d8d at 90`. None where it writes none. */
+/** The angle that `text` writes, in degrees round the clock. */
+function angleOf(text) {
+  const turn = text.trim().replace(/(deg)+$/, '');
+  return /^\d{1,5}$/.test(turn) && Number(turn) < 65536 ? Number(turn) % 360 : undefined;
+}
+
+/** A share in percent, as `45%`. More than all is all. */
+const shareOf = (word) => (/^\d{1,5}%$/.test(word ?? '') ? Math.min(100, Number(word.slice(0, -1))) : undefined);
+/** Where the `nth` of the stops from `from` to `to` is when they are evenly apart, and the last of them is the `last`. */
+const evenly = (from, to, nth, last) => (last === 0 ? from : Math.round(from + ((to - from) * Math.min(nth, last)) / last));
+
+/** `colors` as stops, each as [color, at]. One that doesn't say where it is, is evenly between those beside it that do. */
+function placed(colors) {
+  const last = colors.length - 1;
+  if (last < 1 || last >= MOST_STOPS) return undefined;
+  const said = colors.map(([, at], nth) => at ?? (nth === 0 ? 0 : nth === last ? 100 : undefined));
+  let least = 0;
+  return colors.map(([color], nth) => {
+    const [before, after] = [said.findLastIndex((at, one) => one < nth && at !== undefined), said.findIndex((at, one) => one > nth && at !== undefined)];
+    const at = said[nth] ?? evenly(said[before], said[after], nth - before, after - before);
+    least = Math.max(least, at);
+    return { color, at: least };
+  });
+}
+
+/** What stands between the brackets of a blend: its colors, and after any of them what else is said of it. */
+function readInside(inside) {
+  const said = { center: MIDDLE, shape: 'circle', from: 0, space: undefined };
+  const colors = [];
+  for (const item of inside.split(',')) {
+    const words = item.split(/\s+/).filter(Boolean);
+    const color = parse(words.shift());
+    if (!color) return undefined;
+    let at;
+    while (words.length > 0) {
+      const word = words.shift();
+      if (word === 'at') said.center = [shareOf(words.shift()), shareOf(words.shift())];
+      else if (word === 'from') said.from = angleOf(words.shift() ?? '');
+      else if (word === 'in') said.space = words.shift() ?? '';
+      else if (word === 'circle' || word === 'ellipse') said.shape = word;
+      else {
+        at = shareOf(word);
+        if (at === undefined) return undefined;
+      }
+    }
+    colors.push([color, at]);
+  }
+  const isRead = said.center.every((share) => share !== undefined) && said.from !== undefined && (said.space === undefined || SPACES[said.space]);
+  const stops = placed(colors);
+  return isRead && stops ? { ...said, stops } : undefined;
+}
+
+/** The mesh that `3x3: #…, #… +10 -5, …` writes. */
+function parseMesh(inside) {
+  const [, rows, columns, space = 'oklab', all] = /^\s*(\d+)x(\d+)(?:\s+([a-z]+))?\s*:([\s\S]*)$/.exec(inside) ?? [];
+  if (!SPACES[space] || ![rows, columns].every((side) => SIDES.includes(Number(side)))) return undefined;
+  const points = all.split(',').map((point) => {
+    const [color, ...far] = point.split(/\s+/).filter(Boolean);
+    const [across = 0, down = 0] = far.map((by) => (/^[+-]?\d{1,3}$/.test(by) && Math.abs(Number(by)) < 128 ? clamp(Number(by), -FAR, FAR) : NaN));
+    return parse(color) && [0, 2].includes(far.length) && Number.isFinite(across + down) ? { color: parse(color), across, down } : undefined;
+  });
+  if (points.length !== rows * columns || points.includes(undefined)) return undefined;
+  const spread = { kind: 'mesh', rows: Number(rows), columns: Number(columns), points, space };
+  return { first: points[0].color, second: points.at(-1).color, angle: ACROSS, spread };
+}
+
+/** A blend of these `stops` along a line, mixed in `space`. */
+function linear(stops, angle, space) {
+  const fill = { first: stops[0].color, second: stops.at(-1).color, angle };
+  // Two colors from end to end, mixed as screens do, are what a fill always was.
+  const isPlain = stops.length === 2 && stops[0].at === 0 && stops[1].at === 100 && space === 'srgb';
+  return isPlain ? fill : { ...fill, spread: { kind: 'linear', stops, space } };
+}
+
+/** The blend that `text` writes: `oklch(#1b1030, #7a2060 45%, #ff4d8d) at 135`, `radial(…)`, `conic(…)` or `mesh(3x3: …)`. */
+function parseBlend(text) {
+  const [, name, inside, after] = /^([a-z]+)\s*\(([\s\S]*)\)([^)]*)$/.exec(text.trim()) ?? [];
+  if (!name) return undefined;
+  if (name === 'mesh') return after.trim() === '' ? parseMesh(inside) : undefined;
+  const said = readInside(inside);
+  if (!said) return undefined;
+  const { stops, center, shape, from, space = 'srgb' } = said;
+  const ends = { first: stops[0].color, second: stops.at(-1).color, angle: DOWN };
+  if (name === 'radial' && after.trim() === '') return { ...ends, spread: { kind: 'radial', stops, center, shape, space } };
+  if (name === 'conic' && after.trim() === '') {
+    // Round a point the last color is often the first again: what is half way round tells more of it.
+    const second = stops.length > 2 ? stops[Math.floor(stops.length / 2)].color : ends.second;
+    return { ...ends, second, spread: { kind: 'conic', stops, center, from, space } };
+  }
+  if (name !== 'linear' && !SPACES[name]) return undefined;
+  const angle = after.trim() === '' ? DOWN : after.trim().startsWith('at') ? angleOf(after.trim().slice(2)) : undefined;
+  return angle === undefined ? undefined : linear(stops, angle, SPACES[name] ? name : space);
+}
+
+/**
+ * The fill `text` writes: `#1b1030`, `#1b1030 to #ff4d8d` or `#1b1030 to #ff4d8d at 90`, or a blend of more colors. None where it
+ * writes none.
+ */
 export function parseFill(text) {
   if (typeof text !== 'string') return undefined;
+  if (text.includes('(')) return parseBlend(text);
   const cut = (whole, by) => (whole.includes(by) ? [whole.slice(0, whole.indexOf(by)), whole.slice(whole.indexOf(by) + by.length)] : [whole]);
   const [colors, way] = cut(text, ' at ');
   const [first, second] = cut(colors, ' to ').map((color) => parse(color) ?? null);
   if (first === null || second === null) return undefined;
-  if (way === undefined) return { first, second, angle: DOWN };
-  const turn = way.trim().replace(/(deg)+$/, '');
-  return /^\d{1,5}$/.test(turn) && Number(turn) < 65536 ? { first, second, angle: Number(turn) % 360 } : undefined;
+  const angle = way === undefined ? DOWN : angleOf(way);
+  return angle === undefined ? undefined : { first, second, angle };
+}
+
+/** The stops as they are written. One says where it is only where that doesn't follow from the others. */
+function stopsText(stops) {
+  const last = stops.length - 1;
+  const isEven = stops.every(({ at }, nth) => at === evenly(stops[0].at, stops[last].at, nth, last));
+  const says = (at, nth) => (nth === 0 ? at !== 0 : nth === last ? at !== 100 : !isEven);
+  return stops.map(({ color, at }, nth) => `${hex(color)}${says(at, nth) ? ` ${at}%` : ''}`).join(', ');
 }
 
 /** A fill as it is written. */
-export function fillText({ first, second, angle }) {
-  if (!second) return hex(first);
-  return `${hex(first)} to ${hex(second)}${angle === DOWN ? '' : ` at ${angle}`}`;
+export function fillText({ first, second, angle, spread }) {
+  if (!spread) {
+    if (!second) return hex(first);
+    return `${hex(first)} to ${hex(second)}${angle === DOWN ? '' : ` at ${angle}`}`;
+  }
+  const { kind, stops, center = MIDDLE, shape, from, space } = spread;
+  if (kind === 'mesh') {
+    const signed = (by) => `${by < 0 ? '' : '+'}${by}`;
+    const points = spread.points.map(({ color, across, down }) => `${hex(color)}${across || down ? ` ${signed(across)} ${signed(down)}` : ''}`);
+    return `mesh(${spread.rows}x${spread.columns}${space === 'oklab' ? '' : ` ${space}`}: ${points.join(', ')})`;
+  }
+  if (kind === 'linear') return `${space}(${stopsText(stops)})${angle === DOWN ? '' : ` at ${angle}`}`;
+  const place = same(center, MIDDLE) ? '' : ` at ${center[0]}% ${center[1]}%`;
+  const more = kind === 'radial' ? (shape === 'ellipse' ? ' ellipse' : '') : from === 0 ? '' : ` from ${from}`;
+  return `${kind}(${stopsText(stops)}${place}${more}${space === 'srgb' ? '' : ` in ${space}`})`;
 }
 
-/** The color a fill begins with and the one it ends with: the same, where it is one color. */
-export const endsOf = ({ first, second }) => [first, second ?? first];
+/** As near to a fill as a Glint from before the blends can draw it. */
+export const asBefore = ({ first, second, angle }) => ({ first, second, angle });
+
+/** The color `share` (0 to 1) of the way along the stops of a blend. */
+export function along({ stops, space }, share) {
+  const after = stops.findIndex(({ at }) => at / 100 > share);
+  if (after === 0) return stops[0].color;
+  if (after < 0) return stops.at(-1).color;
+  const [from, to] = [stops[after - 1], stops[after]];
+  return mixed(space, from.color, to.color, (share - from.at / 100) / ((to.at - from.at) / 100));
+}
+
+/** Several colors are mixed at once as the eye mixes them, or as screens do: round the wheel there is no middle of three. */
+export const forMany = (space) => (space === 'srgb' ? 'srgb' : 'oklab');
+
+/** What `colors` come to together, each as [color, how much it counts]. */
+export function weighed(space, colors) {
+  const { parts, color } = SPACES[forMany(space)];
+  const whole = colors.reduce((sum, [, counts]) => sum + counts, 0);
+  const sums = colors.reduce((sum, [one, counts]) => parts(one).map((part, at) => sum[at] + (part * counts) / whole), [0, 0, 0]);
+  return color(sums);
+}
+
+/** The colors that a fill names, in their order. */
+export const colorsIn = ({ first, second, spread }) => (spread ? (spread.stops ?? spread.points).map(({ color }) => color) : second ? [first, second] : [first]);
+
+/**
+ * Every color that what is written on a fill has to be read on: the ones it names, and in a blend those half way between two that
+ * are beside each other, which can be lighter or darker than both.
+ */
+export function endsOf(fill) {
+  const { first, second, spread } = fill;
+  if (!spread) return [first, second ?? first];
+  const all = colorsIn(fill);
+  if (spread.kind !== 'mesh') return [...all, ...all.slice(1).map((color, at) => mixed(spread.space, all[at], color, 0.5))];
+  const space = forMany(spread.space);
+  const beside = (at) => [(at + 1) % spread.columns === 0 ? undefined : all[at + 1], all[at + spread.columns]].filter(Boolean);
+  return [...all, ...all.flatMap((color, at) => beside(at).map((other) => mixed(space, color, other, 0.5)))];
+}
+
+/** The color it begins with and the one it goes to: the same, where it is one color. Of a blend these are what an older Glint has. */
+export const twoOf = ({ first, second }) => [first, second ?? first];
+
 /** The color half way, which a window is told by. */
-export const middleOf = ({ first, second }) => (second ? toward(first, second, 0.5) : first);
+export function middleOf({ first, second, spread }) {
+  if (!spread) return second ? toward(first, second, 0.5) : first;
+  if (spread.kind === 'mesh') return weighed(spread.space, spread.points.map(({ color }) => [color, 1]));
+  return along(spread, 0.5);
+}
+
+/** The color of a fill at a point of something `aspect` times as wide as it is high: x across and y down, each from 0 to 1. */
+export function colorAt({ first, second, angle, spread }, x, y, aspect) {
+  if (!second) return first;
+  const { kind = 'linear', center = MIDDLE, space } = spread ?? {};
+  const [cx, cy] = center.map((share) => share / 100);
+  if (kind === 'mesh') {
+    const place = (nth, of) => (nth % of) / (of - 1);
+    const near = spread.points.map(({ color, across, down }, nth) => {
+      const [px, py] = [place(nth, spread.columns) + across / 100, Math.floor(nth / spread.columns) / (spread.rows - 1) + down / 100];
+      return [color, 1 / (Math.hypot((x - px) * aspect, y - py) ** 3 + 1e-9)];
+    });
+    return weighed(space, near);
+  }
+  if (kind === 'radial') {
+    const wide = spread.shape === 'ellipse' ? 1 : aspect;
+    const far = Math.max(...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([one, other]) => Math.hypot((one - cx) * wide, other - cy)));
+    return along(spread, Math.hypot((x - cx) * wide, y - cy) / far);
+  }
+  if (kind === 'conic') {
+    const turn = Math.atan2((x - cx) * aspect, cy - y) / (2 * Math.PI) - spread.from / 360;
+    return along(spread, ((turn % 1) + 1) % 1);
+  }
+  const [right, up] = [Math.sin, Math.cos].map((of) => of((angle * Math.PI) / 180));
+  const long = Math.abs(aspect * right) + Math.abs(up);
+  const share = clamp(((x - 0.5) * aspect * right) / long - ((y - 0.5) * up) / long + 0.5, 0, 1);
+  return spread ? along(spread, share) : toward(first, second, share);
+}
+
 /** The color in the middle of its upper edge, which what is joined to it there has. */
-export const topOf = ({ first, second, angle }) => (second ? toward(first, second, (1 + Math.cos((angle * Math.PI) / 180)) / 2) : first);
-const mapped = ({ first, second, angle }, change) => ({ first: change(first), second: second && change(second), angle });
+export function topOf(fill) {
+  const { first, second, angle, spread } = fill;
+  if (spread) return colorAt(fill, 0.5, 0, 1.6);
+  return second ? toward(first, second, (1 + Math.cos((angle * Math.PI) / 180)) / 2) : first;
+}
+
+/** A fill with each of its colors as `change` makes it. */
+function mapped({ first, second, angle, spread }, change) {
+  const all = (some) => some?.map((one) => ({ ...one, color: change(one.color) }));
+  const other = spread && { ...spread, ...(spread.stops ? { stops: all(spread.stops) } : { points: all(spread.points) }) };
+  return { first: change(first), second: second && change(second), angle, ...(other && { spread: other }) };
+}
 
 /** How badly `color` reads on `fill` at the worst. */
 export const readsOn = (fill, color) => Math.min(...endsOf(fill).map((end) => contrast(color, end)));
@@ -219,15 +503,44 @@ export const USUAL = {
   light: { window: hsl(240, 6, 95.6), sheet: WHITE, panel: WHITE, text: hsl(240, 10, 10), accent: hsl(333, 71, 51) },
 };
 
-/** What a palette has that can go from one color to another, and what it has that is no color. */
+/** What a palette has that could go from one color to another from the first. */
 export const FILLS = ['window', 'title', 'sidebar', 'head', 'toolbar', 'preview', 'accent', 'selection', 'glow'];
-const NO_COLORS = ['scene', 'pattern', 'weather'];
+/** What was one color until it could be a blend too: a file has one color there for an older Glint, and the blend beside it. */
+export const PAPERS = ['sheet', 'panel', 'card', 'line'];
+/** What is one color. */
+const PLAIN = ['text', 'quiet', 'driveBar', 'folder', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'patternColor', 'weatherColor'];
 
-/** The palette of a theme's `style` for the dark or the light, its colors and fills read. What doesn't read isn't in it. */
+/**
+ * The palette of a theme's `style` for the dark or the light, its colors and fills read. What doesn't read isn't in it. A blend
+ * under the name of a color with `Fill` after it comes before that color. What is a paper is one color here, the one half way,
+ * and where it is a blend that is beside it, as `sheetFill`.
+ */
 export function paletteOf(style, dark) {
-  const named = Object.entries(style?.[dark ? 'dark' : 'light'] ?? {}).filter(([key]) => !NO_COLORS.includes(key));
-  const read = named.map(([key, text]) => [key, FILLS.includes(key) ? parseFill(text) : parse(text)]);
-  return Object.fromEntries(read.filter(([, color]) => color));
+  const said = style?.[dark ? 'dark' : 'light'] ?? {};
+  const fillOf = (key) => parseFill(said[`${key}Fill`]) ?? parseFill(said[key]);
+  const palette = {};
+  for (const key of FILLS) palette[key] = fillOf(key);
+  for (const key of PAPERS) {
+    const fill = fillOf(key);
+    palette[key] = fill && middleOf(fill);
+    if (fill?.second) palette[`${key}Fill`] = fill;
+  }
+  for (const key of PLAIN) palette[key] = parse(said[key]);
+  return Object.fromEntries(Object.entries(palette).filter(([, color]) => color));
+}
+
+/** What a mode can say for itself, among its colors, in the place of what the style says for both. */
+export const OF_ONE_MODE = [
+  ...['sceneStrength', 'patternStrength', 'weatherStrength', 'glowFrom', 'glowShape', 'glowStrength', 'seeThrough', 'desktop', 'film', 'postFx', 'backdropFx'],
+  ...['glass', 'glassKind', 'glassTint', 'material', 'lines', 'lineStyle', 'lineWidth', 'depth', 'corners', 'cornerShape', 'marks', 'tabMarks', 'rows', 'tiles'],
+  ...['icons', 'tones', 'names', 'strokes', 'headCover', 'headWeight', 'emblem', 'folderSign'],
+];
+
+/** `theme` as it is in one mode: what that says for itself is in the place of what the style says for both. */
+export function inMode(theme, dark) {
+  const said = theme.style?.[dark ? 'dark' : 'light'];
+  const own = OF_ONE_MODE.filter((key) => said?.[key] !== undefined).map((key) => [key, said[key]]);
+  return own.length > 0 ? { ...theme, style: { ...theme.style, ...Object.fromEntries(own) } } : theme;
 }
 
 const GROUNDS = ['window', 'sheet', 'panel', 'text', 'quiet'];
@@ -267,25 +580,24 @@ export function colorsOf(palette, dark, open = false) {
   const turned = !open && palette.window !== undefined && isDarkFill(named) !== dark;
   const window = mapped(named, (color) => ground(color, dark !== turned));
   const along = turned ? undefined : palette.window;
-  const sheet = ground(
-    open ? middleOf(window) : (palette.sheet ?? (along ? toward(middleOf(window), WHITE, dark ? 0.04 : 0.6) : usual.sheet)),
-    dark,
-  );
-  const panel = ground(
-    palette.panel ?? ((along ?? palette.sheet) ? toward(sheet, WHITE, dark ? 0.05 : 0.5) : usual.panel),
-    dark,
-  );
+  // Of a blend each color is made a ground, and the part is told by the one half way.
+  const laid = (fill) => mapped(fill, (color) => ground(color, dark));
+  const chosen = palette.sheetFill ?? (palette.sheet && solid(palette.sheet));
+  const paper = laid(open ? solid(middleOf(window)) : (chosen ?? solid(along ? toward(middleOf(window), WHITE, dark ? 0.04 : 0.6) : usual.sheet)));
+  const sheet = middleOf(paper);
+  const floats = laid(palette.panelFill ?? solid(palette.panel ?? ((along ?? palette.sheet) ? toward(sheet, WHITE, dark ? 0.05 : 0.5) : usual.panel)));
+  const panel = middleOf(floats);
   // The ground a text has the hardest time on: the lightest in the dark, the darkest in the light.
-  const grounds = [sheet, panel, ...(turned ? [] : endsOf(window))];
+  const grounds = [...endsOf(paper), ...endsOf(floats), ...(turned ? [] : endsOf(window))];
   const hardest = grounds.reduce((a, b) => (luminance(a) > luminance(b) === dark ? a : b));
   const text = readableOn(palette.text ?? usual.text, hardest, READS);
   const on = {
     text,
     quiet: readableOn(palette.quiet ?? toward(text, sheet, 0.36), hardest, READS),
     accent: readableOn(palette.accent?.first ?? usual.accent, hardest, READS),
-    folder: palette.folder && readableOn(palette.folder, sheet, 1.5),
+    folder: palette.folder && readableOnFill(palette.folder, paper, 1.5),
   };
-  return { window, sheet, panel, turned, hardest, on, onWindow: turned ? writtenOn(palette, window, usual.accent) : on };
+  return { window, sheet, ...(paper.second && { sheetFill: paper }), panel, turned, hardest, on, onWindow: turned ? writtenOn(palette, window, usual.accent) : on };
 }
 
 /** The color a palette has for what is of the hue of `color`. None where it has none, or `color` is a gray. */
@@ -299,7 +611,7 @@ export function hueOf(palette, color) {
 }
 
 /** The color a window has besides its accent `t.primary`: the one its accent goes to, or its light, or its folders'. */
-export const secondOf = (palette, t) => palette.accent?.second ?? (palette.glow && endsOf(palette.glow)[1]) ?? t.folder;
+export const secondOf = (palette, t) => palette.accent?.second ?? (palette.glow && twoOf(palette.glow)[1]) ?? t.folder;
 
 // ------------------------------------------------------------------------------------------------------------------ Tokens
 
@@ -421,7 +733,7 @@ function select(t, selection) {
 
 /** What is told apart by a color, in those the palette has. */
 function color(t, palette, folder, { tones = 'kinds' }) {
-  if (palette.accent?.second) t.glint = endsOf(palette.accent);
+  if (palette.accent?.second) t.glint = twoOf(palette.accent);
   if (palette.red) t.red = readableOn(palette.red, t.background, READS);
   colorFolders(t, palette, folder, tones);
 }
@@ -457,7 +769,7 @@ export const coverOf = (palette, cover = 'none') => (cover === 'none' && palette
  * of the other mode, which has the hues of a part that is as dark or as light as that.
  */
 export function dress(theme, dark) {
-  const style = theme.style ?? {};
+  const style = inMode(theme, dark).style ?? {};
   const palette = paletteOf(style, dark);
   const open = style.sheet === 'open';
   const colors = colorsOf(palette, dark, open);
@@ -485,6 +797,8 @@ export function dress(theme, dark) {
     const cover = covers(through, t.sheet.a);
     t.sheet = paint(veilOver(t.background, t.chrome, cover), cover);
   }
+  // A blend lies there as thick as one color would.
+  if (colors.sheetFill) t.sheetFill = colors.sheetFill;
   const fill = palette.window ? colors.window : solid(t.chrome);
   const window = colors.turned ? onItsOwn(colors.window, false, colors.onWindow, palette, style) : { ...t, ground: fill };
   const inks = { ink: solid(colors.on.text), accent };
@@ -566,11 +880,11 @@ export const placeTone = (place, t, palette, tones) => toned(parse(PLACES[place]
 
 /** The light behind a window of the colors `t`: its two colors, and how much there is of each where there is the most. */
 export function lightOf(theme, t, palette) {
-  const style = theme.style ?? {};
+  const style = inMode(theme, t.dark).style ?? {};
   const times = (style.glowStrength ?? 50) / 50;
   if (times === 0) return undefined;
   if (style.glowFrom === 'own') {
-    const [first, second] = endsOf(palette.glow ?? palette.accent ?? solid(t.primary));
+    const [first, second] = twoOf(palette.glow ?? palette.accent ?? solid(t.primary));
     const much = (color) => bounded(t, color, 0.36 * times);
     return { colors: [first, second], strong: [much(first), much(second)] };
   }

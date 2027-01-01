@@ -11,7 +11,10 @@ import { KINDS, PLACES, USUAL, fromHsl, hex, hueOf } from '../scripts/colors.mjs
 import { ROOM, SHADE, readDrawing } from '../scripts/drawings.mjs';
 import { BESIDE, COLORED, CUT, ENDS, MUCH_OF } from '../scripts/facts.mjs';
 import { HERE } from '../scripts/files.mjs';
-import { LIMITS, MUCH, PALETTE, ROLES, ROOT, STICKER, STYLE, USES, VERSION, fileName } from '../scripts/format.mjs';
+import { WORKED_OUT } from '../scripts/backdrops.mjs';
+import { LINES_WIDE } from '../scripts/cuts.mjs';
+import { APART, BACKDROP, EMITTER, FAR_NUMBER, GIVEN, LIMITS, MATERIAL, MATERIALS, MOOD, MOODS, MUCH, OPS, PALETTE, POST } from '../scripts/format.mjs';
+import { PRESETS, REGISTERS, ROLES, ROOT, SPECKS, STICKER, STOP, STYLE, SYNTAX, USES, VERSION, fileName } from '../scripts/format.mjs';
 import { AIR, HEADS, HEARTS, HEFT, TILES, TIMES } from '../scripts/preview.mjs';
 import { TAG } from '../scripts/release.mjs';
 import { A_FEW, ORDERS, SHADES, SMALL } from '../scripts/shelf.mjs';
@@ -22,6 +25,12 @@ const ART = join('crates', 'glint-kit', 'src', 'art');
 const text = (...path) => readFileSync(join(source, ...path), 'utf8').replaceAll('\r\n', '\n');
 const model = (...path) => text('crates', 'glint-model', 'src', ...path);
 const kit = (...path) => text('crates', 'glint-kit', 'src', ...path);
+/** All that says what a style can be, in one. */
+const styles = () =>
+  [
+    model('style.rs'),
+    ...['sculpt', 'material', 'syntax', 'treemap', 'shader', 'postfx', 'emitter', 'sticker', 'cycle', 'mood'].map((name) => model('style', `${name}.rs`)),
+  ].join('\n');
 
 /** What `rule` finds in `code`, which has to be there: where it isn't, this file reads Glint's source no more. */
 function find(rule, code) {
@@ -48,6 +57,14 @@ function choicesOf(code, least) {
   );
 }
 
+/** What is said of the type called `name` in `code`, of itself and no trait. */
+const within = (code, name) => find(new RegExp(`^impl ${name} \\{([\\s\\S]*?)\\n\\}`, 'm'), code)[1];
+/** The names that the struct called `name` is read by, and the field that each is for. */
+function readAs(code, name) {
+  const [, read] = find(new RegExp(`lenient_deserialize!\\(${name} \\{([\\s\\S]*?)\\n\\}\\)`), code);
+  return all(/^    "(\w+)" => ([\w.]+)/gm, read, 2).map(([, key, path]) => [key, path]);
+}
+
 /** The fields of the struct called `name`, and the type of each. */
 function fieldsOf(code, name) {
   const [, body] = find(new RegExp(`pub struct ${name} \\{([\\s\\S]*?)\\n\\}`), code);
@@ -69,12 +86,17 @@ function number(code, name) {
 }
 
 /** The kind of option each type is that isn't one of a few. */
-const KINDS_OF = { Palette: 'palette', 'Option<Color>': 'color', 'Option<Fill>': 'fill', 'Option<Motif>': 'motif', Stickers: 'stickers', Drawings: 'drawings' };
+const KINDS_OF = {
+  ...{ Palette: 'palette', Color: 'color', Fill: 'fill', Motif: 'motif', Stickers: 'stickers', Drawings: 'drawings', Ink: 'ink', bool: 'switch', Percent: 'percent' },
+  ...{ MaterialSpec: 'group', Materials: 'group', PostFx: 'group', Moods: 'group', SyntaxColors: 'group', Crt: 'group', Print: 'group', Dither: 'group', Bloom: 'group', Wash: 'group' },
+  ...{ BackdropFx: 'backdrop', Emitters: 'records', 'Box<DayCycle>': 'cycle', u8: 'number', i8: 'number', u16: 'number', i16: 'number' },
+};
 
 /** That the option `is` is what a field of the `type` can be, one of Glint's `choices` among them. */
 function isOf(type, is, choices) {
-  if (KINDS_OF[type]) return assert.equal(is.type, KINDS_OF[type], is.key);
-  const [, optional, name] = /^(Option<)?(\w+)>?$/.exec(type);
+  const [, optional, name] = /^(Option<)?([\w<>]+?)>?$/.exec(type.replace('Box<DayCycle>', 'DayCycle'));
+  const kind = KINDS_OF[name === 'DayCycle' ? 'Box<DayCycle>' : name];
+  if (kind) return assert.equal(is.type, kind, is.key);
   const isList = name === 'BarParts';
   const own = choices.get(isList ? 'BarPart' : name);
   assert.ok(own, `${is.key} is a ${type}, and nothing here knows what that is`);
@@ -86,13 +108,13 @@ function isOf(type, is, choices) {
 // ------------------------------------------------------------------------------------------------------------- The options
 
 test('the options of a style are those of Glint', { skip }, () => {
-  const code = model('style.rs');
-  const choices = choicesOf(code, 20);
-  const [, written] = find(/\bchosen! \{([\s\S]*?)\n\s*\}/, code);
-  const options = all(/"(\w+)" => ([\w.]+),/g, written, 40);
-  assert.deepEqual(STYLE.map(({ key }) => key), options.map(([, key]) => key));
+  const code = styles();
+  const choices = choicesOf(code, 50);
+  const [, written] = find(/impl Serialize for Style \{[\s\S]*?\n {8}chosen! \{([\s\S]*?)\n\s*\}/, code);
+  const options = all(/"(\w+)" => ([\w.]+),/g, written, 70);
+  assert.deepEqual(STYLE.map(({ key }) => key), ['light', 'dark', ...options.map(([, key]) => key)]);
   for (const [at, [, key, path]] of options.entries()) {
-    const is = STYLE[at];
+    const is = STYLE[at + 2];
     const { type, of } = typeAt(code, 'Style', path);
     const begins = (as) => find(new RegExp(`impl Default for ${of} \\{[\\s\\S]*?\\b${path.split('.').at(-1)}: ${as},`), code)[1];
     if (type === 'Percent') {
@@ -107,33 +129,146 @@ test('the options of a style are those of Glint', { skip }, () => {
 });
 
 test('the colors a mode can name are those of Glint, and what else it has of its own', { skip }, () => {
-  const code = model('style.rs');
-  const [, read] = find(/lenient_deserialize!\(Palette \{([\s\S]*?)\n\}\)/, code);
-  const options = all(/"(\w+)" => ([\w.]+),/g, read, 20);
-  assert.deepEqual(PALETTE.map(({ key }) => key), options.map(([, key]) => key));
-  for (const [at, [, , path]] of options.entries()) isOf(typeAt(code, 'Palette', path).type, PALETTE[at], choicesOf(code, 20));
+  const code = styles();
+  const choices = choicesOf(code, 50);
+  const options = readAs(code, 'Palette');
+  assert.deepEqual(PALETTE.map(({ key }) => key), options.map(([key]) => key));
+  // What was one color is written as one for an older Glint, and what it goes to is beside it.
+  const papers = all(/^\s*paper!\("(\w+)", "(\w+)", /gm, code, 4).map(([, key]) => key);
+  for (const [at, [key, path]] of options.entries()) {
+    const is = PALETTE[at];
+    if (key.endsWith('Fill')) assert.deepEqual([is.type, is.of, is.canBeTwo], ['blend', key.slice(0, -4), papers.includes(path)], key);
+    else if (papers.includes(key)) assert.equal(is.type, 'color', key);
+    else isOf(typeAt(code, 'Palette', path).type, is, choices);
+  }
+  const apart = all(/^ {4}"(\w+)" \w+: (\w+) => /gm, find(/\napart! \{([\s\S]*?)\n\}/, model('style', 'apart.rs'))[1], 20);
+  assert.deepEqual(APART.map(({ key }) => key), apart.map(([, key]) => key));
+  for (const [at, [, , type]] of apart.entries()) isOf(`Option<${type}>`, APART[at], choices);
+  const syntax = readAs(code, 'SyntaxColors');
+  assert.deepEqual(SYNTAX.map(({ key }) => key), syntax.map(([key]) => key));
 });
+
+/** The least, the most and the usual one of each number among `options`. */
+const numbersIn = (options) => Object.fromEntries(options.filter(({ type }) => type === 'number').map(({ key, least, most, usual }) => [key, [least, most, usual]]));
 
 test('a sticker says what it says in Glint', { skip }, () => {
   const code = model('style', 'sticker.rs');
   const [, written] = find(/impl Serialize for Sticker \{([\s\S]*?)\n\}/, code);
   assert.deepEqual(STICKER.map(({ key }) => key), all(/serialize_entry\("(\w+)"/g, written, 5).map(([, key]) => key));
   const is = Object.fromEntries(STICKER.map((one) => [one.key, one]));
-  const choices = choicesOf(code, 3);
-  isOf(fieldsOf(code, 'Sticker').get('at'), is.at, choices);
-  isOf(fieldsOf(code, 'Sticker').get('on'), is.on, choices);
-  isOf(fieldsOf(code, 'Sticker').get('moves'), is.moves, choices);
+  const choices = choicesOf(code, 4);
+  for (const key of ['at', 'on', 'moves', 'mode']) isOf(fieldsOf(code, 'Sticker').get(key), is[key], choices);
+  assert.deepEqual([is.pivot.values, is.pivot.usual], [is.at.values, 'top']);
   const [, usual] = find(/pub fn new\(draw: Motif\) -> Self \{([\s\S]*?)\n    \}/, code);
-  const [, least, most] = find(/const SIZES: [^=]+ = (\d+)\.\.=(\d+);/, code);
-  const far = number(code, 'FAR');
-  const numbers = (key) => [is[key].usual, is[key].least, is[key].most];
-  for (const key of ['x', 'y']) assert.deepEqual(numbers(key), [Number(find(new RegExp(`\\b${key}: (\\d+),`), usual)[1]), -far, far], key);
-  assert.deepEqual(numbers('size'), [number(code, 'USUAL_SIZE'), Number(least), Number(most)]);
-  assert.deepEqual([is.room.least, is.room.most], [0, number(code, 'ROOMIEST')]);
-  assert.match(usual, /turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,\s+moves: Moves::default\(\),\s+mirrors: true,\s+room: 0,\s+keeps_clear: false,/);
-  const said = ['turn', 'flip', 'strength', 'mirrors', 'room', 'keepsClear'].map((key) => is[key].usual);
-  assert.deepEqual(said, [0, false, 100, true, 0, false]);
+  const own = within(code, 'Sticker');
+  const [, least, most] = find(/const SIZES: [^=]+ = (\d+)\.\.=(\d+);/, own);
+  const far = number(own, 'FAR');
+  const numbers = numbersIn(STICKER);
+  for (const key of ['x', 'y']) assert.deepEqual(numbers[key], [-far, far, Number(find(new RegExp(`\\b${key}: (\\d+),`), usual)[1])], key);
+  assert.deepEqual(numbers.size, [Number(least), Number(most), number(own, 'USUAL_SIZE')]);
+  assert.deepEqual([numbers.room, numbers.fps], [[0, number(own, 'ROOMIEST'), 0], [0, number(own, 'FASTEST'), 0]]);
+  const begins = find(/turn: 0,\s+flip: false,\s+ink: Ink::default\(\),\s+strength: Percent::ALL,\s+moves: Moves::default\(\),\s+mirrors: true,\s+room: 0,\s+keeps_clear: false,([\s\S]*)/, usual)[1];
+  assert.match(begins, /fps: 0,\s+ping_pong: false,\s+pivot: Spot::Top,\s+speed: Self::USUAL,\s+reach: Self::USUAL,/);
+  const said = ['turn', 'flip', 'strength', 'mirrors', 'room', 'keepsClear', 'pingPong'].map((key) => is[key].usual);
+  assert.deepEqual(said, [0, false, 100, true, 0, false, false]);
+  const [, share] = find(/const USUAL: Percent = Percent::new\((\d+)\);/, own);
+  assert.deepEqual([is.speed.usual, is.reach.usual], [Number(share), Number(share)]);
+  const all100 = number(within(code, 'Parallax'), 'ALL');
+  assert.deepEqual(is.parallax.options.map(({ key, least, most }) => [key, least, most]), readAs(code, 'Parallax').map(([key]) => [key, -all100, all100]));
   assert.match(readFileSync(new URL('../scripts/preview.mjs', import.meta.url), 'utf8'), new RegExp(`MOST_CLEAR = ${find(/MOST_CLEAR: f32 = ([\d.]+);/, code)[1]};`));
+});
+
+test('what glass is made of, and what is done to the whole picture, is what it is in Glint', { skip }, () => {
+  const code = styles();
+  const choices = choicesOf(code, 50);
+  const spec = fieldsOf(code, 'MaterialSpec');
+  const read = readAs(code, 'MaterialSpec');
+  assert.deepEqual(MATERIAL.map(({ key }) => key), read.map(([key]) => key));
+  for (const [at, [, path]] of read.entries()) isOf(spec.get(path), MATERIAL[at], choices);
+  const own = within(code, 'MaterialSpec');
+  const [blur, bent, bevel, apart, strong, rim] = ['BLUR', 'REFRACTION', 'BEVEL', 'DISPERSION', 'SATURATION', 'RIM'].map((name) => number(own, `MOST_${name}`));
+  const [, thin, thick] = find(/RIM_WIDTHS: \(u8, u8\) = \((\d+), (\d+)\)/, own).map(Number);
+  const limits = { blur: [0, blur], refraction: [-bent, bent], bevelDepth: [0, bevel], dispersion: [0, apart], saturation: [0, strong], rimIntensity: [0, rim], rimWidth: [thin, thick], causticShadow: [0, 100] };
+  assert.deepEqual(numbersIn(MATERIAL), Object.fromEntries(Object.entries(limits).map(([key, range]) => [key, [...range, undefined]])));
+  assert.deepEqual(MATERIALS.map(({ key }) => key), readAs(code, 'Materials').map(([key]) => key));
+
+  const effects = readAs(code, 'PostFx');
+  assert.deepEqual(POST.map(({ key }) => key), effects.map(([key]) => key));
+  for (const { key, options } of POST) {
+    const [, kind] = /^Option<(\w+)>$/.exec(fieldsOf(code, 'PostFx').get(key));
+    const [, usual] = find(new RegExp(`impl Default for ${kind} \\{([\\s\\S]*?)\\n\\}`), code);
+    assert.deepEqual(options.map((is) => is.key), readAs(code, kind).map(([name]) => name), key);
+    for (const is of options) {
+      isOf(fieldsOf(code, kind).get(is.key), is, choices);
+      const [, begins] = find(new RegExp(`\\b${is.key}: ([^\\n]+),`), usual);
+      const share = { 'Percent::NONE': 0, None: undefined, false: false }[begins] ?? /^(?:Percent::new\()?(\d+)\)?$/.exec(begins)?.[1];
+      if (is.type !== 'choice') assert.deepEqual(is.usual, share === undefined || share === false ? share : Number(share), `${key}.${is.key}`);
+    }
+  }
+  const [, fewest, most] = find(/const LEVELS: [^=]+ = (\d+)\.\.=(\d+);/, code).map(Number);
+  const [angle] = Object.values(numbersIn(POST.find(({ key }) => key === 'print').options));
+  assert.deepEqual([numbersIn(POST.find(({ key }) => key === 'dither').options).levels, angle], [[fewest, most, 2], [0, 179, 45]]);
+});
+
+test('specks are what they are in Glint', { skip }, () => {
+  const code = [model('style', 'emitter.rs'), model('style', 'sticker.rs')].join('\n');
+  const choices = choicesOf(code, 6);
+  const [, written] = find(/impl Serialize for Emitter \{([\s\S]*?)\n\}/, code);
+  const keys = [...new Set([...written.matchAll(/(?:serialize_entry\(|^\s+|said!\()"(\w+)"/gm)].map(([, key]) => key))];
+  assert.deepEqual(EMITTER.map(({ key }) => key), keys);
+  assert.deepEqual(SPECKS.map(({ value, name }) => [value, name]), choices.get('Speck').values);
+  const is = Object.fromEntries(EMITTER.map((one) => [one.key, one]));
+  const fields = fieldsOf(code, 'Emitter');
+  for (const key of ['from', 'life', 'mode', 'amount', 'spread', 'tumble', 'halo', 'planes', 'spin']) isOf(fields.get(key), is[key], choices);
+  assert.deepEqual(is.on.values.map(({ value, name }) => [value, name]), choices.get('StickOn').values);
+  const own = within(code, 'Emitter');
+  const [, smallest, largest] = find(/const SIZES: [^=]+ = (\d+)\.\.=(\d+);/, own).map(Number);
+  const [fast, wide, quick, planes] = ['FASTEST', 'WIDEST', 'QUICKEST', 'PLANES'].map((name) => number(own, name));
+  assert.deepEqual(['size', 'velocity', 'sway'].map((key) => is[key].ends.map(([, ...range]) => range)), [
+    [[smallest, largest], [smallest, largest]],
+    [[-fast, fast], [-fast, fast]],
+    [[0, wide], [0, 100]],
+  ]);
+  assert.deepEqual([numbersIn(EMITTER).planes, numbersIn(EMITTER).spin], [[1, planes, 2], [-quick, quick, 0]]);
+  const begins =
+    /on: StickOn::Window,\s+from: SpawnEdge::default\(\),\s+amount: Percent::new\((\d+)\),\s+size: \((\d+), (\d+)\),\s+planes: (\d+),\s+velocity: \((\d+), (\d+)\),\s+spread: Percent::new\((\d+)\),\s+sway: \((\d+), Percent::new\((\d+)\)\)/;
+  const [, ...usual] = find(begins, own);
+  assert.deepEqual(['on', 'amount', 'size', 'planes', 'velocity', 'spread', 'sway'].flatMap((key) => is[key].usual), ['window', ...usual.map(Number)]);
+});
+
+test('a picture behind the window is worked out in the steps that Glint has', { skip }, () => {
+  const code = model('style', 'shader.rs');
+  const steps = all(/^ {4}\w+ "(\w+)" ([123]),/gm, find(/\nopcodes! \{([\s\S]*?)\n\}/, code)[1], 30).map(([, name, takes]) => [name, Number(takes)]);
+  assert.deepEqual(Object.entries(OPS), steps);
+  const [, named] = find(/const NAMED: [^=]+ = \[([\s\S]*?)\n\];/, code);
+  assert.deepEqual(GIVEN, all(/\("([@\w]+)", /g, named, 8).map(([, name]) => name));
+  const program = within(code, 'ShaderProgram');
+  assert.deepEqual([LIMITS.ops, LIMITS.opNumbers, REGISTERS, FAR_NUMBER], [number(program, 'MOST'), number(program, 'MOST_NUMBERS'), number(program, 'REGISTERS'), number(code, 'FAR')]);
+  assert.deepEqual(PRESETS.map(({ value, name }) => [value, name]), choicesOf(code, 1).get('BackdropPreset').values);
+  const [, share] = find(/const USUAL: Percent = Percent::new\((\d+)\);/, within(code, 'BackdropFx')).map(Number);
+  assert.deepEqual(BACKDROP.map(({ key, usual }) => [key, usual]), [['kind', undefined], ['strength', share], ['speed', share], ['scale', share], ['ops', undefined]]);
+  // Those that Glint has the steps for are worked out in the same ones here.
+  const presets = model('style', 'shader', 'presets.rs');
+  const own = Object.fromEntries(all(/^const ([A-Z_]+): &str = r#"([\s\S]*?)"#;/gm, presets, 7).map(([, name, text]) => [name, JSON.parse(text)]));
+  for (const { value } of PRESETS) assert.deepEqual(WORKED_OUT[value], own[value.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()], value);
+});
+
+test('times of day and kinds of places say what they say in Glint', { skip }, () => {
+  const code = styles();
+  const choices = choicesOf(code, 50);
+  assert.deepEqual(STOP.map(({ key }) => key), readAs(code, 'CycleStop').map(([key]) => key));
+  const [, least, most] = find(/const STOPS: [^=]+ = (\d+)\.\.=(\d+);/, code).map(Number);
+  assert.deepEqual([2, LIMITS.stops], [least, most]);
+  assert.deepEqual(MOODS.map(({ key, title }) => [key, title]), choices.get('PlaceKind').values);
+  const read = readAs(code, 'MoodOverride');
+  assert.deepEqual(MOOD.map(({ key }) => key), read.map(([key]) => key));
+  for (const [at, [key, path]] of read.entries()) {
+    const type = fieldsOf(code, 'MoodOverride').get(path);
+    const is = MOOD[at];
+    if (type === 'Option<Fill>') assert.equal(is.type, 'anyFill', key);
+    else if (key === 'headDrawing') assert.equal(is.type, 'ownDrawing');
+    else isOf(type, is, choices);
+  }
 });
 
 test('a color can be named by what it is for as in Glint', { skip }, () => {
@@ -147,12 +282,16 @@ test('a color can be named by what it is for as in Glint', { skip }, () => {
 test('a drawing has a use by the names it has one by in Glint', { skip }, () => {
   const code = model('style', 'drawings.rs');
   const named = (rule, least) => all(rule, code, least).map(([, name]) => name);
+  /** The words in the list called `name`. */
+  const wordsIn = (name) => all(/"([a-z-]+)"/g, find(new RegExp(`const ${name}: [^=]+ = \\[([^\\]]+)\\];`), code)[1], 2).map(([, word]) => word);
+  const halves = named(/KnownId::\w+ => "(folder-[a-z]+)"/g, 7).flatMap((name) => [`${name}-back`, `${name}-front`]);
   const uses = [
     ...named(/const (?:SCENE|PATTERN|HEAD|FOLDER|FILE|PLACE): &'static str = "(\w+)";/g, 6),
     ...named(/"((?:scene|pattern|head)-(?:dark|light))",/g, 6),
     ...named(/KnownId::\w+ => "([a-z-]+)"/g, 7),
     ...named(/Icon::\w+ => "([a-z-]+)"/g, 10),
-    ...named(/^    "(place-[a-z]+)",/gm, 10),
+    ...['SIGNS', 'FRAMES', 'BUTTONS', 'POCKETS'].flatMap(wordsIn),
+    ...halves,
   ];
   assert.deepEqual(new Set(USES), new Set(uses));
 });
@@ -164,6 +303,8 @@ const SAID = {
   gradientUnits: 'userSpaceOnUse', clipPathUnits: 'objectBoundingBox', maskUnits: 'userSpaceOnUse', maskContentUnits: 'objectBoundingBox',
   'shape-rendering': 'crispEdges',
 };
+/** What is said of the middle of a frame, and of nothing else. */
+const OF_A_FRAME = { 'data-repeat': 'tile' };
 
 test('a drawing can have here what it can have in Glint, and as much of it', { skip }, () => {
   const [kinds, links, measure, paint, parts] = ['kinds', 'links', 'measure', 'paint', 'parts'].map((name) => model('style', 'drawing', `${name}.rs`));
@@ -182,7 +323,8 @@ test('a drawing can have here what it can have in Glint, and as much of it', { s
   const names = [...namesIn(/fn tag\(self\)([\s\S]*?)\n    \}\n/, /=> "(\w+)",/g, 15), ...namesIn(/("title"[\s\S]*?) => Self::LeftOut/, /"([\w-]+)"/g, 5)];
   // But for <svg> itself, a pattern, which Glint has a sentence for too, and a style sheet, which its Theme Studio takes apart.
   for (const name of names.filter((one) => !['svg', 'pattern', 'style'].includes(one))) assert.deepEqual(read(`<${name}/>`).problems, [], name);
-  for (const [, name] of all(/\("([\w-]+)", /g, kinds, 40)) {
+  for (const [name, value] of Object.entries(OF_A_FRAME)) assert.ok(kinds.includes(`"${name}"`) && read(`<rect id="slice" x="3" y="3" width="3" height="3" ${name}="${value}"/>`).drawing.slice.isRepeated);
+  for (const [, name] of all(/\("([\w-]+)", /g, kinds, 40).filter(([, one]) => !OF_A_FRAME[one])) {
     const said = ` ${name}="${SAID[name] ?? 3}"`;
     assert.ok(read(`<g${said}/>`).drawing?.inside.includes(said), `${name} of a drawing is lost here`);
   }
@@ -202,8 +344,8 @@ test('what stands at the top of a file is what Glint reads there', { skip }, () 
 });
 
 test('nothing here can be longer or more than Glint takes', { skip }, () => {
-  const [file, sticker, drawings, drawing, list] = [
-    ...['file.rs', 'sticker.rs', 'drawings.rs', 'drawing.rs'].map((name) => model('style', name)),
+  const [file, sticker, drawings, drawing, emitter, list] = [
+    ...['file.rs', 'sticker.rs', 'drawings.rs', 'drawing.rs', 'emitter.rs'].map((name) => model('style', name)),
     text('crates', 'glint-core', 'src', 'themes.rs'),
   ];
   assert.deepEqual(LIMITS, {
@@ -216,10 +358,18 @@ test('nothing here can be longer or more than Glint takes', { skip }, () => {
     tag: number(file, 'LONGEST_TAG'),
     words: number(sticker, 'LONGEST_WORDS'),
     emoji: number(sticker, 'LONGEST_EMOJI'),
-    stickers: number(sticker, 'MOST'),
+    stickers: number(within(sticker, 'Stickers'), 'MOST'),
     drawings: number(drawings, 'MOST'),
     drawing: number(drawing, 'MOST_BYTES'),
     drawingName: number(sticker, 'LONGEST_NAME'),
+    frames: number(within(sticker, 'Frames'), 'MOST'),
+    ending: number(drawings, 'LONGEST_ENDING'),
+    emitters: number(within(emitter, 'Emitters'), 'MOST'),
+    inks: number(within(emitter, 'Inks'), 'MOST'),
+    // These stand with what they are the most of.
+    stops: LIMITS.stops,
+    ops: LIMITS.ops,
+    opNumbers: LIMITS.opNumbers,
     list: number(list, 'MOST_OF_A_LIST'),
   });
 });
@@ -329,6 +479,9 @@ test('corners are as round, and rows as high, as they are in Glint', { skip }, (
   const [, rows] = find(/pub const fn row\(self, usual: f32\) -> f32 \{\s*match self \{([\s\S]*?)\}/, code);
   const air = all(/Self::(\w+) => usual(?: ([+-]) ([\d.]+))?,/g, rows, 2).map(([, name, sign, rems]) => [name.toLowerCase(), Number(`${sign ?? ''}${rems ?? 0}`) * 16]);
   assert.deepEqual(AIR, Object.fromEntries(air));
+  const sculpt = model('style', 'sculpt.rs');
+  const wide = all(/Self::(\w+) => ([\d.]+),/g, find(/impl LineWidth \{([\s\S]*?)\n\}/, sculpt)[1], 4);
+  assert.deepEqual(LINES_WIDE, Object.fromEntries(wide.map(([, name, much]) => [name.toLowerCase(), Number(much)])));
 });
 
 test('a head is as large, and the name in it as heavy, as in Glint', { skip }, () => {

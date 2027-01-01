@@ -9,10 +9,11 @@ import { readArt } from '../scripts/art.mjs';
 import { HERE, themesIn } from '../scripts/files.mjs';
 import { luminance, parse } from '../scripts/colors.mjs';
 import { hasOwnColor, readDrawing } from '../scripts/drawings.mjs';
-import { PALETTE, ROLES, ROOT, STICKER, STYLE, USES, motifOf } from '../scripts/format.mjs';
+import { APART, EMITTER, MODE, PALETTE, POST, ROLES, ROOT, STICKER, STOP, STYLE, USES, motifOf } from '../scripts/format.mjs';
 import { ICONS, opened } from '../scripts/pictures.mjs';
 import { HIGH, WIDE, cornerOf, preview } from '../scripts/preview.mjs';
 import { isSound, readSvg } from './svg.mjs';
+import { BLENDS, RIGHT } from './values.mjs';
 
 const art = readArt();
 const sample = JSON.parse(readFileSync(join(HERE, 'site', 'sample.json'), 'utf8')).themes;
@@ -22,6 +23,8 @@ const MOON = '<svg viewBox="0 0 24 24"><path d="M9 3a9 9 0 1 0 12 12A9 9 0 0 1 9
 const HILLS =
   '<svg viewBox="0 0 160 100"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="@accent-40"/><stop offset="1" stop-color="@window"/></linearGradient>' +
   '<clipPath id="b"><rect width="160" height="90"/></clipPath></defs><path d="M0 60L80 20L160 70V100H0z" fill="url(#a)" clip-path="url(#b)"/><circle cx="130" cy="20" r="9" fill="@light"/></svg>';
+/** A frame, and what it goes round is in the middle of it. */
+const FRAME = '<svg viewBox="0 0 24 24"><rect id="slice" x="8" y="8" width="8" height="8"/><path d="M0 0h24v24H0z" fill="@accent"/></svg>';
 const ROCKET = '\u{1f680}';
 
 const unescaped = (words) => words.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code));
@@ -75,6 +78,18 @@ const BESIDE = {
   emblem: { drawings: { moon: MOON } },
   folderSign: { drawings: { moon: MOON } },
   stickers: { drawings: { moon: MOON } },
+  emitters: { drawings: { moon: MOON } },
+  marks: { drawings: { 'frame-selected': FRAME } },
+  tabMarks: { drawings: { 'frame-selected': FRAME } },
+  buttons: { drawings: { 'btn-close': MOON } },
+  // Two lines are only told apart where they are wide enough.
+  lineStyle: { sheet: 'card', lineWidth: 'bold' },
+  lineWidth: { sheet: 'card' },
+  cardGap: { sheet: 'islands' },
+  tabShape: { tabs: 'top' },
+  material: { scene: 'sea', glass: 'all' },
+  materials: { scene: 'sea', glass: 'all', sheet: 'islands' },
+  ...Object.fromEntries(['', 'Rows', 'Tabs', 'Controls', 'Sheet', 'Bar'].map((part) => [`cornerShape${part}`, { corners: 'full', tabs: 'top', sheet: 'card' }])),
 };
 const OTHERS = {
   percent: [0, 100],
@@ -82,24 +97,31 @@ const OTHERS = {
   motif: ['cat', 'own:moon', 'words:Hi', ROCKET],
   stickers: ['cat', 'own:moon', 'words:Hi', ROCKET].map((draw) => [{ draw }]),
   drawings: [{ folder: MOON }, { file: MOON }, { folder: MOON, file: MOON }],
+  records: ['disk', 'ring', 'streak', 'spark', 'cat', 'own:moon', 'words:Hi', ROCKET].map((draw) => [{ draw }]),
+  cycle: [{ stops: [{ hour: 6, dark: { accent: '#ff8800' } }, { hour: 20 }] }],
+  material: [{ blur: 48 }, { refraction: -40 }, { saturation: 0 }, { rimIntensity: 200 }, { finish: 'linen' }],
+  materials: ['sheet', 'sidebar', 'toolbar', 'fields'].map((part) => ({ [part]: { finish: 'linen' } })),
+  postFx: POST.map(({ key }) => ({ [key]: true })),
+  moods: [{ documents: { accent: '#ff8800' } }],
 };
 /**
- * What the picture has no place for: nothing moves in it, its files are in a list, no menu is open, and it reads from the left.
- * Nor does it know what color somebody has chosen in Windows, and what their desktop looks like.
+ * What the picture has no place for: nothing moves in it, its files are in a list, no menu and no folder of the tree is open, and it
+ * reads from the left. Nor does it know what color somebody has chosen in Windows, what their desktop looks like and how late it is,
+ * and its folder is of no kind.
  */
-const UNSEEN = ['accentFrom', 'desktop', 'motion', 'tiles', 'cornerPanels', 'mirrors'];
+const UNSEEN = ['accentFrom', 'desktop', 'motion', 'tiles', 'cornerPanels', 'cornerShapePanels', 'mirrors', 'treeGuides', 'cycle', 'moods'];
 /**
  * What looks the same in it as Glint's own: the light of a folder that is no place is the accent's, and so is one that is the
  * theme's own and names no color. A window this wide has its switches in the View menu. Corners are soft to begin with, and the
  * open tab is marked by a fill, as the rest is.
  */
-const SAME = /^(glowFrom accent|barHides switches|corner[A-Z][a-z]+ soft|tabMarks fill)$/;
+const SAME = /^(glowFrom accent|barHides switches|corner[A-Z][a-z]+ soft|cornerShape[A-Z][a-z]+ round|tabMarks fill)$/;
 
 test('every value of every option is seen', () => {
   for (const { key, type, values, usual } of STYLE) {
     if (type === 'palette') continue;
     const beside = BESIDE[key] ?? {};
-    const others = type === 'list' ? values.map(({ value }) => [value]) : (values?.map(({ value }) => value) ?? OTHERS[type]);
+    const others = type === 'list' ? values.map(({ value }) => [value]) : (values?.map(({ value }) => value) ?? OTHERS[key] ?? OTHERS[type]);
     const before = drawn(themed({ ...beside, ...(usual !== undefined && type !== 'drawings' && { [key]: usual }) }));
     const pictures = new Set([before]);
     for (const value of others.filter((one) => one !== usual)) {
@@ -113,8 +135,8 @@ test('every value of every option is seen', () => {
   }
 });
 
-/** What nothing in the picture has: Shortcuts, programs' own files, and the pane beside the files. */
-const UNSEEN_COLORS = ['yellow', 'teal', 'preview'];
+/** What nothing in the picture has: Shortcuts, programs' own files, the pane beside the files, code, and the map of a disk. */
+const UNSEEN_COLORS = ['yellow', 'teal', 'preview', 'previewFill', 'syntax', 'treemap'];
 /** What a color needs beside it to be seen, and one that goes to another: only a mark that is solid has both. */
 const BESIDE_COLOR = {
   accent: { marks: 'solid' },
@@ -126,23 +148,51 @@ const BESIDE_COLOR = {
 };
 
 test('every color is seen in the mode it is for', () => {
-  for (const { key, type, values } of PALETTE) {
-    const beside = BESIDE_COLOR[key] ?? {};
+  for (const { key, type, values, of } of PALETTE) {
+    const beside = BESIDE_COLOR[of ?? key] ?? {};
     for (const [mode, dark] of [['dark', true], ['light', false]]) {
-      const one = type === 'choice' ? values.at(-2).value : dark ? '#305a7c' : '#a5cbe6';
+      const color = dark ? '#305a7c' : '#a5cbe6';
+      const one = type === 'choice' ? values.at(-2).value : type === 'group' ? { keyword: color } : type === 'blend' ? `oklch(${color}, #7c5a30, ${color})` : color;
       const theme = (value) => themed({ ...beside, [mode]: { [key]: value } });
       const plain = (isDark) => drawn(themed(beside), isDark);
       assert.equal(drawn(theme(one), dark) !== plain(dark), !UNSEEN_COLORS.includes(key), `${key} in the ${mode}`);
       assert.equal(drawn(theme(one), !dark), plain(!dark), `${key} only in the ${mode}`);
-      if (type !== 'fill' || UNSEEN_COLORS.includes(key)) continue;
+      if (!['fill', 'blend'].includes(type) || UNSEEN_COLORS.includes(key)) continue;
+      if (['panel', 'card', 'line'].includes(of)) {
+        assert.equal(drawn(theme(one), dark), drawn(themed({ ...beside, [mode]: { [of]: '#7c5a30' } }), dark), `${key} is the color half way`);
+        continue;
+      }
       // One that goes to another is no plain one, and the way it goes is seen, but not of a light: that has its own way.
-      const two = drawn(theme(`${one} to #7c5a30`), dark);
+      const [other, along] = type === 'fill' ? [`${one} to #7c5a30`, `${one} to #7c5a30 at 90`] : [`srgb(${color}, #7c5a30, #203040)`, `srgb(${color}, #7c5a30, #203040) at 90`];
+      const two = drawn(theme(other), dark);
       assert.notEqual(two, drawn(theme(one), dark), `${key} to another`);
-      if (key === 'glow') continue;
-      assert.notEqual(two, drawn(theme(`${one} to #7c5a30 at 90`), dark), `the way ${key} goes`);
+      if ((of ?? key) === 'glow') continue;
+      assert.notEqual(two, drawn(theme(along), dark), `the way ${key} goes`);
       assert.match(two, /<linearGradient id="fill/, `${key} is no plain color`);
     }
   }
+});
+
+test('what a mode has of its own beside its colors looks as if it were there for both', () => {
+  const beside = { scene: 'sea', pattern: 'dots', weather: 'snow', glass: 'all', sheet: 'card', rows: 'cards', headCover: 'scene', drawings: { moon: MOON } };
+  for (const is of APART) {
+    const value = is.usual === undefined && is.values ? is.values.at(-2).value : RIGHT[is.type](is).at(-1);
+    for (const [mode, dark] of [['dark', true], ['light', false]]) {
+      const own = themed({ ...beside, [mode]: { [is.key]: value } });
+      assert.equal(drawn(own, dark), drawn(themed({ ...beside, [is.key]: value }), dark), `${is.key} in the ${mode}`);
+      assert.equal(drawn(own, !dark), drawn(themed(beside), !dark), `${is.key} only in the ${mode}`);
+    }
+  }
+});
+
+test('a blend is drawn the way it goes, and an older one stands for it nowhere', () => {
+  const [along, , , out, round, mesh] = BLENDS;
+  const sheet = (sheetFill) => drawn(themed({ dark: { sheet: '#101010', sheetFill } }));
+  assert.match(sheet(along), /<linearGradient id="fill[^>]*>(<stop [^>]*>){3,}/, 'as many colors as it takes to be even to the eye');
+  assert.match(sheet(out), /<radialGradient id="fill/);
+  const pictures = [along, out, round, mesh, '#102030 to #304050'].map(sheet);
+  assert.equal(new Set(pictures).size, pictures.length);
+  for (const svg of pictures) assert.notEqual(svg, sheet(undefined));
 });
 
 test('a drive that is nearly full is red, whatever color the bars of the others have', () => {
@@ -387,9 +437,10 @@ test('what is stuck on the head is over what is behind it and under its words, w
 test('everything a sticker says is seen', () => {
   const said = { draw: 'cat', on: 'top', turn: 10, x: 40, y: 40, strength: 90 };
   const look = (more) => drawn(themed({ stickers: [{ ...said, ...more }] }));
-  const others = { draw: ['dog', ROCKET], x: [-30, 200], y: [-30, 200], size: [16, 600], turn: [0, -45], flip: [true], color: ['second', '#123456'], strength: [0, 100], room: [2000] };
+  const others = { draw: ['dog', ROCKET], x: [-30, 200], y: [-30, 200], size: [16, 600], turn: [0, -45], flip: [true], color: ['second', '#123456'], strength: [0, 100], room: [2000], mode: ['light'] };
   // How it moves, and whether it does so in a mirror, can't be seen in a picture, and nothing is kept clear over the window.
-  for (const { key, usual, values } of STICKER.filter((one) => !['moves', 'mirrors', 'keepsClear'].includes(one.key))) {
+  const unseen = ['moves', 'mirrors', 'keepsClear', 'frames', 'fps', 'pingPong', 'pivot', 'speed', 'reach', 'parallax'];
+  for (const { key, usual, values } of STICKER.filter((one) => !unseen.includes(one.key))) {
     const pictures = new Set([look({})]);
     for (const value of others[key] ?? values.map((one) => one.value).filter((one) => one !== (said[key] ?? usual))) {
       const svg = look({ [key]: value });
@@ -400,6 +451,25 @@ test('everything a sticker says is seen', () => {
   assert.equal(look({ strength: 0 }), drawn(themed({})), 'one without any strength is not there');
   assert.equal(look({ room: 2000 }), drawn(themed({})), 'nor is one that has no room');
   assert.equal(look({ room: 800 }), look({}), 'the window here is wide enough for this one');
+  assert.equal(look({ mode: 'light' }), drawn(themed({})), 'one for the light is not there in the dark');
+  assert.equal(look({ mode: 'dark' }), look({}));
+});
+
+test('everything specks say is seen, but for how they go', () => {
+  const said = { draw: 'disk', amount: 60, size: [6, 20] };
+  const look = (more) => drawn(themed({ emitters: [{ ...said, ...more }] }));
+  const others = { draw: ['ring', 'streak', 'spark', 'cat', ROCKET, 'words:z'], amount: [0, 20], size: [[2, 4]], planes: [1, 4], halo: [true], colors: [['red'], ['red', '#123456']], mode: ['light'] };
+  const unseen = ['velocity', 'spread', 'sway', 'tumble', 'spin'];
+  for (const { key, usual, values } of EMITTER.filter((one) => !unseen.includes(one.key))) {
+    const pictures = new Set([look({})]);
+    for (const value of others[key] ?? values.map((one) => one.value).filter((one) => ![said[key] ?? usual, 'breakout'].includes(one))) {
+      const svg = look({ [key]: value });
+      assert.ok(!pictures.has(svg), `${key} ${value} looks as another does`);
+      pictures.add(svg);
+    }
+  }
+  assert.equal(look({ on: 'breakout' }), look({ on: 'head' }), 'none of them goes out of the head');
+  assert.equal(look({ mode: 'light' }), drawn(themed({})), 'those for the light are not there in the dark');
 });
 
 test('no row of the sidebar lies on a sticker that keeps its place clear', () => {
@@ -473,16 +543,27 @@ test('the names of colors on a sticker are those of the window it is on', () => 
   assert.ok(new Set(colors).size > 12, `${new Set(colors).size} colors`);
 });
 
-/** The drawings that are nowhere in the folder shown: they are for what isn't in it or has no room, or have to be asked for with "own". */
+/** The drawings that are nowhere in the folder shown: they are for what isn't in it or has no room, or have to be asked for. */
 const NOT_HERE =
   'scene scene-dark scene-light head head-dark head-light pattern pattern-dark pattern-light folder-home folder-desktop folder-documents folder-downloads ' +
-  'folder-pictures folder-music folder-videos file-slides file-book file-data file-script file-settings file-font file-database file-disc file-key file-link ' +
-  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux place-plugins place-themes place-settings';
+  'folder-pictures folder-music folder-videos folder-back folder-front ' +
+  ['home', 'desktop', 'documents', 'downloads', 'pictures', 'music', 'videos'].map((place) => `folder-${place}-back folder-${place}-front `).join('') +
+  'file-slides file-book file-data file-script file-settings file-font file-database file-disc file-key file-link ' +
+  'file-app place-pc place-videos place-search place-workspaces place-usb place-network place-disc place-cloud place-linux place-plugins place-themes place-settings ' +
+  'frame-card frame-panel frame-selected frame-button btn-min btn-max btn-close';
 
 test("a theme's own drawing is where its name says", () => {
   const plain = drawn(themed({}));
-  const unseen = USES.filter((use) => drawn(themed({ drawings: { [use]: MOON } })) === plain);
+  const own = (use) => ({ drawings: { [use]: use.startsWith('frame-') ? FRAME : MOON } });
+  const unseen = USES.filter((use) => drawn(themed(own(use))) === plain);
   assert.deepEqual(unseen, NOT_HERE.split(' '));
+  // Some of those are there once they are asked for.
+  for (const [use, style] of [['frame-selected', { marks: 'frame' }], ['frame-card', { sheet: 'islands' }], ['btn-min', { buttons: 'own' }], ['btn-max', { buttons: 'own' }], ['btn-close', { buttons: 'own' }]]) {
+    assert.notEqual(drawn(themed({ ...own(use), ...style })), drawn(themed(style)), use);
+  }
+  // Files have one by what their names end in, before the one for their kind.
+  const ending = drawn(themed({ drawings: { file: MOON, 'ext-docx': HILLS } }));
+  assert.match(ending, /viewBox="0 0 160 100"/);
   // The one for a kind of thing goes before the one for all of them.
   const both = drawn(themed({ drawings: { file: MOON, 'file-image': HILLS } }));
   assert.match(both, /viewBox="0 0 160 100"/);
@@ -576,6 +657,7 @@ function chances(seed) {
   const color = () => `#${number(0, 0xffffff).toString(16).padStart(6, '0')}`;
   const some = (options, share) => Object.fromEntries(options.filter(() => chance() < share).map((is) => [is.key, any[is.type](is)]));
   const drawing = () => pick([MOON, HILLS]);
+  const mix = () => pick([...BLENDS, `srgb(${color()}, ${color()}, ${color()}) at ${number(0, 359)}`, `radial(${color()}, ${color()})`]);
   const any = {
     choice: ({ values }) => pick(values).value,
     list: ({ values }) => values.filter(() => chance() < 0.4).map(({ value }) => value),
@@ -587,8 +669,21 @@ function chances(seed) {
     switch: () => chance() < 0.5,
     motif: () => pick(['cat', 'anchor', 'own:moon', 'own:gone', 'art:gone', 'words:Ahoy & <hello>', ROCKET, 'no-such-sign']),
     stickers: () => Array.from({ length: number(0, 4) }, () => ({ draw: any.motif(), ...some(STICKER.slice(1), 0.6) })),
-    drawings: () => ({ moon: drawing(), ...Object.fromEntries(USES.filter(() => chance() < 0.15).map((use) => [use, drawing()])) }),
-    palette: () => some(PALETTE, 0.4),
+    drawings: () => ({ moon: drawing(), ...Object.fromEntries(USES.filter(() => chance() < 0.15).map((use) => [use, use.startsWith('frame-') ? FRAME : drawing()])) }),
+    palette: () => some(MODE, 0.3),
+    blend: mix,
+    anyFill: mix,
+    colors: () => some(PALETTE, 0.4),
+    group: ({ options, canBeTrue }) => (canBeTrue && chance() < 0.5 ? true : some(options, 0.4)),
+    records: ({ options, needs }) => Array.from({ length: number(0, 3) }, () => ({ [needs]: any.mote(), ...some(options.filter(({ key }) => key !== needs), 0.4) })),
+    pair: ({ ends }) => ends.map(([, least, most]) => number(least, most)),
+    mote: () => pick(['disk', 'ring', 'streak', 'spark', any.motif()]),
+    motifs: () => [any.motif(), any.motif()],
+    inks: () => [any.ink(), any.ink()],
+    ownDrawing: () => 'own:moon',
+    backdrop: (is) => pick(RIGHT.backdrop(is)),
+    hour: () => number(0, 23),
+    cycle: () => ({ stops: [{ hour: 6, ...some(STOP.slice(1), 0.4) }, { hour: 20 }] }),
   };
   return { chance, pick, some };
 }

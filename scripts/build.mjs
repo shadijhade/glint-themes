@@ -21,7 +21,10 @@ import { cornerOf, preview } from './preview.mjs';
 import { changesOf, swatchesOf, wornOf } from './words.mjs';
 
 /** The modules that check a theme and draw it, for the page that does both in a browser: each after those it needs. */
-export const IN_BROWSER = ['colors', 'format', 'json', 'drawings', 'rules', 'pictures', 'weather', 'preview', 'focus', 'poster'];
+export const IN_BROWSER = [
+  ...['colors', 'format', 'json', 'drawings', 'rules', 'pictures', 'weather', 'cuts', 'blends', 'backdrops', 'specks'],
+  ...['preview', 'focus', 'poster'],
+];
 /** And those that find a theme among the others, which the gallery begins with. */
 export const FOR_THE_SHELF = ['shelf'];
 

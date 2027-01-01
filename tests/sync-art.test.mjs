@@ -46,6 +46,9 @@ test('what is new or another in Glint comes over, and what is gone there goes', 
   assert.deepEqual(drawings(), ['looks/pixel/signs.txt', 'patterns/dots.svg', 'stickers/tape.svg']);
   assert.equal(readFileSync(join(repository.root, 'art', 'patterns', 'dots.svg'), 'utf8'), other);
   assert.match(sync().said, /^0 added, 0 changed, 0 removed$/m);
+  // The ends of its lines are no other drawing.
+  repository.put(`${ART}/looks/pixel/signs.txt`, 'cat\r\n');
+  assert.match(sync().said, /^0 added, 0 changed, 0 removed$/m);
 });
 
 test('a drawing with more in it than a picture needs stays where it is', (t) => {

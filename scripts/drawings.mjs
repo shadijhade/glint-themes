@@ -64,6 +64,8 @@ const ATTRIBUTES = new Map([
   ...each('preserveAspectRatio', ofKind(/^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max))(?:\s+(?:meet|slice))?$/)),
   ...each('display', (value) => (value === 'none' ? value : 'inline')),
   ...each('visibility', oneOf('visible hidden collapse')),
+  // Whether the sides of a frame are repeated, at the box that says what is its middle.
+  ...each('data-repeat', oneOf('stretch tile')),
 ]);
 const COLORS = new Set(['fill', 'stroke', 'stop-color']);
 /** What says which part of a shape is seen, by the name of another element. */
@@ -133,8 +135,11 @@ function isGlass(svg, at) {
 }
 
 const short = (number) => Math.round(number * 10000) / 10000;
-/** Whether an attribute gives a rectangle the name of the place for a sign. Inkscape writes its names apart from the id. */
-const isCalledMark = ([key, value]) => /^(?:id|inkscape:label)$/.test(key) && value.trim().toLowerCase() === 'mark';
+/**
+ * Whether an attribute gives a rectangle the name of the place for a sign, or of the middle of a frame. Inkscape writes its names
+ * apart from the id.
+ */
+const isCalled = (name) => ([key, value]) => /^(?:id|inkscape:label)$/.test(key) && value.trim().toLowerCase() === name;
 
 class Reading {
   constructor() {
@@ -273,9 +278,11 @@ class Reading {
         continue;
       }
       const isNote = NOTES.has(name) || name.includes(':') || (name === 'foreignObject' && !isEmpty && isGlass(svg, at));
-      const isMark = name === 'rect' && this.parts[within].name !== 'clipPath' && is.some(isCalledMark);
-      if (isNote || isMark || !ELEMENTS.has(name)) {
+      const isPlace = (called) => name === 'rect' && this.parts[within].name !== 'clipPath' && is.some(isCalled(called));
+      const [isMark, isSlice] = ['mark', 'slice'].map(isPlace);
+      if (isNote || isMark || isSlice || !ELEMENTS.has(name)) {
         if (isMark) this.mark(is, within);
+        else if (isSlice) this.cut(is, within);
         else if (!isNote) this.wrong(INSTEAD[name] ?? `has <${name}> in it: take it out, as a drawing has only shapes`);
         // What is in it is left out too.
         if (!isEmpty) left = open.length - 1;
@@ -330,6 +337,20 @@ class Reading {
       'stroke-dasharray': 'none',
     };
     this.write(`<g${Object.entries(looks).map(([key, value]) => ` ${key}="${value}"`).join('')}>~mark</g>`, true);
+  }
+
+  /**
+   * The middle of a frame: a rectangle called "slice" isn't drawn. The corners beside it keep their size when the frame goes round
+   * something, and the sides between them are drawn out, or repeated where it says so.
+   */
+  cut(is, within) {
+    this.part('slice', within);
+    const said = this.said('rect', is.filter(([key]) => key !== 'id'));
+    const [x, y, wide, high] = ['x', 'y', 'width', 'height'].map((key) => Number.parseFloat(said.get(key) ?? '0'));
+    const [left, top, across, down] = this.box ?? [0, 0, 0, 0];
+    const isIn = wide > 0 && high > 0 && x >= left && y >= top && x + wide <= left + across && y + high <= top + down;
+    if (isIn) this.slice ??= { x, y, wide, high, isRepeated: said.get('data-repeat') === 'tile' };
+    else this.wrong('has a "slice" that isn\'t inside of it: put the rectangle where the middle of the frame is');
   }
 
   /** What can only be told of a drawing once all of it is read, and nothing in it was wrong. */
@@ -409,7 +430,7 @@ export function readDrawing(svg) {
   it.read(svg);
   const problems = [...it.problems];
   if (problems.length > 0) return { problems };
-  return { problems, drawing: { box: it.box, inside: it.text() } };
+  return { problems, drawing: { box: it.box, inside: it.text(), ...(it.slice && { slice: it.slice }) } };
 }
 
 /** What a picture of a kind of thing in `color` has for the names `@color`, `@light` and `@dark`. */

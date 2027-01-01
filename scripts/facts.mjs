@@ -2,8 +2,8 @@
 // where it stands among the colors, whether something moves in it, and which others are like it. The gallery in Glint goes by
 // the same rules (crates/glint-model/src/style/shade.rs and shelf.rs there): a theme stands at the same place here and there.
 
-import { endsOf, middleOf, paletteOf, solid } from './colors.mjs';
-import { STYLE, chosen, modesOf } from './format.mjs';
+import { inMode, lchOf, middleOf, paletteOf, solid, twoOf } from './colors.mjs';
+import { OPS, PRESETS, STYLE, chosen, modesOf } from './format.mjs';
 
 /** Where one color ends and the next begins on the wheel, in degrees. */
 export const ENDS = [
@@ -30,17 +30,8 @@ const share = (value, from, to) => Math.min(1, Math.max(0, (value - from) / (to 
 
 /** `color` as the eye has it: how light it is, how much color it has, and which, in degrees round the wheel (OKLCH). */
 export function seenAs(color) {
-  const [red, green, blue] = color.map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
-  const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
-  const middle = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
-  const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
-  const toRed = 1.9779984951 * long - 2.428592205 * middle + 0.4505937099 * short;
-  const toYellow = 0.0259040371 * long + 0.7827717662 * middle - 0.808675766 * short;
-  return {
-    light: 0.2104542553 * long + 0.793617785 * middle - 0.0040720468 * short,
-    chroma: Math.hypot(toRed, toYellow),
-    hue: ((Math.atan2(toYellow, toRed) * 180) / Math.PI + 360) % 360,
-  };
+  const [light, chroma, hue] = lchOf(color);
+  return { light, chroma, hue };
 }
 
 /** Adds to `shares` how much of each color of the wheel there is to see of `palette`. */
@@ -51,7 +42,7 @@ function addShares(palette, dark, shares) {
     // Up to `gray` nobody would call it a color, and from `full` everybody does.
     shares[at] += much * share(chroma, gray, full);
   };
-  const both = (fill, much, ...limits) => endsOf(fill).forEach((end) => add(end, much / 2, ...limits));
+  const both = (fill, much, ...limits) => twoOf(fill).forEach((end) => add(end, much / 2, ...limits));
   // The dark shows its colors sooner than paper does.
   const ground = dark ? [0.015, 0.06] : [0.035, 0.085];
   const sign = [0.04, 0.12];
@@ -91,11 +82,24 @@ export function hueIn(theme) {
   return [light < 0.5 ? 2 : 0, 1 - light];
 }
 
+/** The picture behind the window of `theme` that Glint works out in the dark or in the light, where there is something of it to see. */
+function pictureIn(theme, dark) {
+  const said = chosen(theme, 'backdropFx', dark);
+  const picture = typeof said === 'string' ? { kind: said } : said;
+  return picture && picture.strength !== 0 ? picture : undefined;
+}
+
 /** Whether something moves in `theme`, in the dark or in the light. */
 export function movesIn(theme, dark) {
   if (!modesOf(theme).includes(dark)) return false;
-  const sticks = (theme.style?.stickers ?? []).some(({ moves = 'still' }) => moves !== 'still');
-  return sticks || (chosen(theme, 'weather', dark) !== 'none' && chosen(theme, 'weatherStrength') > 0);
+  const isThere = ({ mode = 'both' }) => mode === 'both' || mode === (dark ? 'dark' : 'light');
+  const sticks = (theme.style?.stickers ?? []).some((one) => isThere(one) && ((one.moves ?? 'still') !== 'still' || (one.fps > 0 && one.frames?.length > 0)));
+  const specks = (theme.style?.emitters ?? []).some((one) => isThere(one) && one.amount !== 0);
+  const weather = chosen(theme, 'weather', dark) !== 'none' && chosen(theme, 'weatherStrength', dark) > 0;
+  const { kind, speed, ops = [] } = pictureIn(theme, dark) ?? {};
+  // Those that Glint has the steps for all go by the time.
+  const reads = (source) => (kind === 'custom' ? ops.some(([name, , ...given]) => name in OPS && given.includes(source)) : kind !== undefined && source === 'time');
+  return sticks || specks || weather || (speed !== 0 && reads('time')) || reads('scroll') || reads('pointer');
 }
 
 /** What `key` has to be called for `value`, in the words of Settings. */
@@ -105,12 +109,13 @@ const nameOf = (key, value) => STYLE.find((option) => option.key === key).values
 export function wordsIn(theme) {
   const ofMode = (dark) => {
     const [weather, scene] = ['weather', 'scene'].map((key) => chosen(theme, key, dark));
-    const sky = weather !== 'none' && chosen(theme, 'weatherStrength') > 0 && nameOf('weather', weather);
-    const behind = !['none', 'own'].includes(scene) && chosen(theme, 'sceneStrength') > 0 && nameOf('scene', scene);
-    return [dark ? 'Dark' : 'Light', sky, behind];
+    const sky = weather !== 'none' && chosen(theme, 'weatherStrength', dark) > 0 && nameOf('weather', weather);
+    const behind = !['none', 'own'].includes(scene) && chosen(theme, 'sceneStrength', dark) > 0 && nameOf('scene', scene);
+    const picture = PRESETS.find(({ value }) => value === pictureIn(theme, dark)?.kind)?.name;
+    return [dark ? 'Dark' : 'Light', sky, behind, picture];
   };
-  const { font, headFont, codeFont } = theme;
-  return [...new Set([...modesOf(theme).flatMap(ofMode), font, headFont, codeFont].filter(Boolean))].join(' ');
+  const { font, headFont, codeFont, numberFont } = theme;
+  return [...new Set([...modesOf(theme).flatMap(ofMode), font, headFont, codeFont, numberFont].filter(Boolean))].join(' ');
 }
 
 /** The `most` of `themes` that are the most like `theme`, the likest first. */

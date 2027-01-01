@@ -50,7 +50,7 @@ export function readSvg(text) {
 const DRAWS = new Set(
   (
     'svg title defs g symbol use path rect circle ellipse line polyline polygon text clipPath mask pattern linearGradient radialGradient stop ' +
-    'filter feFlood feGaussianBlur feOffset feComponentTransfer feFuncR feFuncG feFuncB feFuncA feComposite feMerge feMergeNode feTurbulence feColorMatrix'
+    'filter feFlood feGaussianBlur feOffset feComponentTransfer feFuncR feFuncG feFuncB feFuncA feComposite feMerge feMergeNode feTurbulence feColorMatrix feBlend'
   ).split(' '),
 );
 

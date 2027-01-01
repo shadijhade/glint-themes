@@ -8,45 +8,61 @@ import { test } from 'node:test';
 import { readArt } from '../scripts/art.mjs';
 import { schema, withOptions } from '../scripts/describe.mjs';
 import { HERE, themesIn } from '../scripts/files.mjs';
-import { LIMITS, PALETTE, ROLES, ROOT, STICKER, STYLE, USES, VERSION } from '../scripts/format.mjs';
+import { LIMITS, MODE, OPS, ROLES, ROOT, STICKER, STYLE, USES, VERSION } from '../scripts/format.mjs';
 import { asGlintReads, chosen, fileName, isFileName, isSameName, motifOf, motifText, oneLine } from '../scripts/format.mjs';
 import { look } from '../scripts/rules.mjs';
+import { MOON, RIGHT, WRONG, everyOption } from './values.mjs';
 
 const read = (...path) => readFileSync(join(HERE, ...path), 'utf8');
 const written = JSON.parse(read('schema', 'theme.schema.json'));
 const SIGNS = Object.keys(readArt().signs);
 
 test('every option says what it is, and every value what it does', () => {
-  for (const options of [ROOT, STYLE, PALETTE, STICKER]) {
-    assert.equal(new Set(options.map(({ key }) => key)).size, options.length);
-    for (const { key, title, about, values = [], usual } of options) {
-      assert.ok(title.length > 1 && title.length < 40, key);
-      assert.match(about, /^[A-Z].*\.$/, key);
-      for (const { value, name, does } of values) assert.ok(value && name && does && !does.endsWith('.'), `${key}: ${value}`);
-      const all = values.map(({ value }) => value);
-      assert.equal(new Set(all).size, all.length, key);
-      if (all.length > 0 && usual !== undefined) assert.ok([usual].flat().every((one) => all.includes(one)), `${key}: ${usual}`);
-    }
+  const all = everyOption((style) => ({ style }));
+  assert.equal(new Set(all.map(({ path }) => path)).size, all.length);
+  assert.ok([ROOT, STYLE, MODE, STICKER].every((options) => options.length > 10) && all.length > 300, `${all.length}`);
+  for (const { is, path } of all) {
+    const { title, about, values = [], usual } = is;
+    assert.ok(title.length > 1 && title.length < 40, path);
+    assert.match(about, /^[A-Z].*\.$/, path);
+    for (const { value, name, does } of values) assert.ok(value && name && does && !does.endsWith('.'), `${path}: ${value}`);
+    const known = values.map(({ value }) => value);
+    assert.equal(new Set(known).size, known.length, path);
+    if (known.length > 0 && usual !== undefined) assert.ok([usual].flat().every((one) => known.includes(one)), `${path}: ${usual}`);
+    // Each kind of option is known to what goes through all of them.
+    assert.ok(RIGHT[is.type] && WRONG[is.type], `${path} is a ${is.type}`);
   }
   assert.equal(new Set(USES).size, USES.length);
   assert.equal(new Set(ROLES.map(({ value }) => value)).size, 16);
 });
 
+/** What the schema has for the options that stand together in what `is` describes: where they are defined, or in the list of them. */
+function inside(is) {
+  const [ref] = [is, ...(is.allOf ?? [])].map(({ $ref }) => $ref).filter(Boolean);
+  if (ref) return inside(written.definitions[ref.replace('#/definitions/', '')]);
+  if (is.type === 'array') return inside(is.items);
+  return is.properties ?? inside(is.anyOf.findLast((one) => one.type === 'object'));
+}
+
 test('the schema has the options, their values and their limits', () => {
   const { properties, definitions } = written;
   assert.deepEqual([properties.glint.const, properties.version.const, written.required], ['theme', VERSION, ['glint', 'version', 'name']]);
-  const beside = ['$schema', 'glint', 'version'];
-  const places = [[ROOT, properties, beside], [STYLE, properties.style.properties], [PALETTE, definitions.palette.properties], [STICKER, definitions.sticker.properties]];
-  const kinds = { text: 'string', tags: 'array', choice: 'string', list: 'array', percent: 'integer', number: 'integer', switch: 'boolean', stickers: 'array', drawings: 'object', style: 'object' };
-  for (const [options, there, before = []] of places) {
+  const kinds = {
+    ...{ text: 'string', tags: 'array', choice: 'string', list: 'array', percent: 'integer', number: 'integer', switch: 'boolean', stickers: 'array', drawings: 'object', style: 'object' },
+    ...{ records: 'array', pair: 'array', motifs: 'array', inks: 'array', ownDrawing: 'string', ops: 'array', hour: 'number', colors: 'object', cycle: 'object' },
+  };
+  const defined = ({ type, canBeTwo }) => (type === 'blend' && canBeTwo ? 'blendOfTwo' : type);
+  const agree = (options, there, before = []) => {
     assert.deepEqual(Object.keys(there), [...before, ...options.map(({ key }) => key)]);
-    for (const { key, type, about, values, usual, longest, least, most } of options) {
+    for (const option of options) {
+      const { key, type, about, values, usual, longest, least, most } = option;
       const is = there[key];
       assert.equal(is.description, about, key);
       if (kinds[type]) assert.equal(is.type, kinds[type], key);
-      else if (type !== 'ink') assert.deepEqual(is.allOf, [{ $ref: `#/definitions/${type}` }], key);
-      if (values) {
-        const one = type === 'list' ? is.items : type === 'ink' ? is.anyOf[0] : is;
+      else if (!['ink', 'mote', 'preset', 'group'].includes(type)) assert.deepEqual(is.allOf, [{ $ref: `#/definitions/${defined(option)}` }], key);
+      // Which picture it is stands twice in the schema: one of Glint's, and one of the theme's own that has its steps.
+      if (values && !['backdrop', 'preset'].includes(type)) {
+        const one = type === 'list' ? is.items : type === 'inks' ? is.items.anyOf[0] : kinds[type] ? is : is.anyOf[0];
         assert.deepEqual(one.enum, values.map(({ value }) => value), key);
         // An editor says what each value does while one chooses.
         assert.equal(one.enumDescriptions.length, values.length, key);
@@ -54,13 +70,25 @@ test('the schema has the options, their values and their limits', () => {
       if (usual !== undefined) assert.deepEqual(is.default, usual, key);
       if (longest) assert.equal(is.maxLength, longest, key);
       if (type === 'number') assert.deepEqual([is.minimum, is.maximum], [least, most], key);
+      if (type === 'group' || type === 'records') agree(option.options, inside(is));
+      if (type === 'records' || type === 'motifs') assert.equal(is.maxItems, most, key);
+      if (type === 'cycle') agree(option.options, inside(is.properties.stops));
+      if (type === 'backdrop') agree(option.options, inside(is));
     }
-  }
+  };
+  agree(ROOT, properties, ['$schema', 'glint', 'version']);
+  agree(STYLE, properties.style.properties);
+  agree(MODE, definitions.palette.properties);
+  agree(STICKER, definitions.sticker.properties);
   const { tags, style } = properties;
-  const { stickers, drawings } = style.properties;
+  const { stickers, drawings, cycle } = style.properties;
   assert.deepEqual([tags.maxItems, tags.items.maxLength, stickers.maxItems, drawings.maxProperties], [LIMITS.tags, LIMITS.tag, LIMITS.stickers, LIMITS.drawings]);
+  assert.deepEqual([cycle.properties.stops.maxItems, definitions.backdrop.anyOf.at(-1).properties.ops.maxItems], [LIMITS.stops, LIMITS.ops]);
   assert.deepEqual([Object.keys(drawings.properties), definitions.drawing.maxLength], [USES, LIMITS.drawing]);
   assert.deepEqual(definitions.motif.anyOf[0].enum, SIGNS);
+  // Each step of a picture is there once, among those that take as many values.
+  const steps = definitions.backdrop.anyOf.at(-1).properties.ops.items.anyOf.flatMap(({ items, maxItems }) => items[0].enum.map((name) => [name, maxItems - 2]));
+  assert.deepEqual(Object.fromEntries(steps), OPS);
 });
 
 test('the schema and the tables are as scripts/describe.mjs writes them now', () => {
@@ -81,10 +109,13 @@ function takes(is, value) {
     const long = [...value].length;
     return long >= (is.minLength ?? 0) && long <= (is.maxLength ?? Infinity) && (!is.pattern || new RegExp(is.pattern, 'u').test(value));
   }
-  if (kind === 'number') return value >= (is.minimum ?? -Infinity) && value <= (is.maximum ?? Infinity);
+  if (kind === 'number') return value >= (is.minimum ?? -Infinity) && value <= (is.maximum ?? Infinity) && value < (is.exclusiveMaximum ?? Infinity);
   if (kind === 'array') {
     const isOnce = !is.uniqueItems || new Set(value.map((one) => JSON.stringify(one))).size === value.length;
-    return isOnce && value.length <= (is.maxItems ?? Infinity) && value.every((one) => !is.items || takes(is.items, one));
+    const isMany = value.length >= (is.minItems ?? 0) && value.length <= (is.maxItems ?? Infinity);
+    // Each in a place of its own, or all alike.
+    const at = (nth) => (Array.isArray(is.items) ? is.items[nth] : is.items);
+    return isOnce && isMany && value.every((one, nth) => !at(nth) || takes(at(nth), one));
   }
   if (kind !== 'object') return true;
   const isWhole = (is.required ?? []).every((key) => value[key] !== undefined) && Object.keys(value).length <= (is.maxProperties ?? Infinity);
@@ -96,7 +127,6 @@ function takes(is, value) {
 }
 
 test('an editor takes what the checks take, and marks what they turn down', () => {
-  const MOON = "<svg viewBox='0 0 24 24'><path d='M9 3a9 9 0 1 0 12 12A9 9 0 0 1 9 3z' fill='@accent'/></svg>";
   const whole = { glint: 'theme', version: 1, name: 'Harbor', about: 'A line.', tags: ['dark'], mode: 'dark', style: { corners: 'round' } };
   const agree = (more, isRight) => {
     const theme = JSON.parse(JSON.stringify({ ...whole, ...more }));
@@ -105,28 +135,10 @@ test('an editor takes what the checks take, and marks what they turn down', () =
   };
   agree({}, true);
   const drawings = { moon: MOON, scene: MOON, pattern: MOON };
-  const styled = (style) => ({ style: { corners: 'round', drawings, ...style } });
-  const places = [[STYLE, styled], [PALETTE, (dark) => styled({ dark })], [STICKER, (one) => styled({ stickers: [{ draw: 'cat', ...one }] })]];
-  const values = {
-    choice: [(is) => is.values.map(({ value }) => value), () => ['nope', 1, '']],
-    list: [(is) => [[], is.values.map(({ value }) => value)], () => ['new', ['nope'], ['new', 'new']]],
-    color: [() => ['#ABC', '#a0b1c2'], () => ['#abcd', 'red', 5, '#abc to #def']],
-    fill: [() => ['#ABC', '#a0b1c2 to #def', '#abc to #def at 0', '#abc to #def at 359'], () => ['#abc to red', '#abc TO #def', '#abc to #def at 360', '#abc, #def', '#abc to #def at -5', 5]],
-    ink: [() => ['accent', 'pink', '#abc'], () => ['nope', 'red green', '#abcd', 5]],
-    percent: [() => [0, 100], () => [-1, 101, 0.5, '5']],
-    number: [({ least, most }) => [least, 50, most], ({ least, most }) => [least - 1, most + 1, 20.5, '20']],
-    switch: [() => [true, false], () => ['true', 1]],
-    motif: [() => ['cat', 'words:Hello you', 'own:moon', '\u{1f308}'], () => ['Cat', 'cta', 'words:', 'own:My moon', '', 5]],
-    stickers: [() => [[], [{ draw: 'cat' }]], () => ['cat', ['cat'], [{}], [{ draw: 'cat', nope: 1 }], Array(LIMITS.stickers + 1).fill({ draw: 'cat' })]],
-    drawings: [() => [{}, { moon: MOON }, { 'folder-music': MOON }], () => ['x', { Moon: MOON }, { moon: 'x' }, { moon: 5 }, { folder: 'x' }]],
-    palette: [() => [{}, { accent: '#abc' }], () => [{ accent: 'red' }, { nope: '#abc' }, []]],
-  };
-  for (const [options, put] of places) {
-    for (const is of options) {
-      const [right, wrong] = values[is.type].map((of) => of(is));
-      for (const value of right) agree(put({ [is.key]: value }), true);
-      for (const value of wrong) agree(put({ [is.key]: value }), false);
-    }
+  for (const { is, put } of everyOption((style) => ({ style: { corners: 'round', drawings, ...style } }))) {
+    if (is.key === 'name') continue;
+    for (const value of RIGHT[is.type](is)) agree(put(value), true);
+    for (const value of WRONG[is.type](is)) agree(put(value), false);
   }
   for (const more of [{ mode: 'system' }, { font: 'x'.repeat(64) }, { tags: [] }, { stripes: true }, { $schema: '../schema/theme.schema.json' }]) agree(more, true);
   const wrong = [
@@ -170,7 +182,7 @@ test('a theme is read as Glint reads it: what does not read costs only itself', 
     style: {
       cornerTabs: 'full', tabs: 'top', barHides: ['new', 'disk'], sceneStrength: 100, folderSign: 'moon',
       dark: { accent: '#ff8800', glow: '#ff8800 to #0088ff at 90', scene: 'sea' },
-      stickers: [{ draw: 'cat', size: 1000, turn: 40, strength: 40, on: 'top' }, { draw: 'words:two words', color: '#ff8800' }],
+      stickers: [{ draw: 'cat', size: 2400, turn: 40, strength: 40, on: 'top' }, { draw: 'words:two words', color: '#ff8800' }],
       drawings: { moon: MOON },
     },
   });
@@ -202,13 +214,18 @@ test('what a sticker or a sign shows', () => {
 
 test('the examples and the themes in this repository are right', () => {
   const examples = ['GUIDE.md', 'OPTIONS.md'].map((page) => [...read(page).matchAll(/^```json\n([\s\S]*?)^```/gm)].map(([, text]) => text));
-  assert.deepEqual(examples.map(({ length }) => length), [1, 1]);
-  const [whole, drawings] = examples.flat();
+  assert.deepEqual(examples.map(({ length }) => length), [1, 3]);
   const problems = (text) => look(text, { file: 'evening.json', signs: SIGNS }).problems.map(({ said }) => said);
+  const [[whole], [dark, picture, drawings]] = examples;
   assert.deepEqual(problems(whole), []);
   // What is shown of a style goes into one as it is.
   const [, stickers] = /^`("stickers": .*\])` is a cat/m.exec(read('OPTIONS.md'));
   const styled = whole.replace(/"style": \{/, (found) => `${found} "emblem": "own:moon", ${stickers}, ${drawings},`);
   assert.deepEqual([JSON.parse(styled).style.emblem, problems(styled)], ['own:moon', []]);
+  for (const part of [dark, picture]) {
+    const more = JSON.parse(whole);
+    Object.assign(more.style, JSON.parse(`{${part}}`));
+    assert.deepEqual([problems(JSON.stringify(more)), takes(written, more)], [[], true], part);
+  }
   for (const { file, text } of themesIn().themes) assert.ok(takes(written, JSON.parse(text.replace(/^\ufeff/, ''))), file);
 });

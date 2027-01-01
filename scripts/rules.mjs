@@ -1,11 +1,11 @@
 // Looks at one theme and says in plain sentences what is wrong with it, where, and what to write instead. It needs nothing
 // but the text, so it runs in a browser as it does in Node. scripts/check.mjs runs it over the files.
 
-import { colorsOf, contrast, endsOf, fillText, fromHsl, hex, middleOf, paletteOf, parse, parseFill, readsOn, same, solid, writtenOn } from './colors.mjs';
+import { PAPERS, colorsOf, contrast, endsOf, fillText, fromHsl, hex, inMode, middleOf, paletteOf, parse, parseFill, asBefore, readsOn, same, solid, writtenOn } from './colors.mjs';
 import { hasOwnColor, readDrawing } from './drawings.mjs';
-import { LABEL, LIMITS, MUCH, PALETTE, ROOT, STICKER, STYLE, TAKEN, USES, VERSION } from './format.mjs';
-import { asGlintReads, bothOf, bytesOf, chosen, drawingOf, fileName, hasHidden, isDevice, isDrawingName, isFileName, isSameName } from './format.mjs';
-import { lengthOf, modesOf, motifOf, motifsOf, oneLine, option, weightOf } from './format.mjs';
+import { FAR_NUMBER, GIVEN, LABEL, LIMITS, MODE, MUCH, OPS, PRESETS, REGISTERS, ROOT, SPECKS, STICKER, STOP, STYLE, TAKEN, USES, VERSION, WRITTEN } from './format.mjs';
+import { asGlintReads, bothOf, bytesOf, chosen, drawingOf, drawnBy, fileName, hasHidden, hasUse, isDevice, isDrawingName, isFileName, isGiven } from './format.mjs';
+import { isRegister, isSameName, lengthOf, modesOf, motifOf, motifsOf, numbersOf, oneLine, option, weightOf } from './format.mjs';
 import { placeOf, plain, quoted, read } from './json.mjs';
 
 /** What people write for an option that is called something else here: one for each place that has such an option. */
@@ -87,6 +87,30 @@ const ALSO = {
   animate: ['moves'],
   movement: ['moves'],
   minwidth: ['room'],
+  numbersfont: ['numberFont'],
+  tabularfont: ['numberFont'],
+  shader: ['backdropFx'],
+  background3d: ['backdropFx'],
+  aurora: ['backdropFx'],
+  postprocessing: ['postFx'],
+  effects: ['postFx'],
+  particlesystem: ['emitters'],
+  specks: ['emitters'],
+  cornerstyle: ['cornerShape'],
+  borderstyle: ['lineStyle'],
+  borderwidth: ['lineWidth'],
+  gap: ['cardGap'],
+  gaps: ['cardGap'],
+  indentguides: ['treeGuides'],
+  breadcrumbs: ['crumbStyle'],
+  letterspacing: ['headTracking'],
+  daynight: ['cycle'],
+  timeofday: ['cycle'],
+  places: ['moods'],
+  syntaxcolors: ['syntax'],
+  heatmap: ['treemap'],
+  spritesheet: ['frames'],
+  framerate: ['fps'],
 };
 
 /** The names of colors people write, as `#rrggbb`. */
@@ -210,11 +234,14 @@ const asName = (text) =>
     .replace(/^[^a-z]+|-+$/g, '')
     .slice(0, LIMITS.drawingName);
 
-const HEX = '#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})';
-const COLOR = new RegExp(`^${HEX}$`);
-const FILL = new RegExp(`^${HEX}(?: to ${HEX}(?: at (?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]))?)?$`);
+const COLOR = new RegExp(`^${WRITTEN.color}$`);
+const TWO = new RegExp(`^(?:${WRITTEN.two})$`);
+const FILL = new RegExp(`^(?:${WRITTEN.color}|${WRITTEN.two})$`);
+const BLEND = new RegExp(`^(?:${WRITTEN.blend})$`);
+/** A blend to show somebody how one is written. */
+const SOME_BLEND = 'oklch(#1b1030, #7a2060 45%, #ff4d8d) at 135';
 
-const isColor = ({ type }) => type === 'color' || type === 'fill';
+const isColor = (is) => ['color', 'fill', 'blend'].includes(is?.type);
 /** Whether `node` is a color, however it is written. */
 const isOne = ({ type, value }) => type === 'text' && /^(#|rgb|hsl|[a-z-]*gradient\()/i.test(value.trim()) && meantFill(value) !== undefined;
 
@@ -224,7 +251,7 @@ const HOMES = [
   ['style', 'into "style"'],
   ['color', 'into "dark" or "light", which hold the colors'],
 ];
-const PLACES = { root: ROOT, style: STYLE, color: PALETTE, sticker: STICKER };
+const PLACES = { root: ROOT, style: STYLE, color: MODE, sticker: STICKER };
 const ALLOWED = { root: ['glint', 'version', '$schema'], style: [], color: [], sticker: [] };
 
 /** The spellings an option of `place` can have: its key, its name in Settings and what else people call it. */
@@ -235,6 +262,13 @@ const spellings = Object.fromEntries(
     return [place, [...options.flatMap(({ key, title }) => [[key, key], [title, key]]), ...others]];
   }),
 );
+
+/** Options that stand together in { and }, by their names and by what else they can be spelled as. */
+const groups = new Map();
+function groupOf(options) {
+  if (!groups.has(options)) groups.set(options, { all: new Map(options.map((is) => [is.key, is])), spellings: options.flatMap(({ key, title }) => [[key, key], [title, key]]) });
+  return groups.get(options);
+}
 
 /** Whether one of `entries`, which stand in `place`, is the option `key`, or was meant to be. */
 const isAmong = (entries, key, place) => entries.some((entry) => entry.key === key || nearest(entry.key, spellings[place]) === key);
@@ -284,10 +318,12 @@ class Look {
   /** Whether `key` is an option of `place`. Says what to do with it where it isn't. */
   isKnown({ key, at, node }, place) {
     if (option[place](key) || ALLOWED[place].includes(key)) return true;
-    const homes = HOMES.map(([other, where]) => [other !== place && meantIn(other, key, node), where]);
-    const [is, where] = homes.find(([found]) => found) ?? [];
     const near = nearest(key, spellings[place]);
-    if (is) {
+    const isHere = meantIn(place, key, node) !== undefined;
+    const homes = HOMES.map(([other, where]) => [other !== place && meantIn(other, key, node), where]);
+    // What a mode can have of its own belongs into "style" first.
+    const [is, where] = homes.find(([found]) => found && !found.isApart) ?? [];
+    if (is && !isHere) {
       const from = { root: 'at the top of the file', style: 'in "style"', color: 'among the colors', sticker: 'in a sticker' }[place];
       const called = is.key === key ? '' : `, and call it "${is.key}"`;
       this.wrong({ at }, `${quoted(key)} stands ${from}: move it ${where}${called}.`);
@@ -302,7 +338,7 @@ class Look {
   /** Looks at an option of `place`, whose names another place can have for something else. */
   one({ key, node }, is, place) {
     const value = quoted(node.value ?? '');
-    if (place === 'style' && is.type === 'choice' && isOne(node) && option.color(key)) {
+    if (place === 'style' && is.type === 'choice' && isOne(node) && isColor(option.color(key))) {
       this.wrong(node, `${value} is a color: move "${key}" into "dark" or "light", which hold the colors.`);
     } else if (place === 'color' && isColor(is) && option.style(key)?.values?.some((one) => one.value === node.value)) {
       this.wrong(node, `${value} is no color: move "${key}" out of the colors, into "style".`);
@@ -406,13 +442,14 @@ class Look {
     this.number(key, node, { least: 0, most: 100, usual: 50 });
   }
 
-  number(key, node, { least, most, usual, goesRound }) {
+  number(key, node, { least, most, usual = Math.max(least, 0), goesRound, what }) {
+    const called = what ? `In "${key}", ${what}` : `"${key}"`;
     const said = node.type === 'text' ? node.value : String(node.value ?? '');
     const number = Number.parseFloat(said.replace(',', '.'));
     if (node.type === 'number' && Number.isInteger(number) && number >= least && number <= most) return;
     const range = `a whole number from ${least} to ${most}`;
     if (!Number.isFinite(number)) {
-      this.wrong(node, `"${key}" is ${range}: write ${usual}, for example.`);
+      this.wrong(node, `${called} is ${range}: write ${usual}, for example.`);
       return;
     }
     // A share of one, as other programs write it.
@@ -421,7 +458,7 @@ class Look {
     const instead = goesRound ? whole % 360 : Math.min(most, Math.max(least, whole));
     const written = node.type === 'text' ? quoted(said) : said;
     const quotes = node.type === 'text' ? ' without quotes' : '';
-    this.wrong(node, `"${key}" is ${range}${quotes}: write ${instead} instead of ${written}.`);
+    this.wrong(node, `${called} is ${range}${quotes}: write ${instead} instead of ${written}.`);
   }
 
   switch(key, node) {
@@ -439,6 +476,8 @@ class Look {
     const fill = typeof value === 'string' && !color ? meantFill(value) : undefined;
     if (color) {
       this.wrong(node, `"${key}" is a color as "#rrggbb": write "${hex(color)}" instead of ${quoted(value)}.`);
+    } else if (fill?.second && PAPERS.includes(key)) {
+      this.wrong(node, `"${key}" is one color, for a Glint from before 1.3: write "${hex(middleOf(fill))}" here, and "${key}Fill": "${fillText(fill)}" beside it.`);
     } else if (fill?.second) {
       this.wrong(node, `"${key}" is one color, which can't go to another: write "${hex(middleOf(fill))}", which is between the two.`);
     } else {
@@ -452,7 +491,205 @@ class Look {
     if (typeof value === 'string' && FILL.test(value)) return;
     const fill = typeof value === 'string' ? (parseFill(value) ?? meantFill(value)) : undefined;
     if (!fill?.second) this.color(key, node);
+    else if (fill.spread) this.wrong(node, `"${key}" goes from one color to another, for a Glint from before 1.3: write "${fillText(asBefore(fill))}" here, and "${key}Fill": "${fillText(fill)}" beside it.`);
     else this.wrong(node, `"${key}" goes from one color to another: write "${fillText(fill)}" instead of ${quoted(value)}.`);
+  }
+
+  /** What a color is where it is a blend of more colors, or one that goes another way than along a line. */
+  blend(key, node, { of, canBeTwo }) {
+    const { value } = node;
+    if (typeof value === 'string' && (BLEND.test(value) || (canBeTwo && TWO.test(value)))) return;
+    const fill = typeof value === 'string' ? (parseFill(value) ?? meantFill(value)) : undefined;
+    if (fill && (fill.spread || (canBeTwo && fill.second))) this.wrong(node, `"${key}" is a blend: write "${fillText(fill)}" instead of ${quoted(value)}.`);
+    else if (fill) this.wrong(node, `"${key}" is for a blend of more colors: write "${of}": "${fillText(fill)}", and take "${key}" out.`);
+    else this.wrong(node, `"${key}" is a blend: write "${SOME_BLEND}", for example.`);
+  }
+
+  /** A color, one that goes to another, or a blend. */
+  anyFill(key, node) {
+    const { value } = node;
+    if (typeof value === 'string' && BLEND.test(value)) return;
+    const fill = typeof value === 'string' ? parseFill(value) : undefined;
+    if (fill?.spread) this.wrong(node, `"${key}" is a blend: write "${fillText(fill)}" instead of ${quoted(value)}.`);
+    else this.fill(key, node);
+  }
+
+  /** Options that stand together in { and }. One that can be `true` has what it comes with then. */
+  group(key, node, { name, options, canBeTrue }) {
+    if (canBeTrue && node.value === true) return;
+    if (canBeTrue && node.type !== 'object') {
+      this.wrong(node, `"${key}" is true, or says more of ${name}: write true, without quotes, or { "${options[0].key}": ${JSON.stringify(options[0].usual)} }, for example.`);
+      return;
+    }
+    for (const entry of this.entries(node, key, name)) this.oneOfGroup(entry, options, key);
+  }
+
+  /** Looks at one of the `options` that stand together, which are `whose`. */
+  oneOfGroup({ key, at, node }, options, whose) {
+    const { all, spellings: spelled } = groupOf(options);
+    const is = all.get(key);
+    const near = is ? undefined : nearest(key, spelled);
+    if (is) this[is.type](key, node, is);
+    else if (near) this.wrong({ at }, `There is no option ${quoted(key)} in "${whose}": write "${near}" instead.`);
+    else this.wrong({ at }, `There is no option ${quoted(key)} in "${whose}": take it out. If a newer Glint has it, say so in the pull request.`);
+  }
+
+  /** A list of options that stand together, each of which needs one of them. */
+  records(key, node, { name, options, needs, most }) {
+    const such = { draw: '"draw": "disk"', hour: '"hour": 6' }[needs];
+    const example = `{ ${such} }`;
+    if (node.type !== 'list') {
+      this.wrong(node, `"${key}" is a list: write [${example}], for example.`);
+      return;
+    }
+    for (const item of node.items) {
+      if (item.type !== 'object') {
+        this.wrong(item, `Each in "${key}" is ${name} in { and }: write ${example}, for example.`);
+        continue;
+      }
+      for (const entry of item.entries) this.oneOfGroup(entry, options, key);
+      const { spellings: spelled } = groupOf(options);
+      const hasIt = item.entries.some((entry) => entry.key === needs || nearest(entry.key, spelled) === needs);
+      if (!hasIt) this.wrong(item, `This one in "${key}" has no "${needs}": add it, such as ${such}.`);
+    }
+    if (node.items.length > most) this.wrong(node, `There are ${node.items.length} in "${key}" and there can be ${most}: keep those that matter.`);
+  }
+
+  /** Two whole numbers. */
+  pair(key, node, { usual, ends }) {
+    const example = `[${usual.join(', ')}]`;
+    if (node.type !== 'list' || node.items.length !== 2) {
+      this.wrong(node, `"${key}" is two numbers, ${ends[0][0]} and ${ends[1][0]}: write ${example}, for example.`);
+      return;
+    }
+    for (const [at, item] of node.items.entries()) {
+      const [what, least, most] = ends[at];
+      this.number(key, item, { least, most, usual: usual[at], what });
+    }
+  }
+
+  /** What specks are: one of a few shapes, or anything that a sticker can show. */
+  mote(key, node) {
+    if (SPECKS.some(({ value }) => value === node.value)) return;
+    const near = node.type === 'text' && nearest(node.value, SPECKS.flatMap(({ value, name }) => [[value, value], [name, value]]));
+    const canBeSign = motifOf(node.value)?.kind === 'sign' && !(this.signs && !this.signs.has(node.value.trim()));
+    if (near && !canBeSign) this.wrong(node, `${quoted(node.value)} is no value of "${key}": write "${near}" instead.`);
+    else this.motif(key, node);
+  }
+
+  motifs(key, node, { most }) {
+    if (node.type !== 'list') {
+      this.wrong(node, `"${key}" is a list: write ["cat", "own:moon"], for example.`);
+      return;
+    }
+    for (const item of node.items) this.motif(key, item);
+    if (node.items.length > most) this.wrong(node, `There are ${node.items.length} in "${key}" and there can be ${most}: keep those that matter.`);
+  }
+
+  inks(key, node, is) {
+    if (node.type !== 'list') {
+      this.wrong(node, `"${key}" is a list: write ["accent", "#ffffff"], for example.`);
+      return;
+    }
+    for (const item of node.items) this.ink(key, item, is);
+    if (node.items.length > LIMITS.inks) this.wrong(node, `There are ${node.items.length} in "${key}" and there can be ${LIMITS.inks}: keep those that matter.`);
+  }
+
+  /** One of the theme's own drawings, by its name. */
+  ownDrawing(key, node) {
+    const { kind } = motifOf(drawnBy(node.value)) ?? {};
+    if (kind === 'own' && node.value.trim().startsWith('own:')) this.motif(key, node);
+    else if (kind === 'own') this.wrong(node, `"${key}" is one of the theme's own drawings: write "own:${node.value.trim()}".`);
+    else this.wrong(node, `"${key}" is one of the theme's own drawings by its name: write "own:moon", for example.`);
+  }
+
+  preset(key, node) {
+    if (node.value !== 'custom') this.oneOf(`of "${key}"`, node, { values: PRESETS });
+  }
+
+  /** A picture behind the window: one by its name, or with what else is said of it. */
+  backdrop(key, node, { options }) {
+    if (node.type !== 'object') {
+      if (node.value === 'custom') this.wrong(node, `"${key}" of your own needs its steps: write { "kind": "custom", "ops": [["set", "r0", "@accent"]] }, for example.`);
+      else this.preset(key, node);
+      return;
+    }
+    for (const entry of node.entries) this.oneOfGroup(entry, options, key);
+    const has = (name) => node.entries.find((entry) => entry.key === name)?.node;
+    const [kind, ops] = [has('kind'), has('ops')];
+    if (!kind) this.wrong(node, `"${key}" doesn't say which picture it is: add "kind", such as "kind": "aurora".`);
+    else if (kind.value === 'custom' && !ops) this.wrong(node, `"${key}" of your own needs its steps: add "ops", such as "ops": [["set", "r0", "@accent"]].`);
+    else if (kind.value !== 'custom' && ops) this.wrong(ops, '"ops" is for a picture whose "kind" is "custom": take it out, or write "kind": "custom".');
+  }
+
+  /** The steps that a picture is worked out in: what each does, where it puts that, and what it takes. */
+  ops(key, node) {
+    const example = '["set", "r0", "@accent"]';
+    if (node.type !== 'list' || node.items.length === 0) {
+      this.wrong(node, `"${key}" is a list of steps: write [${example}], for example.`);
+      return;
+    }
+    if (node.items.length > LIMITS.ops) this.wrong(node, `There are ${node.items.length} steps and there can be ${LIMITS.ops}: do more with fewer.`);
+    const before = this.found.length;
+    for (const step of node.items) {
+      if (step.type !== 'list' || step.items.length < 2) {
+        this.wrong(step, `A step is a list: what it does, the register it is put in, and what it takes. Write ${example}, for example.`);
+        continue;
+      }
+      const [does, out, ...given] = step.items;
+      const takes = Object.hasOwn(OPS, does.value) ? OPS[does.value] : undefined;
+      if (takes === undefined) {
+        const near = nearest(String(does.value ?? ''), Object.keys(OPS).map((name) => [name, name]));
+        this.wrong(does, `There is no step called ${quoted(String(does.value ?? ''))}: ${near ? `write "${near}" instead` : `the steps are ${either(Object.keys(OPS))}`}.`);
+        continue;
+      }
+      if (!isRegister(out.value)) this.wrong(out, `A step is put in a register: write one from "r0" to "r${REGISTERS - 1}" here.`);
+      if (given.length !== takes) this.wrong(step, `"${does.value}" takes ${takes === 1 ? 'one value' : `${takes} values`} after its register, and has ${given.length} here.`);
+      for (const value of given) {
+        if (!isGiven(plain(value))) this.wrong(value, `A value of a step is a register, a color, a number up to ${FAR_NUMBER}, up to four of those in [ and ], or one of ${either(GIVEN)}.`);
+      }
+    }
+    if (this.found.length === before && numbersOf(plain(node)) > LIMITS.opNumbers) {
+      this.wrong(node, `There are ${numbersOf(plain(node))} different numbers and colors in the steps and there can be ${LIMITS.opNumbers}: use some of them again.`);
+    }
+  }
+
+  hour(key, node) {
+    const said = node.type === 'text' ? node.value : String(node.value ?? '');
+    const number = Number(said);
+    if (node.type === 'number' && number >= 0 && number < 24) return;
+    const [, hours, minutes] = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(said) ?? [];
+    const meant = hours ? Math.round((Number(hours) + Number(minutes) / 60) * 100) / 100 : number;
+    const instead = Number.isFinite(meant) && said.trim() !== '' ? ((meant % 24) + 24) % 24 : 6.5;
+    const isText = node.type === 'text';
+    const range = `hours after midnight, from 0 to less than 24${isText ? ', without quotes' : ''}`;
+    this.wrong(node, `"${key}" is ${range}: write ${instead}${instead === 6.5 ? ', which is half past six,' : ''} instead of ${isText ? quoted(said) : said || 'this'}.`);
+  }
+
+  /** The colors of one time of day. */
+  colors(key, node) {
+    for (const entry of this.entries(node, key, 'the colors')) {
+      const is = option.color(entry.key);
+      if (is?.isApart) this.wrong({ at: entry.at }, `"${entry.key}" is the same at every time of day: move it out of "cycle", into "${key}" of the style.`);
+      else if (this.isKnown(entry, 'color')) this.one(entry, is, 'color');
+    }
+  }
+
+  /** The times of day. */
+  cycle(key, node) {
+    const stops = node.entries?.find((entry) => entry.key === 'stops')?.node;
+    if (!stops) {
+      this.wrong(node, `"${key}" holds the times of day in a list: write { "stops": [{ "hour": 6 }, { "hour": 20 }] }, for example.`);
+      return;
+    }
+    for (const entry of node.entries) if (entry.key !== 'stops') this.wrong({ at: entry.at }, `There is no option ${quoted(entry.key)} in "${key}": it only has "stops".`);
+    this.records('stops', stops, { name: 'a time of day', options: STOP, needs: 'hour', most: LIMITS.stops });
+    if (stops.type !== 'list') return;
+    const hours = stops.items.map((stop) => stop.entries?.find((entry) => entry.key === 'hour')?.node).filter((hour) => hour?.type === 'number');
+    for (const [at, hour] of hours.entries()) {
+      if (hours.findIndex((other) => Math.round(other.value * 60) === Math.round(hour.value * 60)) < at) this.wrong(hour, `There is a time at ${hour.value} already: keep one of them, or take another hour.`);
+    }
+    if (stops.items.length < 2) this.wrong(stops, 'A day has two times at the least: add another, or take "cycle" out.');
   }
 
   /** What a sign or words are drawn in: a color by what it is for, or one of their own. */
@@ -478,6 +715,12 @@ class Look {
       if (this.isKnown(entry, 'style')) this.one(entry, option.style(entry.key), 'style');
     }
     for (const key of ['scene', 'pattern']) this.own(key, entries);
+    for (const { node: mood } of entries.find((entry) => entry.key === 'moods')?.node.entries ?? []) {
+      const scene = mood.entries?.find((entry) => entry.key === 'scene')?.node;
+      if (scene?.value === 'own' && !['scene', ...this.modes.map((mode) => `scene-${mode}`)].some((name) => this.drawn.has(name))) {
+        this.wrong(scene, '"scene" is "own", and there is no drawing called "scene": add it under "drawings", or choose another scene.');
+      }
+    }
   }
 
   /** Says so where the scene or the pattern is the theme's own in a mode it has no drawing for. */
@@ -620,7 +863,6 @@ class Look {
     const inStyle = (key) => style?.entries?.find((entry) => entry.key === key);
     const looks = theme.style ?? {};
     const isOn = (key) => this.modes.some((mode) => chosen(theme, key, mode === 'dark') !== 'none');
-    const hasCards = chosen(theme, 'rows') === 'cards' || chosen(theme, 'tiles') !== 'plain';
     for (const key of ['pattern', 'scene', 'weather']) {
       const strength = inStyle(`${key}Strength`);
       if (strength && !isOn(key)) this.note(strength, `"${key}Strength" does nothing until there is a "${key}": choose one, or take it out.`);
@@ -628,7 +870,8 @@ class Look {
     for (const mode of this.modes) {
       const inMode = (key) => inStyle(mode)?.node.entries?.find((entry) => entry.key === key);
       const [glow, card, patternColor, weatherColor] = ['glow', 'card', 'patternColor', 'weatherColor'].map(inMode);
-      if (glow && looks.glowFrom !== 'own') this.note(glow, '"glow" does nothing until "glowFrom" is "own": write that into "style" too, or take it out.');
+      const hasCards = chosen(theme, 'rows', mode === 'dark') === 'cards' || chosen(theme, 'tiles', mode === 'dark') !== 'plain';
+      if (glow && chosen(theme, 'glowFrom', mode === 'dark') !== 'own') this.note(glow, '"glow" does nothing until "glowFrom" is "own": write that into "style" too, or take it out.');
       if (card && !hasCards) this.note(card, '"card" does nothing until rows or tiles are cards: write "rows": "cards" or "tiles": "card" into "style" too, or take it out.');
       if (weatherColor && chosen(theme, 'weather', mode === 'dark') === 'none') {
         this.note(weatherColor, '"weatherColor" does nothing until there is a "weather": choose one, or take it out.');
@@ -640,6 +883,8 @@ class Look {
         this.note(patternColor, '"patternColor" is what your pattern calls "@color", and it calls nothing that: write fill="@color" in the drawing, or take "patternColor" out.');
       }
     }
+    this.blends(theme, inStyle);
+    this.idle(theme, inStyle);
     this.uses(theme);
     const weight = weightOf(theme);
     if (weight > MUCH) {
@@ -658,6 +903,11 @@ class Look {
       if (sticker.keepsClear && (sticker.on !== 'sidebar' || ['start', 'middle', 'end'].includes(sticker.at))) {
         this.note(said('keepsClear'), '"keepsClear" does nothing here: only at the top or the foot of the sidebar are rows kept away from a sticker.');
       }
+      const [isStill, frames] = [(sticker.moves ?? 'still') === 'still', sticker.frames ?? []];
+      if (frames.length > 0 && !sticker.fps) this.note(said('frames'), '"frames" does nothing until there is an "fps": write how many of them a second shows, such as "fps": 4.');
+      for (const key of ['fps', 'pingPong']) if (sticker[key] && frames.length === 0) this.note(said(key), `"${key}" does nothing without "frames", which it shows one after another.`);
+      if (sticker.pivot && sticker.moves !== 'swings') this.note(said('pivot'), '"pivot" does nothing here: only what "swings" hangs from a point.');
+      for (const key of ['speed', 'reach']) if (sticker[key] !== undefined && isStill) this.note(said(key), `"${key}" does nothing here: this sticker stays still.`);
       if (sticker.color && kind === 'emoji') this.note(said('color'), '"color" does nothing here: an emoji has its own colors.');
       const drawings = kind === 'own' ? [name, `${name}-dark`, `${name}-light`].map((one) => drawingOf(theme, one)).filter(Boolean) : [];
       if (sticker.color && drawings.length > 0 && !drawings.some(hasOwnColor)) {
@@ -694,6 +944,38 @@ class Look {
     }
   }
 
+  /** Colors that are said as a blend alone: a Glint from before 1.3 has nothing it can read there. */
+  blends(theme, inStyle) {
+    for (const mode of ['dark', 'light']) {
+      const said = theme.style?.[mode] ?? {};
+      for (const { key, type, of } of MODE) {
+        if (type !== 'blend' || said[key] === undefined || said[of] !== undefined) continue;
+        const fill = parseFill(said[key]);
+        const plain = PAPERS.includes(of) ? hex(middleOf(fill)) : fillText(asBefore(fill));
+        const node = inStyle(mode).node.entries.find((entry) => entry.key === key);
+        this.note(node, `A Glint from before 1.3 doesn't know "${key}", and has its own color there: add "${of}": "${plain}".`);
+      }
+    }
+  }
+
+  /** What is chosen and does nothing where something else is as it is. */
+  idle(theme, inStyle) {
+    const is = (key) => this.modes.map((mode) => chosen(theme, key, mode === 'dark'));
+    const never = (key, ...values) => is(key).every((value) => values.includes(value));
+    const say = (key, isIdle, why) => {
+      const said = inStyle(key) ?? this.modes.map((mode) => inStyle(mode)?.node.entries?.find((entry) => entry.key === key)).find(Boolean);
+      if (said && isIdle) this.note({ at: said.at ?? said.node.at }, `"${key}" does nothing ${why}, or take it out.`);
+    };
+    const hasOwn = (name) => this.modes.some((mode) => drawingOf(theme, `${name}-${mode}`, name));
+    for (const key of ['material', 'materials']) say(key, never('glass', 'none'), 'until something is of glass: write "glass": "floats", for example');
+    for (const key of ['lineStyle', 'lineWidth']) say(key, never('lines', 'none') && theme.style?.[key] !== undefined, 'while there are no lines: write "lines": "soft", for example');
+    say('railStyle', theme.style?.railStyle === 'floating' && theme.style.sheet === 'islands', 'here: with "sheet": "islands" the sidebar is a card already. Take one of the two');
+    say('cardGap', !['card', 'islands'].includes(theme.style?.sheet) && theme.style?.railStyle !== 'floating', 'until there are cards with room between them: write "sheet": "card" or "sheet": "islands"');
+    say('marks', theme.style?.marks === 'frame' && !hasOwn('frame-selected'), 'more than "outline" without a frame: add a drawing called "frame-selected", write "outline"');
+    const buttons = ['btn-min', 'btn-max', 'btn-close'];
+    say('buttons', theme.style?.buttons === 'own' && !buttons.some(hasOwn), `without drawings for them: add some called ${either(buttons).replace(' or ', ' and ')}`);
+  }
+
   /**
    * The drawings nothing shows. Who puts on a theme that is made for one mode can still turn to the other, so what is there for
    * that one is never said to be too much.
@@ -704,13 +986,14 @@ class Look {
       for (const mode of ['dark', 'light']) {
         const own = `${place}-${mode}`;
         if (!this.modes.includes(mode)) shown.add(own);
-        if (chosen(theme, key, mode === 'dark') === value) shown.add(this.drawn.has(own) ? own : place);
+        const isInMood = key === 'scene' && Object.values(theme.style?.moods ?? {}).some((mood) => mood?.scene === value);
+        if (chosen(theme, key, mode === 'dark') === value || isInMood) shown.add(this.drawn.has(own) ? own : place);
       }
     }
     for (const [name, at] of this.drawn) {
       // What is shown is so in both modes, or in the one that it is drawn for.
       const isShown = shown.has(name) || (!placeIn(name) && shown.has(bothOf(name)));
-      const isUsed = USES.includes(name) || USES.includes(bothOf(name));
+      const isUsed = hasUse(name);
       if (!isShown && (placeIn(name) || !isUsed)) this.note({ at }, `Nothing shows the drawing ${quoted(name)}: ${this.unseen(theme, name)}.`);
     }
   }
@@ -729,20 +1012,20 @@ class Look {
 
   /** Text that can't be read on its ground, and grounds no text could be read on: Glint changes both. */
   legibility(theme, root) {
-    const looks = theme.style ?? {};
     const style = root.entries.find(({ key }) => key === 'style')?.node;
     for (const dark of modesOf(theme)) {
+      const looks = inMode(theme, dark).style ?? {};
       const mode = dark ? 'dark' : 'light';
       const named = style?.entries?.find(({ key }) => key === mode)?.node.entries ?? [];
       const palette = paletteOf(looks, dark);
       const colors = colorsOf(palette, dark, looks.sheet === 'open');
-      const at = (key) => named.find((entry) => entry.key === key)?.node;
+      const at = (key) => (named.find((entry) => entry.key === `${key}Fill`) ?? named.find((entry) => entry.key === key))?.node;
       // As fills, all of them: a color is one that goes nowhere.
       const asFill = (color) => (Array.isArray(color) ? solid(color) : color);
       const isShown = (key, color) => !palette[key] || endsOf(asFill(palette[key])).every((end, nth) => same(end, endsOf(asFill(color))[nth]));
       for (const key of ['window', 'sheet', 'panel']) {
         if ((key === 'sheet' && looks.sheet === 'open') || isShown(key, colors[key])) continue;
-        const [is, shown] = [palette[key], colors[key]].map((color) => fillText(asFill(color)));
+        const [is, shown] = [palette[`${key}Fill`] ?? palette[key], colors[`${key}Fill`] ?? colors[key]].map((color) => fillText(asFill(color)));
         const what = dark !== (key === 'window' && colors.turned) ? 'light for light text' : 'dark for dark text';
         this.note(at(key), `"${key}" ${is} is too ${what}: Glint will show ${shown}.`);
       }
@@ -759,7 +1042,8 @@ class Look {
       for (const key of ['title', 'sidebar', 'head', 'toolbar', 'preview', ...marks]) {
         const fill = palette[key];
         if (!fill || readsOn(fill, writtenOn(palette, fill, colors.on.accent).text) >= 4.5) continue;
-        this.note(at(key), `"${key}" goes from ${hex(fill.first)} to ${hex(fill.second)}, and no color is read on both: take two that are nearer to each other.`);
+        const what = fill.spread ? `goes through ${hex(fill.first)} and other colors, and no color is read on all of them: take some` : `goes from ${hex(fill.first)} to ${hex(fill.second)}, and no color is read on both: take two`;
+        this.note(at(key), `"${key}" ${what} that are nearer to each other.`);
       }
     }
   }

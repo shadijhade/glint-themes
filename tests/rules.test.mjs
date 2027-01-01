@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMITS, MUCH, PALETTE, ROLES, ROOT, STICKER, STYLE, weightOf } from '../scripts/format.mjs';
+import { LIMITS, MODE, MUCH, STICKER, STYLE, weightOf } from '../scripts/format.mjs';
 import { distance, look, lookOf, nearest } from '../scripts/rules.mjs';
+import { BLENDS, MOON, RIGHT as ANY, everyOption } from './values.mjs';
 
 const RIGHT = { glint: 'theme', version: 1, name: 'Harbor', about: 'A line.', tags: ['dark'], mode: 'dark', style: { corners: 'round' } };
 const styled = (style) => ({ style: { ...RIGHT.style, ...style } });
 const stuck = (...stickers) => styled({ stickers });
 const drawn = (drawings, style) => styled({ drawings, ...style });
-const MOON = "<svg viewBox='0 0 24 24'><path d='M9 3a9 9 0 1 0 12 12A9 9 0 0 1 9 3z' fill='@accent'/></svg>";
 const SIGNS = ['cat', 'anchor', 'moon', 'moon-star'];
 
 /** What is said of a theme that is right but for `more`: what has to be changed, and what is only good to know. */
@@ -26,42 +26,15 @@ test('of a theme that is right there is nothing to say', () => {
   assert.deepEqual(said(), { wrong: [], notes: [] });
 });
 
-/** Values that the option `is` can have. */
-const valuesOf = (is) =>
-  ({
-    text: ['Some words'],
-    tags: [['one', 'two words', 'three-3', '\u00e9t\u00e9']],
-    choice: is.values?.map(({ value }) => value),
-    list: [[], is.values?.map(({ value }) => value)],
-    color: ['#abc', '#AABBCC'],
-    fill: ['#abc', '#AABBCC', '#abc to #AABBCC', '#abc to #def at 90', '#000000 to #FFFFFF at 359'],
-    ink: ['#abc', ...ROLES.map(({ value }) => value)],
-    percent: [0, 1, 100],
-    number: [is.least, 0, 12, is.most].filter((value) => value >= is.least),
-    switch: [true, false],
-    motif: ['cat', 'words:Hello there', 'own:moon', 'art:tape', '\u{1f308}', '\u{1f469}\u200d\u{1f680}', '\u2602\ufe0f', '1\ufe0f\u20e3'],
-    stickers: [[], [{ draw: 'cat' }, { draw: 'cat' }]],
-    drawings: [{}, { moon: MOON, scene: MOON, 'folder-music': MOON }],
-    palette: [Object.fromEntries(PALETTE.map((one) => [one.key, one.type === 'choice' ? 'none' : '#808080']))],
-    style: [{ corners: 'round' }],
-  })[is.type];
-
 test('every value of every option is taken', () => {
   const OWN = { drawings: { moon: MOON, scene: MOON, pattern: MOON } };
-  const places = [
-    [ROOT, (one) => ({ ...styled(OWN), ...one })],
-    [STYLE, (one) => styled({ ...OWN, ...one })],
-    [PALETTE, (one) => styled({ ...OWN, dark: one })],
-    [STICKER, (one) => styled({ ...OWN, stickers: [{ draw: 'cat', ...one }] })],
-  ];
-  for (const [options, put] of places) {
-    for (const is of options) {
-      for (const value of valuesOf(is)) {
-        const file = is.key === 'name' ? 'some-words.json' : undefined;
-        assert.deepEqual(wrong(put({ [is.key]: value }), { file }), [], `${is.key}: ${JSON.stringify(value)}`);
-      }
+  for (const { is, path, put } of everyOption((style) => styled({ ...OWN, ...style }))) {
+    for (const value of ANY[is.type](is)) {
+      const file = is.key === 'name' ? 'some-words.json' : undefined;
+      assert.deepEqual(wrong(put(value), { file }), [], `${path}: ${JSON.stringify(value)}`);
     }
   }
+  assert.deepEqual(wrong(styled({ ...OWN, emblem: 'art:tape', headCover: 'scene' })), []);
 });
 
 test('a misspelt option gets the nearest one', () => {
@@ -83,6 +56,7 @@ test('so does one that other programs call something else', () => {
   const instead = (more) => wrong(more).map((one) => /write "(\w+)" instead/.exec(one)?.[1]);
   assert.deepEqual(instead({ title: 'x', description: 'y' }), ['name', 'about']);
   assert.deepEqual(instead(styled({ radius: 'soft', shadows: 'soft', dark: { primary: '#fff', background: '#000' } })), ['corners', 'depth', 'accent', 'sheet']);
+  assert.deepEqual(instead(styled({ shader: 'aurora', borderStyle: 'dashed', daynight: {}, dark: { heatmap: 'neon' } })), ['backdropFx', 'lineStyle', 'cycle', 'treemap']);
   assert.deepEqual(instead(stuck({ icon: 'cat', position: 'top', rotate: 5, mirrored: true, opacity: 40, animation: 'floats' })), ['draw', 'at', 'turn', 'flip', 'strength', 'moves']);
   assert.deepEqual(instead(styled({ titleWeight: 'heavy', mirrored: 'none' })), ['headWeight', 'mirrors']);
   assert.deepEqual(instead({ name: undefined, title: 'x' }), ['name'], 'one sentence for one mistake');
@@ -93,10 +67,13 @@ test('an option that stands somewhere else is told where it belongs', () => {
     '"corners" stands at the top of the file: move it into "style".',
     '"window" stands at the top of the file: move it into "dark" or "light", which hold the colors.',
   ]);
-  assert.deepEqual(wrong(styled({ name: 'x', dark: { corners: 'soft' } })), [
+  assert.deepEqual(wrong(styled({ name: 'x', dark: { density: 'roomy' } })), [
     '"name" stands in "style": move it to the top of the file, beside "glint".',
-    '"corners" stands among the colors: move it into "style".',
+    '"density" stands among the colors: move it into "style".',
   ]);
+  // A mode can have corners of its own, by that name or by another.
+  assert.deepEqual(wrong(styled({ dark: { corners: 'soft' } })), []);
+  assert.deepEqual(wrong(styled({ dark: { radius: 'soft' } })), ['There is no option "radius": write "corners" instead.']);
   // Some names are in both places, for something else in each.
   assert.deepEqual(wrong(styled({ sidebar: '#102030', dark: { head: 'large' } })), [
     '"#102030" is a color: move "sidebar" into "dark" or "light", which hold the colors.',
@@ -214,7 +191,7 @@ test('the lines Glint knows a theme by', () => {
   assert.deepEqual(look('[1]').problems.map((one) => one.said), ['A theme begins with { and ends with }: copy all of it from Glint again.']);
 });
 
-test('a file has 512 KB at the most', () => {
+test('a file has 1 MB at the most', () => {
   const size = (bytes) => {
     const text = JSON.stringify(RIGHT);
     return text + ' '.repeat(bytes - text.length);
@@ -223,7 +200,7 @@ test('a file has 512 KB at the most', () => {
   assert.deepEqual(problems(LIMITS.bytes), []);
   assert.ok(look(size(LIMITS.bytes), { file: 'harbor.json' }).theme);
   assert.equal(look(size(LIMITS.bytes + 1), { file: 'harbor.json' }).theme, undefined);
-  assert.deepEqual(problems(LIMITS.bytes + 1), ['The file is 513 KB and can be 512 KB: make the drawings in it simpler, or take some out.']);
+  assert.deepEqual(problems(LIMITS.bytes + 1), ['The file is 1025 KB and can be 1024 KB: make the drawings in it simpler, or take some out.']);
 });
 
 test('whoever has much in drawings is told that the list goes without them', () => {
@@ -349,7 +326,7 @@ test('stickers', () => {
   assert.deepEqual(wrong(stuck('cat')), ['A sticker stands in { and }: write { "draw": "cat" }, for example.']);
   assert.deepEqual(wrong(stuck({ at: 'top' })), ['This sticker shows nothing: add what it shows, such as "draw": "cat".']);
   assert.deepEqual(wrong(stuck({ draw: 'cat', size: 4, x: 1.5, turn: 720, on: 'front', at: 'bottom-right', color: 'accnt' })), [
-    '"size" is a whole number from 12 to 1000: write 12 instead of 4.',
+    '"size" is a whole number from 8 to 2400: write 8 instead of 4.',
     '"x" is a whole number from -4000 to 4000: write 2 instead of 1.5.',
     '"turn" is a whole number from -360 to 360: write 0 instead of 720.',
     '"front" is no value of "on": write "window", "files", "head", "breakout", "sidebar" or "top".',
@@ -358,7 +335,7 @@ test('stickers', () => {
   ]);
   assert.deepEqual(wrong(stuck({ draw: 'cat', color: 'navy' })), ['"color" is a color as "#rrggbb": write "#000080" instead of "navy".']);
   const many = Array.from({ length: LIMITS.stickers + 1 }, () => ({ draw: 'cat' }));
-  assert.deepEqual(wrong(stuck(...many)), ['There are 25 stickers and there can be 24: keep those that matter.']);
+  assert.deepEqual(wrong(stuck(...many)), ['There are 65 stickers and there can be 64: keep those that matter.']);
   assert.deepEqual(notes(stuck({ draw: '\u{1f308}', turn: 20, color: 'text' }, { draw: 'words:hi', turn: 20, flip: true, color: 'text' })), [
     '"turn" does nothing here: emoji and words are not turned.',
     '"color" does nothing here: an emoji has its own colors.',
@@ -384,6 +361,143 @@ test('stickers', () => {
   }
 });
 
+test('options that stand together in { and }', () => {
+  assert.deepEqual(wrong(styled({ glass: 'all', material: 'frosted' })), ['"material" holds what the glass is made of: write { and } round them.']);
+  assert.deepEqual(wrong(styled({ glass: 'all', material: { blurr: 4, blur: 90, finish: 'frosted', zzzz: 1 } })), [
+    'There is no option "blurr" in "material": write "blur" instead.',
+    '"blur" is a whole number from 0 to 48: write 48 instead of 90.',
+    '"frosted" is no value of "finish": write "frostedCrystal" instead.',
+    'There is no option "zzzz" in "material": take it out. If a newer Glint has it, say so in the pull request.',
+  ]);
+  assert.deepEqual(wrong(styled({ glass: 'all', materials: { sidebar: { refraction: 99 }, menus: {} } })), [
+    '"refraction" is a whole number from -40 to 40: write 40 instead of 99.',
+    'There is no option "menus" in "materials": write "floating" instead.',
+  ]);
+  // What is done to the whole picture is there as it comes, or with more said of it.
+  assert.deepEqual(wrong(styled({ postFx: { crt: true, print: { kind: 'risograph' }, grain: {} } })), []);
+  assert.deepEqual(wrong(styled({ postFx: { crt: 'yes', vignette: { strength: 200 } } })), [
+    '"crt" is true, or says more of an old screen: write true, without quotes, or { "scanlines": 50 }, for example.',
+    '"strength" is a whole number from 0 to 100: write 100 instead of 200.',
+  ]);
+  assert.deepEqual(wrong(styled({ dark: { syntax: { keywords: '#ff8800', string: 'navy' } } })), [
+    'There is no option "keywords" in "syntax": write "keyword" instead.',
+    '"string" is a color as "#rrggbb": write "#000080" instead of "navy".',
+  ]);
+});
+
+test('specks', () => {
+  const strewn = (...emitters) => styled({ emitters });
+  assert.deepEqual(wrong(strewn({ draw: 'disk' }, { draw: 'cat', velocity: [-40, 0] }, { draw: 'words:z', colors: ['accent', '#fff'] })), []);
+  assert.deepEqual(wrong(styled({ emitters: { draw: 'disk' } })), ['"emitters" is a list: write [{ "draw": "disk" }], for example.']);
+  assert.deepEqual(wrong(strewn('disk', { amount: 20 })), [
+    'Each in "emitters" is a kind of specks in { and }: write { "draw": "disk" }, for example.',
+    'This one in "emitters" has no "draw": add it, such as "draw": "disk".',
+  ]);
+  assert.deepEqual(wrong(strewn({ draw: 'Dots' }, { draw: 'sprak' }, { draw: 'cta' })), [
+    '"Dots" is no value of "draw": write "disk" instead.',
+    '"sprak" is no value of "draw": write "spark" instead.',
+    'There is no sign called "cta": write "cat" instead.',
+  ]);
+  assert.deepEqual(wrong(strewn({ draw: 'ring', size: 4, velocity: [0, 9000], sway: [1, 2, 3], colors: 'accent' })), [
+    '"size" is two numbers, the smallest and the largest: write [2, 6], for example.',
+    'In "velocity", down is a whole number from -2000 to 2000: write 2000 instead of 9000.',
+    '"sway" is two numbers, how far and how quickly: write [0, 50], for example.',
+    '"colors" is a list: write ["accent", "#ffffff"], for example.',
+  ]);
+  const many = (key, most) => `There are ${most + 1} in "${key}" and there can be ${most}: keep those that matter.`;
+  assert.deepEqual(wrong(strewn(...Array(LIMITS.emitters + 1).fill({ draw: 'disk' }))), [many('emitters', LIMITS.emitters)]);
+  assert.deepEqual(wrong(strewn({ draw: 'disk', colors: Array(LIMITS.inks + 1).fill('pink') })), [many('colors', LIMITS.inks)]);
+});
+
+test('a picture behind the window, by its name or of its own steps', () => {
+  const behind = (backdropFx) => wrong(styled({ backdropFx }));
+  const custom = (...ops) => behind({ kind: 'custom', ops });
+  assert.deepEqual([behind('aurora'), behind({ kind: 'nebula', speed: 20 }), custom(['set', 'r0', '@accent'])], [[], [], []]);
+  assert.deepEqual(behind('auroar'), ['"auroar" is no value of "backdropFx": write "aurora" instead.']);
+  assert.deepEqual(behind('custom'), ['"backdropFx" of your own needs its steps: write { "kind": "custom", "ops": [["set", "r0", "@accent"]] }, for example.']);
+  assert.deepEqual(behind({ speed: 20 }), ['"backdropFx" doesn\'t say which picture it is: add "kind", such as "kind": "aurora".']);
+  assert.deepEqual(behind({ kind: 'custom' }), ['"backdropFx" of your own needs its steps: add "ops", such as "ops": [["set", "r0", "@accent"]].']);
+  assert.deepEqual(behind({ kind: 'aurora', ops: [['set', 'r0', 1]] }), ['"ops" is for a picture whose "kind" is "custom": take it out, or write "kind": "custom".']);
+  assert.deepEqual(custom(), ['"ops" is a list of steps: write [["set", "r0", "@accent"]], for example.']);
+  assert.deepEqual(custom('set', ['sett', 'r0', 1], ['add', 'r9', 1, 2], ['add', 'r0', 1]), [
+    'A step is a list: what it does, the register it is put in, and what it takes. Write ["set", "r0", "@accent"], for example.',
+    'There is no step called "sett": write "set" instead.',
+    'A step is put in a register: write one from "r0" to "r7" here.',
+    '"add" takes 2 values after its register, and has 1 here.',
+  ]);
+  assert.match(custom(['set', 'r0', '@akzent'])[0], /^A value of a step is a register, a color, a number up to 10000, up to four of those in \[ and \], or one of "uv", /);
+  // The machine has room for so many steps, and for so many different numbers in them.
+  const adding = (many, number) => Array.from({ length: many }, (_, nth) => ['mix', 'r0', 'r0', number(nth), number(nth + 100)]);
+  assert.deepEqual(custom(...adding(LIMITS.ops, () => 1)), []);
+  assert.deepEqual(custom(...adding(LIMITS.ops + 1, () => 1)), ['There are 33 steps and there can be 32: do more with fewer.']);
+  assert.deepEqual(custom(...adding(17, (nth) => nth)), ['There are 34 different numbers and colors in the steps and there can be 32: use some of them again.']);
+});
+
+test('times of day, and kinds of places', () => {
+  const going = (...stops) => wrong(styled({ cycle: { stops } }));
+  assert.deepEqual(going({ hour: 6.5, dark: { accent: '#abc' }, glowStrength: 20 }, { hour: 20 }), []);
+  assert.deepEqual(wrong(styled({ cycle: [{ hour: 6 }] })), ['"cycle" holds the times of day in a list: write { "stops": [{ "hour": 6 }, { "hour": 20 }] }, for example.']);
+  assert.deepEqual(going({ hour: 6 }), ['A day has two times at the least: add another, or take "cycle" out.']);
+  assert.deepEqual(going({ hour: '18:45' }, { hour: 30 }, { hour: 'dusk' }, {}), [
+    '"hour" is hours after midnight, from 0 to less than 24, without quotes: write 18.75 instead of "18:45".',
+    '"hour" is hours after midnight, from 0 to less than 24: write 6 instead of 30.',
+    '"hour" is hours after midnight, from 0 to less than 24, without quotes: write 6.5, which is half past six, instead of "dusk".',
+    'This one in "stops" has no "hour": add it, such as "hour": 6.',
+  ]);
+  assert.deepEqual(going({ hour: 6 }, { hour: 20 }, { hour: 6 }), ['There is a time at 6 already: keep one of them, or take another hour.']);
+  assert.deepEqual(going({ hour: 6, dark: { corners: 'round' } }, { hour: 20 }), ['"corners" is the same at every time of day: move it out of "cycle", into "dark" of the style.']);
+  const among = (music, more) => wrong(styled({ moods: { music }, ...more }));
+  assert.deepEqual(among({ accent: BLENDS[0], scene: 'sea', headDrawing: 'own:moon' }, { drawings: { moon: MOON } }), []);
+  assert.deepEqual(among({ headDrawing: 'moon', scene: 'own' }, { drawings: { moon: MOON } }), [
+    '"headDrawing" is one of the theme\'s own drawings: write "own:moon".',
+    '"scene" is "own", and there is no drawing called "scene": add it under "drawings", or choose another scene.',
+  ]);
+  assert.deepEqual(wrong(styled({ moods: { musik: {} } })), ['There is no option "musik" in "moods": write "music" instead.']);
+});
+
+test('a blend of more colors stands beside what a Glint from before it can read', () => {
+  const [blend, two] = [BLENDS[0], '#102030 to #405060'];
+  assert.deepEqual(said(styled({ dark: { window: '#201030', windowFill: 'oklch(#1b1030, #201030, #281840)' } })), { wrong: [], notes: [] });
+  // Said where a plain color goes, it has another place, and something nearest to it stays.
+  assert.deepEqual(wrong(styled({ dark: { window: blend, sheet: two } })), [
+    `"window" goes from one color to another, for a Glint from before 1.3: write "#1b1030 to #ff4d8d at 135" here, and "windowFill": "${blend}" beside it.`,
+    `"sheet" is one color, for a Glint from before 1.3: write "#283848" here, and "sheetFill": "${two}" beside it.`,
+  ]);
+  assert.deepEqual(wrong(styled({ dark: { windowFill: two, sheetFill: '#102030', accentFill: 'oklch(#abc)' } })), [
+    `"windowFill" is for a blend of more colors: write "window": "${two}", and take "windowFill" out.`,
+    '"sheetFill" is for a blend of more colors: write "sheet": "#102030", and take "sheetFill" out.',
+    `"accentFill" is a blend: write "${blend}", for example.`,
+  ]);
+  assert.deepEqual(notes(styled({ dark: { windowFill: 'oklch(#1b1030, #201030, #281840)' } })), [
+    'A Glint from before 1.3 doesn\'t know "windowFill", and has its own color there: add "window": "#1b1030 to #281840".',
+  ]);
+});
+
+test('it says what does nothing of what came later', () => {
+  const once = (style, why) => {
+    const all = notes(styled(style));
+    assert.ok(all.length === 1 && why.test(all[0]), `${JSON.stringify(style)}: ${all}`);
+  };
+  once({ material: { blur: 4 } }, /^"material" does nothing until something is of glass/);
+  once({ lines: 'none', lineStyle: 'dashed' }, /^"lineStyle" does nothing while there are no lines/);
+  once({ sheet: 'islands', railStyle: 'floating' }, /^"railStyle" does nothing here: with "sheet": "islands"/);
+  once({ cardGap: 'wide' }, /^"cardGap" does nothing until there are cards/);
+  once({ marks: 'frame' }, /^"marks" does nothing more than "outline" without a frame/);
+  once({ buttons: 'own' }, /^"buttons" does nothing without drawings for them: add some called "btn-min", "btn-max" and "btn-close"/);
+  for (const style of [{ glass: 'floats', material: { blur: 4 } }, { lineStyle: 'dashed' }, { sheet: 'card', cardGap: 'wide' }, { railStyle: 'floating', cardGap: 'wide' }]) {
+    assert.deepEqual(notes(styled(style)), [], JSON.stringify(style));
+  }
+  assert.deepEqual(notes(drawn({ 'frame-selected': MOON, 'btn-close': MOON, 'ext-rs': MOON }, { marks: 'frame', buttons: 'own' })), []);
+  // A sticker that changes its picture, hangs or goes along.
+  assert.deepEqual(notes(stuck({ draw: 'cat', frames: ['moon'], fps: 4, pingPong: true }, { draw: 'cat', moves: 'swings', pivot: 'top-start', speed: 20, reach: 90 })), []);
+  assert.deepEqual(notes(stuck({ draw: 'cat', frames: ['moon'] }, { draw: 'cat', fps: 4, pivot: 'top', speed: 20 })), [
+    '"frames" does nothing until there is an "fps": write how many of them a second shows, such as "fps": 4.',
+    '"fps" does nothing without "frames", which it shows one after another.',
+    '"pivot" does nothing here: only what "swings" hangs from a point.',
+    '"speed" does nothing here: this sticker stays still.',
+  ]);
+});
+
 test('a drawing for one mode alone is shown where the one for both would be', () => {
   const ways = { 'moon-dark': MOON, 'moon-light': MOON, 'folder-dark': MOON, 'file-image-light': MOON };
   assert.deepEqual([wrong(drawn(ways, { emblem: 'own:moon' })), notes(drawn(ways, { emblem: 'own:moon' }))], [[], []]);
@@ -396,7 +510,7 @@ test('drawings of its own: what is in them, what they are called, and whether an
   assert.deepEqual(wrong(drawn({ 'My Moon': MOON }, { emblem: 'cat' }))[0], 'The name of a drawing has small letters, digits and "-": write "my-moon" instead of "My Moon".');
   assert.deepEqual(wrong(drawn({ moon: 5 }, { emblem: 'own:moon' })), ['The drawing "moon" is the text of an SVG in double quotes: write "<svg …</svg>".']);
   const many = Object.fromEntries(Array.from({ length: LIMITS.drawings + 1 }, (_, nth) => [`moon-${nth}`, MOON]));
-  assert.deepEqual(wrong(drawn(many)), ['There are 65 drawings and there can be 64: keep those that matter.']);
+  assert.deepEqual(wrong(drawn(many)), ['There are 193 drawings and there can be 192: keep those that matter.']);
   assert.deepEqual(wrong(styled({ scene: 'own' })), ['"scene" is "own", and there is no drawing called "scene": add it under "drawings", or choose another scene.']);
   assert.deepEqual(wrong(drawn({ 'pattern-light': MOON }, { pattern: 'own' })), ['"pattern" is "own", and there is no drawing called "pattern": add it under "drawings", or choose another pattern.']);
   assert.deepEqual(wrong(drawn({ 'pattern-dark': MOON }, { pattern: 'own' })), [], 'the theme is for the dark alone');
@@ -466,8 +580,9 @@ test('it has an answer to anything', () => {
   };
   for (const value of odd) {
     for (const { key } of STYLE) sound(styled({ [key]: value }));
-    for (const { key } of PALETTE) sound(styled({ dark: { [key]: value } }));
+    for (const { key } of MODE) sound(styled({ dark: { [key]: value } }));
     for (const { key } of STICKER) sound(stuck({ draw: 'cat', [key]: value }));
+    for (const { put } of everyOption(styled)) sound(put(value));
     sound(stuck(value));
     sound(drawn({ moon: value }));
   }

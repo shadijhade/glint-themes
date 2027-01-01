@@ -13,6 +13,7 @@ import {
   dress,
   fromHsl,
   hex,
+  inMode,
   inksOf,
   kindTone,
   lightOf,
@@ -28,9 +29,13 @@ import {
   toward,
   underWords,
 } from './colors.mjs';
+import { WORKED_OUT, pictureOf, zoomOf } from './backdrops.mjs';
+import { FINE, defined, woven } from './blends.mjs';
+import { LINES_WIDE, reachOf, ruled, sidesIn, through, wayOf } from './cuts.mjs';
 import { filled, readDrawing, shadesOf } from './drawings.mjs';
-import { STICKER, asGlintReads, chosen, motifOf } from './format.mjs';
+import { EMITTER, STICKER, asGlintReads, chosen, motifOf } from './format.mjs';
 import { LOGO, Pictures, opened, renamed } from './pictures.mjs';
+import { STAR, countsOf, specksOf } from './specks.mjs';
 import { weatherOf } from './weather.mjs';
 
 /** How large the window in the picture is. */
@@ -44,6 +49,8 @@ const MOST_CLEAR = 0.34;
 const TITLE = 48;
 const RAIL = 228;
 const GAP = 8;
+/** That room, by what a theme says of it. */
+const GAPS = { compact: 4, regular: GAP, wide: 14, airy: 20 };
 /** How much room Windows' three buttons take at the end of the title bar. */
 const BUTTONS_WIDE = 101;
 /** The room over the tabs in a title bar, and what the window's sign takes before them there. */
@@ -146,8 +153,19 @@ const SCENE = [1600, 1000];
 /** How far down a scene its heart is, from 0 to 1, where it isn't at 0.68: what a head shows that has it behind it. */
 export const HEARTS = { planets: 0.35, clouds: 0.35, sunset: 0.5, rays: 0.5, shapes: 0.5, circuit: 0.5, own: 0.5 };
 
-/** A sticker that says only what it shows. */
+/** A sticker that says only what it shows, and a kind of specks that says only what they are. */
 export const STUCK = Object.fromEntries(STICKER.map(({ key, usual }) => [key, usual]));
+const FLOWN = Object.fromEntries(EMITTER.map(({ key, usual }) => [key, usual]));
+
+/** How much farther apart the letters of the name in the head are, as a share of how large they are. */
+const TRACKING = { tight: -0.02, normal: 0, wide: 0.06, editorial: 0.14 };
+/** How many blocks a drive bar of blocks has, how far they are apart, and how wide the stripes of a striped one are. */
+const BLOCKS = [12, 2];
+const STRIPE = 5;
+/** What is behind the parts of an address that are pills or tags, and how far a tab is slanted, at the most. */
+const SLANT = 10;
+/** How far round something its name in the head is drawn again for a glow, or for an outline. */
+const ROUND = [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]];
 /** Where a sticker's place is in a room, across and down: 0 for the start or the top, 1 for the middle, 2 for the end or the foot. */
 export const spotOf = (at) => [at.endsWith('start') ? 0 : at.endsWith('end') ? 2 : 1, at.startsWith('top') ? 0 : at.startsWith('bottom') ? 2 : 1];
 
@@ -346,6 +364,20 @@ function shone(shape, { colors, strong }) {
   return [color + down + fading('lx', false, (x) => 0.28 + 0.72 * bell(x, 0.44)), masked];
 }
 
+/**
+ * What leaves so many shades of each color of a picture. Those stand for the others by how many of them there are at a place, so it
+ * is as light as it was: grains are laid on it before it is cut down to a few.
+ */
+function strewn({ kind, levels }) {
+  const shades = Array.from({ length: levels }, (_, at) => n(at / (levels - 1), 1000)).join(' ');
+  const parts = ['R', 'G', 'B'].map((part) => `<feFunc${part} type="discrete" tableValues="${shades}"/>`).join('');
+  return (
+    `<feColorMatrix result="all" type="saturate" values="1"/><feTurbulence type="fractalNoise" baseFrequency="${{ bayer4: 0.5, bayer8: 0.7, bluenoise: 0.95 }[kind]}" numOctaves="1" seed="3"/>` +
+    '<feColorMatrix values="2.2 0 0 0 -.6 2.2 0 0 0 -.6 2.2 0 0 0 -.6 0 0 0 0 1" result="grains"/>' +
+    `<feComposite in="all" in2="grains" operator="arithmetic" k2="${n((levels - 1) / levels, 1000)}" k3="${n(1 / levels, 1000)}"/><feComponentTransfer>${parts}</feComponentTransfer>`
+  );
+}
+
 /** Two ridges, where a scene has no drawing here. */
 const RIDGES =
   '<path d="M0 700C220 600 360 640 540 700S900 800 1120 690S1460 560 1600 640V1000H0Z" fill="@G2"/>' +
@@ -388,7 +420,8 @@ function wayRound(box, corners, tab, by = 0) {
 
 export class Drawing {
   constructor(theme, dark, art) {
-    this.theme = asGlintReads(theme);
+    // As it is in this mode, at none of its times of day and in no kind of place: the theme itself.
+    this.theme = inMode(asGlintReads(theme), dark);
     this.dark = dark;
     this.art = art;
     // The colors of the sheet and of the window round it, and of each part, which are those where it has none of its own.
@@ -399,7 +432,7 @@ export class Drawing {
     [this.weight, this.medium, this.strong] = WEIGHTS[this.theme.textWeight ?? 'regular'];
     this.isLeft = this.is('sidebar') === 'start';
     // A sidebar with a color of its own has it from the window's top to its foot, but on a card of its own.
-    this.isRailApart = sidebar !== window && this.is('sheet') !== 'islands';
+    this.isRailApart = sidebar !== window && !this.isRailOnCard;
     // The theme's own drawings, and those of Glint's that are asked for, once they are read.
     this.own = new Map();
     for (const [name, svg] of Object.entries(this.theme.style?.drawings ?? {})) {
@@ -459,6 +492,103 @@ export class Drawing {
     return usual + AIR[this.is('density')];
   }
 
+  /** The room round a card. */
+  get gap() {
+    return GAPS[this.is('cardGap')];
+  }
+
+  /** Whether the sidebar is on a card of its own. */
+  get isRailOnCard() {
+    return this.is('sheet') === 'islands' || this.is('railStyle') === 'floating';
+  }
+
+  /**
+   * How the corners of one of the parts that `round` names are cut, which are so `round` on something whose smaller side is `small`.
+   * What is a circle or a pill stays one, unless its part has a cut of its own. Without a part, it is that of all.
+   */
+  cut(of, small, round) {
+    const all = this.is('cornerShape');
+    const own = of && this.is(`cornerShape${of}`);
+    if (own && own !== all) return own;
+    return round >= small / 2 ? 'round' : all;
+  }
+
+  /** The way round something with these corners, which is `of` one of those parts and has the `tab` as a part of it. */
+  wayRound(box, corners, tab, by = 0, of = 'Sheet') {
+    const small = Math.min(box.right - box.x, box.bottom - box.y);
+    const cut = this.cut(of, small, Math.max(...corners));
+    const its = tab && this.cut('Tabs', Math.min(tab.right - tab.x, box.y - tab.y), tab.round);
+    if (cut === 'round' && (!tab || its === 'round')) return wayRound(box, corners, tab, by);
+    if (!tab) return wayOf(box, corners, cut, by);
+    const { x, y, right, bottom } = { x: box.x + by, y: box.y + by, right: box.right - by, bottom: box.bottom - by };
+    const [left, end, top] = [tab.x + by, tab.right - by, tab.y + by];
+    const own = corners.map((round) => Math.max(0, round - by));
+    const reach = own.map((round) => reachOf(cut, round, small));
+    const over = reachOf(its, tab.round, box.y - tab.y);
+    const [up, on, down, back] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    // At its foot a round one bends into the sheet, and one that is cut stands on it.
+    const foot = ['round', 'squircle'].includes(its) ? Math.max(0, tab.round * TAB_FOOT - 1 + by) : 0;
+    const bent = (way) => (foot > 0 ? `a${n(foot)} ${n(foot)} 0 0 0 ${n(foot)} ${n(foot * way)}` : '');
+    return (
+      `M${n(x)} ${n(y + reach[0])}${through(cut, own[0], small, up, on)}H${n(left - foot)}${bent(-1)}V${n(top + over)}` +
+      `${through(its, tab.round, box.y - tab.y, up, on)}H${n(end - over)}${through(its, tab.round, box.y - tab.y, on, down)}V${n(y - foot)}${bent(1)}` +
+      `H${n(right - reach[1])}${through(cut, own[1], small, on, down)}V${n(bottom - reach[2])}${through(cut, own[2], small, down, back)}` +
+      `H${n(x + reach[3])}${through(cut, own[3], small, back, up)}Z`
+    );
+  }
+
+  /**
+   * The line round a part of the window, just inside its edge, in the style that the theme has for those. `edge` is a way along it
+   * where it isn't one all round.
+   */
+  rule(box, corners, line, { tab, of = 'Sheet', edge } = {}) {
+    const { rgb, a } = Array.isArray(line) ? paint(line) : line;
+    if (a <= 0) return;
+    const [style, wide] = [this.is('lineStyle'), LINES_WIDE[this.is('lineWidth')]];
+    const cut = this.cut(of, Math.min(box.right - box.x, box.bottom - box.y), Math.max(...corners));
+    const way = (by) => edge ?? this.wayRound(box, corners, tab, by, of);
+    // Only what is a box by itself has sides that look up and down.
+    const sides = (by) => (edge || tab ? [] : sidesIn(box, corners, cut, by));
+    for (const { d, wide: width, much, color, more = '' } of ruled(style, wide, a, way, sides)) {
+      this.add(`<path d="${d}" fill="none" ${this.painted('stroke', paint(color ? parse(color) : rgb, much))}${width === 1 ? '' : ` stroke-width="${n(width)}"`}${more}/>`);
+    }
+  }
+
+  /** The theme's own frame for a `part`, round a box: its corners as they were drawn, and its sides as long as that takes. */
+  frame(part, { x, y, right, bottom }, t = this.sheet) {
+    const own = this.own.get(`frame-${part}`);
+    if (!own?.slice) return false;
+    const [left, top, wide, high] = own.box;
+    const { slice } = own;
+    const [across, down] = [right - x, bottom - y];
+    const before = [slice.x - left, slice.y - top];
+    const after = [left + wide - slice.x - slice.wide, top + high - slice.y - slice.high];
+    const less = Math.min(1, across / (before[0] + after[0] || 1), down / (before[1] + after[1] || 1));
+    const strips = (at, side, long, whole, inside) => {
+      const [first, last] = [before[at] * less, after[at] * less];
+      const left_ = long - first - last;
+      const many = slice.isRepeated && inside > 0 ? clamp(Math.ceil(left_ / inside), 1, 32) : 1;
+      const each = slice.isRepeated && many < 32 ? inside : left_ / many;
+      const middle = Array.from({ length: many }, (_, nth) => {
+        const seen = Math.min(each, left_ - nth * each);
+        return { from: side + before[at], much: each > 0 ? (inside * seen) / each : 0, to: first + nth * each, long: seen };
+      });
+      const all = [{ from: side, much: before[at], to: 0, long: first }, ...middle, { from: side + whole - after[at], much: after[at], to: long - last, long: last }];
+      return all.filter(({ much, long: seen }) => much > 0 && seen > 0);
+    };
+    const id = `frame-${part}`;
+    this.define(`<g id="${id}">${filled(own, { ...this.inks(t), ...shadesOf(t.primary) }, `${id}-`)}</g>`);
+    const columns = strips(0, left, across, wide, slice.wide);
+    for (const row of strips(1, top, down, high, slice.high)) {
+      for (const column of columns) {
+        const place = `x="${n(x + column.to)}" y="${n(y + row.to)}" width="${n(column.long)}" height="${n(row.long)}"`;
+        const view = `viewBox="${n(column.from)} ${n(row.from)} ${n(column.much)} ${n(row.much)}" preserveAspectRatio="none"`;
+        this.add(`<svg ${place} ${view}><use href="#${id}"/></svg>`);
+      }
+    }
+    return true;
+  }
+
   /** Whether a part of the window is of glass: the `bar`, the `field` of the address, a `panel` beside the files, or their `sheet`. */
   isGlass(part) {
     return OF_GLASS[this.is('glass')].includes(part);
@@ -468,39 +598,71 @@ export class Drawing {
    * A pane of glass, whose edge goes round as `way(by)` says, so far inside it: what is behind the window, bent along that edge,
    * blurred and lit, then some of the part's `own` color, and the light on the edge. `id` is its name.
    */
-  pane(id, way, { x, y, right, bottom }, own) {
-    const { blur, colors, light, dark, rim, bent } = GLASSES[this.is('glassKind')];
+  pane(id, way, { x, y, right, bottom }, own, part) {
+    const usual = GLASSES[this.is('glassKind')];
+    // What it is made of is what the theme says of this part, or of all glass, or what its kind has.
+    const made = { ...this.is('material'), ...(part && this.is('materials')?.[part]) };
+    const { light, dark } = usual;
+    // Glint counts a blur in pixels of its own window, which are twice as many as there are here.
+    const [blur, colors, bent] = [made.blur === undefined ? usual.blur : made.blur / 2, (made.saturation ?? usual.colors * 100) / 100, Math.abs(made.refraction ?? usual.bent)];
+    const rim = Math.min(1, (usual.rim * (made.rimIntensity ?? 100)) / 100);
+    const filter = Object.keys(made).length > 0 ? `glass-${part ?? 'all'}` : 'glass';
     const [darkest, lightest] = this.dark ? dark : light;
     const ranged = ['R', 'G', 'B'].map((part) => `<feFunc${part} type="linear" slope="${n(lightest - darkest)}" intercept="${darkest}"/>`).join('');
     // Beyond the window there is nothing, which is not to be blurred into it.
     this.define(
-      `<filter id="glass" filterUnits="userSpaceOnUse" x="0" y="0" width="${WIDE}" height="${HIGH}" color-interpolation-filters="sRGB">` +
+      `<filter id="${filter}" filterUnits="userSpaceOnUse" x="0" y="0" width="${WIDE}" height="${HIGH}" color-interpolation-filters="sRGB">` +
         `<feFlood flood-color="${hex(plainly(this.window.ground))}" result="ground"/><feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="soft"/>` +
         '<feMerge><feMergeNode in="ground"/><feMergeNode in="soft"/></feMerge>' +
         `<feColorMatrix type="saturate" values="${colors}"/><feComponentTransfer>${ranged}</feComponentTransfer></filter>`,
     );
     this.define(`<clipPath id="${id}"><path d="${way(0)}"/></clipPath>`);
-    this.add(`<g clip-path="url(#${id})"><use href="#behind" filter="url(#glass)"/>`);
+    this.add(`<g clip-path="url(#${id})"><use href="#behind" filter="url(#${filter})"/>`);
     if (bent > 0) {
       // Near its edge it is a lens, and shows what is further in.
       const [mx, my, wide, high] = [(x + right) / 2, (y + bottom) / 2, right - x, bottom - y];
       const [across, down] = [1 + (bent * 4) / wide, 1 + (bent * 2) / Math.max(high, bent * 4)];
       const bend = `translate(${n(mx)} ${n(my)}) scale(${n(across, 1000)} ${n(down, 1000)}) translate(${n(-mx)} ${n(-my)})`;
       this.define(`<clipPath id="${id}-edge"><path d="${way(0)}${way(bent)}" clip-rule="evenodd"/></clipPath>`);
-      this.add(`<g clip-path="url(#${id}-edge)"><g filter="url(#glass)"><use href="#behind" transform="${bend}"/></g></g>`);
+      this.add(`<g clip-path="url(#${id}-edge)"><g filter="url(#${filter})"><use href="#behind" transform="${bend}"/></g></g>`);
     }
     this.add(`<path d="${way(0)}" ${this.painted('fill', paint(own, this.is('glassTint') / 100))}/>`);
     const shine = [[0, 1], [0.3, 0.35], [0.7, 0.25], [1, 0.7]].map(([at, much]) => `<stop offset="${at}" stop-color="#fff" stop-opacity="${n(rim * much, 1000)}"/>`);
-    this.define(`<linearGradient id="shine" x2="1" y2="1">${shine.join('')}</linearGradient>`);
+    const lit = filter === 'glass' ? 'shine' : `${filter}-shine`;
+    this.define(`<linearGradient id="${lit}" x2="1" y2="1">${shine.join('')}</linearGradient>`);
+    this.finish(made.finish, { x, y, right, bottom });
     this.add('</g>');
-    this.add(`<path d="${way(0)}" fill="none" stroke="#000" stroke-opacity="${this.dark ? 0.35 : 0.12}"/><path d="${way(0.75)}" fill="none" stroke="url(#shine)"/>`);
+    const thick = made.rimWidth === undefined ? '' : ` stroke-width="${n(made.rimWidth / 10)}"`;
+    this.add(`<path d="${way(0)}" fill="none" stroke="#000" stroke-opacity="${this.dark ? 0.35 : 0.12}"/><path d="${way(0.75)}" fill="none" stroke="url(#${lit})"${thick}/>`);
   }
 
-  /** `pane` for a plain box. */
-  glassBox(id, x, y, wide, high, round, own) {
+  /** What the surface of a pane of glass is, over all of its box. */
+  finish(finish, { x, y, right, bottom }) {
+    const all = `x="${n(x)}" y="${n(y)}" width="${n(right - x)}" height="${n(bottom - y)}"`;
+    // How fine what is strewn on it is, across and down, and how plain: brushed metal is drawn out along its grain.
+    const [grain, much] = { frostedCrystal: ['.9 .9', 0.14], brushedMetal: ['.006 .9', 0.2], paperFiber: ['.04 .3', 0.14] }[finish] ?? [];
+    if (grain) {
+      this.define(
+        `<filter id="${finish}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${grain}" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -.35"/></filter>`,
+      );
+      this.add(`<rect ${all} filter="url(#${finish})" opacity="${much}"/>`);
+    }
+    if (finish === 'linen') {
+      this.define('<pattern id="linen" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5h3M.5 0v3" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/></pattern>');
+      this.add(`<rect ${all} fill="url(#linen)" opacity=".22"/>`);
+    }
+    if (finish === 'iridescent') {
+      const colors = ['#ff5fa2', '#ffd166', '#5fe0c0', '#5fa8ff', '#c08cff'].map((color, at) => `<stop offset="${at / 4}" stop-color="${color}"/>`);
+      this.define(`<linearGradient id="iridescent" x2="1" y2="1">${colors.join('')}</linearGradient>`);
+      this.add(`<rect ${all} fill="url(#iridescent)" opacity=".16"/>`);
+    }
+  }
+
+  /** `pane` for a plain box, which is `of` one of the parts that `round` names and made as the `part` is. */
+  glassBox(id, x, y, wide, high, round, own, of, part) {
     const box = { x, y, right: x + wide, bottom: y + high };
     const corner = Math.min(round, wide / 2, high / 2);
-    this.pane(id, (by) => wayRound(box, [corner, corner, corner, corner], undefined, by), box, own);
+    this.pane(id, (by) => this.wayRound(box, [corner, corner, corner, corner], undefined, by, of), box, own, part);
   }
 
   painted(what, color) {
@@ -510,25 +672,26 @@ export class Drawing {
   }
 
   /** What says that a box is filled with `fill`: with a color, or with one that goes to another across all of the box. */
-  filled(fill, { x, y, wide, high }) {
+  filled(fill, room) {
     if (!fill?.second) return this.painted('fill', fill?.first ?? fill);
-    // Glint draws the way it goes out to the longer side, so that a corner is a corner in a box that isn't square.
-    const turn = ((fill.angle - 90) * Math.PI) / 180;
-    const [across, down] = [Math.cos(turn) * Math.min(1, wide / high), Math.sin(turn) * Math.min(1, high / wide)];
-    const far = (Math.abs(across) > Math.abs(down) ? wide : high) / 2 / Math.hypot(across, down);
-    const [mx, my, dx, dy] = [x + wide / 2, y + high / 2, across * far, down * far];
     const id = `fill${this.fills}`;
     this.fills += 1;
-    const ends = [fill.first, fill.second].map((color, at) => `<stop offset="${at}" stop-color="${hex(color)}"/>`).join('');
-    this.define(
-      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(mx - dx)}" y1="${n(my - dy)}" x2="${n(mx + dx)}" y2="${n(my + dy)}">${ends}</linearGradient>`,
-    );
-    return `fill="url(#${id})"`;
+    this.define(defined(id, fill, room));
+    return `fill="url(#${id})"${fill.a < 1 ? ` fill-opacity="${n(fill.a, 1000)}"` : ''}`;
   }
 
-  /** A box, with `line` just inside its edge. */
-  box(x, y, wide, high, { round = 0, fill, line, thick = 1 } = {}) {
+  /** A box, with `line` just inside its edge. Its corners are cut as those `of` a part are, or as those of all. */
+  box(x, y, wide, high, { round = 0, fill, line, thick = 1, of } = {}) {
     if (wide <= 0 || high <= 0) return;
+    const small = Math.min(wide, high);
+    const corner = Math.min(round, small / 2);
+    const cut = corner > 0 ? this.cut(of, small, corner) : 'round';
+    if (cut !== 'round') {
+      const way = (by) => wayOf({ x, y, right: x + wide, bottom: y + high }, [corner, corner, corner, corner], cut, by);
+      if (fill && (fill.a === undefined || fill.a > 0)) this.add(`<path d="${way(0)}" ${this.filled(fill, { x, y, wide, high })}/>`);
+      if (line && (line.a === undefined || line.a > 0)) this.add(`<path d="${way(thick / 2)}" fill="none" ${this.painted('stroke', line)} stroke-width="${thick}"/>`);
+      return;
+    }
     const shape = (by) => {
       const radius = Math.max(0, Math.min(round, wide / 2, high / 2) - by);
       return `x="${n(x + by)}" y="${n(y + by)}" width="${n(wide - by * 2)}" height="${n(high - by * 2)}"${radius > 0 ? ` rx="${n(radius)}"` : ''}`;
@@ -578,7 +741,7 @@ export class Drawing {
   }
 
   /** Writes `text` from x on, with the middle of its line at y. It is as wide as `fits`, whatever font it is written in there. */
-  say(text, x, y, { size = 14, color = this.sheet.foreground, weight = this.weight, to = 'start', room, font, fits } = {}) {
+  say(text, x, y, { size = 14, color = this.sheet.foreground, weight = this.weight, to = 'start', room, font, fits, spacing = 0, fill } = {}) {
     let shown = text;
     if (room !== undefined) {
       while (shown.length > 1 && this.wide(shown === text ? text : `${shown}\u2026`, size, { weight }) > room) shown = shown.slice(0, -1);
@@ -588,7 +751,8 @@ export class Drawing {
     const anchor = to === 'start' ? '' : ` text-anchor="${to}"`;
     const family = font ? ` font-family="${this.family(font)}"` : '';
     const long = fits ? ` textLength="${n(fits)}" lengthAdjust="spacingAndGlyphs"` : '';
-    this.add(`<text x="${n(x)}" y="${n(y + size * 0.38)}" font-size="${n(size)}"${heavy}${anchor}${family}${long} ${this.painted('fill', color)}>${escaped(shown)}</text>`);
+    const apart = spacing ? ` letter-spacing="${n(spacing)}"` : '';
+    this.add(`<text x="${n(x)}" y="${n(y + size * 0.38)}" font-size="${n(size)}"${heavy}${anchor}${family}${long}${apart} ${fill ? `fill="${fill}"` : this.painted('fill', color)}>${escaped(shown)}</text>`);
   }
 
   /** The families to write in: `font` where it is installed, else Glint's `own`. */
@@ -625,10 +789,22 @@ export class Drawing {
   }
 
   /** What marks a box as the one that is chosen: its `fill` alone, a whole color, an outline, or a line at its edge. */
-  mark(x, y, wide, high, fill, t, round, { marks = this.is('marks'), isAtFoot = false } = {}) {
-    if (marks === 'solid') this.box(x, y, wide, high, { round, fill: this.marked.ground });
-    else if (marks === 'outline') this.box(x, y, wide, high, { round, line: t.primary, thick: 1.25 });
-    else this.box(x, y, wide, high, { round, fill: marks === 'line' ? paint(fill.rgb, fill.a * 0.55) : fill });
+  mark(x, y, wide, high, fill, t, round, { marks = this.is('marks'), isAtFoot = false, of = 'Rows' } = {}) {
+    if (marks === 'frame' && this.frame('selected', { x, y, right: x + wide, bottom: y + high }, t)) return;
+    if (marks === 'glow') {
+      // A soft light under it: wider and fainter the farther it is.
+      for (const [far, much] of [[6, 0.1], [4, 0.14], [2, 0.2]]) this.box(x - far, y - far, wide + far * 2, high + far * 2, { round: round + far, fill: paint(t.primary, much), of });
+    }
+    if (marks === 'solid') this.box(x, y, wide, high, { round, fill: this.marked.ground, of });
+    else if (marks === 'outline' || marks === 'frame') this.box(x, y, wide, high, { round, line: t.primary, thick: 1.25, of });
+    else this.box(x, y, wide, high, { round, fill: ['line', 'brackets'].includes(marks) ? paint(fill.rgb, fill.a * 0.55) : fill, of });
+    if (marks === 'brackets') {
+      const long = Math.min(9, high / 3, wide / 3);
+      const [right, foot] = [x + wide, y + high];
+      const ticks = [[x, y, 1, 1], [right, y, -1, 1], [x, foot, 1, -1], [right, foot, -1, -1]];
+      const way = ticks.map(([at, over, on, down]) => `M${n(at)} ${n(over + long * down)}V${n(over)}H${n(at + long * on)}`).join('');
+      this.add(`<path d="${way}" fill="none" ${this.painted('stroke', t.primary)} stroke-width="1.5"/>`);
+    }
     if (marks !== 'line') return;
     if (isAtFoot) this.box(x + 10, y + high - 3, wide - 20, 3, { round: this.round('Controls', 'pill'), fill: t.primary });
     else this.box(x, y + high * 0.2, 3, high * 0.6, { round: this.round('Controls', 'pill'), fill: t.primary });
@@ -692,9 +868,15 @@ export class Drawing {
     const { isThere } = this.kept(bottom - y);
     for (const said of this.is('stickers')) {
       const sticker = { ...STUCK, ...said };
-      if (!isOn(sticker.on) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motifOf(sticker.draw)) || !isThere(sticker)) continue;
+      if (!isOn(sticker.on) || !this.isIn(sticker) || sticker.strength === 0 || right - x < sticker.room || !this.isThere(motifOf(sticker.draw)) || !isThere(sticker)) continue;
       this.stick(sticker, this.placeOf(sticker, { x, y, right, bottom }), t);
     }
+    if (layer !== 'breakout') this.specks(layer, { x, y, right, bottom }, t);
+  }
+
+  /** Whether what has a `mode` is there in this one. */
+  isIn({ mode = 'both' }) {
+    return mode === 'both' || mode === (this.dark ? 'dark' : 'light');
   }
 
   /** Where a sticker is in a box: the corner of it that is up and at the start, and its sides. */
@@ -735,7 +917,7 @@ export class Drawing {
     };
     const isThere = (sticker) => farOf(sticker) <= high * MOST_CLEAR;
     const all = this.is('stickers').map((said) => ({ ...STUCK, ...said }));
-    const there = all.filter((sticker) => isThere(sticker) && RAIL >= sticker.room && this.isThere(motifOf(sticker.draw)));
+    const there = all.filter((sticker) => isThere(sticker) && this.isIn(sticker) && RAIL >= sticker.room && this.isThere(motifOf(sticker.draw)));
     const [top, , foot] = [0, 1, 2].map((part) => Math.max(0, ...there.filter(({ at }) => spotOf(at)[1] === part).map(farOf)));
     return { top, foot, isThere };
   }
@@ -747,6 +929,7 @@ export class Drawing {
     const all = { x: 0, y: 0, right: WIDE, bottom: HIGH };
     this.box(0, 0, WIDE, HIGH, { fill: t.ground });
     this.light(t);
+    this.backdrop(t);
     // The foot of a scene is at the foot of the window. It is behind the head instead where that has a picture and none of its own.
     if (this.headCover !== 'scene' || this.own.has('head')) this.scene(t, all, 1);
     this.pattern(t, 1);
@@ -757,6 +940,67 @@ export class Drawing {
     this.stickers('window', all, t);
     // Glass shows it all once more.
     if (this.is('glass') !== 'none') this.drawn = ['<g id="behind">', ...this.drawn, '</g>'];
+  }
+
+  /** The picture that is worked out for the window, as it is while it stands still: as much of it as leaves all readable. */
+  backdrop(t) {
+    const said = this.is('backdropFx');
+    if (!said) return;
+    const { kind, ops = WORKED_OUT[kind], strength = 50, scale = 50 } = typeof said === 'string' ? { kind: said } : said;
+    // What is written has to be read whatever its steps make of it.
+    const worst = t.dark ? WHITE : BLACK;
+    const much = Math.min(mostLight(t.chrome, worst, t.foreground, READS, strength / 100), mostLight(t.chrome, worst, t.quiet, 3, strength / 100));
+    if (much <= 0) return;
+    const { accent, second, folder } = this.inks(t);
+    const glow = this.palette.glow ? middleOf(this.palette.glow) : accent;
+    const colorAt = pictureOf(ops, { aspect: WIDE / HIGH, zoom: zoomOf(scale), colors: { window: t.chrome, accent, second, glow, folder } });
+    this.define(woven('backdrop', FINE, colorAt));
+    const turned = this.isLeft ? '' : ` transform="translate(${WIDE} 0) scale(-1 1)"`;
+    this.add(`<rect width="${WIDE}" height="${HIGH}" fill="url(#backdrop)" opacity="${n(much, 1000)}"${turned}/>`);
+  }
+
+  /** What falls, rises or drifts on one `layer` of the window, which is all of the box and has the colors `t`. */
+  specks(layer, { x, y, right, bottom }, t) {
+    const emitters = this.is('emitters') ?? [];
+    const counts = countsOf(emitters, this.dark);
+    for (const [nth, said] of emitters.entries()) {
+      const emitter = { ...FLOWN, ...said };
+      if (counts[nth] === 0 || !(emitter.on === layer || (layer === 'head' && emitter.on === 'breakout'))) continue;
+      const inks = this.inks(t);
+      // White in the dark, and a shade of the window in the light.
+      const usual = [this.palette.weatherColor ?? (t.dark ? t.foreground : toward(t.chrome, t.primary, 0.62))];
+      const colors = emitter.colors?.length > 0 ? emitter.colors.map((ink) => parse(ink) ?? inks[ink]) : usual;
+      for (const speck of specksOf(emitter, nth, counts[nth], { wide: right - x, high: bottom - y })) {
+        const color = colors[Math.min(colors.length - 1, Math.floor(speck.tint * colors.length))];
+        const at = { ...speck, x: x + speck.x, y: y + speck.y };
+        if (emitter.halo) for (const [times, much] of [[2.5, 0.1], [1.3, 0.2]]) this.add(`<circle cx="${n(at.x)}" cy="${n(at.y)}" r="${n(at.size * times)}" ${this.painted('fill', paint(color, at.much * much))}/>`);
+        this.speck(emitter.draw, at, color, t);
+      }
+    }
+  }
+
+  /** One speck, which is something that needs no drawing, or what a sticker can show. Of words it is one of their letters. */
+  speck(draw, { x, y, size, much, turn, narrow, way, letter }, color, t) {
+    const ink = (what) => this.painted(what, paint(color, much));
+    if (draw === 'disk') return this.add(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(size / 2)}" ${ink('fill')}/>`);
+    if (draw === 'ring') {
+      const line = Math.max(1, size * 0.14);
+      return this.add(`<circle cx="${n(x)}" cy="${n(y)}" r="${n((size - line) / 2)}" fill="none" ${ink('stroke')} stroke-width="${n(line)}"/>`);
+    }
+    if (draw === 'streak') {
+      const [across, down] = way[0] === 0 && way[1] === 0 ? [0, 1] : way;
+      const line = `M${n(x - (across * size) / 2)} ${n(y - (down * size) / 2)}l${n(across * size)} ${n(down * size)}`;
+      return this.add(`<path d="${line}" fill="none" ${ink('stroke')} stroke-width="${n(clamp(size * 0.05, 0.8, 3))}"/>`);
+    }
+    const posed = `translate(${n(x)} ${n(y)}) rotate(${n(turn)}) scale(${n(narrow)} 1)`;
+    if (draw === 'spark') return this.add(`<g transform="${posed} scale(${n(size / 24, 1000)}) translate(-12 -12)"><path d="${STAR}" ${ink('fill')}/></g>`);
+    const motif = motifOf(draw);
+    if (!this.isThere(motif)) return undefined;
+    const letters = motif.kind === 'words' ? [...motif.name.replace(/\s/g, '')] : [];
+    const shown = letters.length > 0 ? { ...motif, name: letters[Math.min(letters.length - 1, Math.floor(letter * letters.length))] } : motif;
+    this.add(`<g transform="${posed}"${much < 1 ? ` opacity="${n(much)}"` : ''}>`);
+    this.motif(shown, 0, 0, size, color, t);
+    return this.add('</g>');
   }
 
   /** The light over all of the window, from the side the sidebar is at. */
@@ -885,7 +1129,7 @@ export class Drawing {
   get top() {
     if (this.is('tabs') !== 'title') return { title: TITLE, end: TITLE };
     // The rows are on a card where the files are.
-    const gap = this.hasRows && this.isOnCards ? GAP : 0;
+    const gap = this.hasRows && this.isOnCards ? this.gap : 0;
     const title = this.row(30) + OVER_TABS;
     const bottom = title + ADDRESS + (this.isBarUnderAddress ? FLAT : 0);
     return { title, rows: { x: gap, y: title, right: WIDE - gap, bottom }, end: bottom + gap };
@@ -945,19 +1189,31 @@ export class Drawing {
     const [from, y, shape] = [x - 10, middle - 17, this.is('address')];
     if (shape === 'box' || shape === 'pill') {
       const round = this.round('Controls', shape === 'pill' ? 'pill' : 8);
-      if (this.isGlass('field')) this.glassBox('field', from, y, to - from, 34, round, seenIn(t, t.glass));
-      else this.box(from, y, to - from, 34, { round, fill: t.glass, line: t.stroke });
+      if (this.isGlass('field')) this.glassBox('field', from, y, to - from, 34, round, seenIn(t, t.glass), 'Controls', 'fields');
+      else {
+        const isFramed = this.own.get('frame-field')?.slice;
+        this.box(from, y, to - from, 34, { round, fill: t.glass, line: isFramed ? undefined : t.stroke, of: 'Controls' });
+      }
+      this.frame('field', { x: from, y, right: to, bottom: y + 34 }, t);
     }
     if (shape === 'line') this.box(from, y + 33, to - from, 1, { fill: t.input });
     x = from + 19;
     this.sign('monitor', x, middle, t.quiet);
+    const crumbs = this.is('crumbStyle');
     const step = (text, how) => {
       x += 24;
-      this.sign('chevron-right', x, middle, paint(t.quiet, 0.8), 12);
+      if (crumbs === 'slashes') this.add(`<path d="M${n(x - 2.5)} ${n(middle + 5.5)}l5 -11" fill="none" ${this.painted('stroke', paint(t.quiet, 0.6))} stroke-width="1.2"/>`);
+      else if (crumbs === 'chevrons' || !text) this.sign('chevron-right', x, middle, paint(t.quiet, 0.8), 12);
       if (!text) return;
       x += 14;
+      const wide = this.wide(text, 14, how);
+      // The folder stands on a pill, or on a tag that points to the next.
+      const tag = { x: x - 8, y: middle - 12, right: x + wide + (crumbs === 'ribbons' ? 14 : 8), bottom: middle + 12 };
+      const under = this.painted('fill', paint(t.foreground, 0.08));
+      if (crumbs === 'pills') this.add(`<path d="${wayOf(tag, [12, 12, 12, 12], 'round')}" ${under}/>`);
+      if (crumbs === 'ribbons') this.add(`<path d="${wayOf(tag, [0, 12, 12, 0], 'chamfer')}" ${under}/>`);
       this.say(text, x, middle, how);
-      x += this.wide(text, 14, how) - 6;
+      x += wide - 6;
     };
     step('Drive (D:)', { color: t.quiet });
     step('Studio', { color: t.foreground, weight: this.medium });
@@ -992,6 +1248,21 @@ export class Drawing {
       return;
     }
     const [low, large, close] = places.map((at) => n(at));
+    const style = this.is('buttons');
+    if (style === 'geometric') {
+      const way = `M${n(low - 5)} ${middle}h10M${n(large - 5)} ${middle - 5}h10v10h-10zM${close} ${middle - 5}l5 5 -5 5 -5 -5z`;
+      this.add(`<path d="${way}" fill="none" ${this.painted('stroke', t.foreground)} stroke-width="1.1"/>`);
+      return;
+    }
+    const own = ['btn-min', 'btn-max', 'btn-close'].map((name) => style === 'own' && this.own.get(name));
+    if (own.some(Boolean)) {
+      own.forEach((drawing, nth) => {
+        const at = places[nth];
+        if (drawing) this.add(this.pictures.drawing(`button ${nth} ${t.chrome}`, drawing, { ...this.inks(t), ...shadesOf(t.foreground) }, [at - 8, middle - 8, 16, 16]));
+        else this.add(`<path d="${[`M${n(at - 5)} ${middle}h10`, `M${n(at - 4.5)} ${middle - 4.5}h9v9h-9z`, `M${n(at - 5)} ${middle - 5}l10 10m0-10l-10 10`][nth]}" fill="none" ${this.painted('stroke', t.foreground)} stroke-width="1.1"/>`);
+      });
+      return;
+    }
     const paths = `M${n(low - 5)} ${middle}h10M${n(large - 4.5)} ${middle - 4.5}h9v9h-9zM${n(close - 5)} ${middle - 5}l10 10m0-10l-10 10`;
     this.add(`<path d="${paths}" fill="none" ${this.painted('stroke', t.foreground)} stroke-width="1.1"/>`);
   }
@@ -1000,21 +1271,26 @@ export class Drawing {
 
   sidebar() {
     // On a card of its own it has a little less room. While it has no color itself that is a sheet on the window, as the files' is.
-    const isCard = this.is('sheet') === 'islands';
+    const isCard = this.isRailOnCard;
+    const [gap, isRuled] = [this.gap, !isCard && this.is('railStyle') === 'ruled'];
     const t = this.rail;
     const ground = t === this.window ? undefined : t.ground;
     const pictures = this.pictured(t, isCard && !ground ? t.background : t.chrome);
     const side = this.isLeft ? 0 : WIDE - RAIL;
-    const [x, right] = isCard ? [side + (this.isLeft ? GAP : GAP / 2), side + RAIL - (this.isLeft ? GAP / 2 : GAP)] : [side, side + RAIL];
+    const [x, right] = isCard ? [side + (this.isLeft ? gap : gap / 2), side + RAIL - (this.isLeft ? gap / 2 : gap)] : [side, side + RAIL];
     const over = this.top.end;
-    if (isCard) this.card({ x, y: over, right, bottom: HIGH - GAP }, { t, ground, glass: this.isGlass('panel') });
-    const all = { x, y: over, right, bottom: isCard ? HIGH - GAP : HIGH };
+    const all = { x, y: over, right, bottom: isCard ? HIGH - gap : HIGH };
+    if (isCard) this.card(all, { t, ground, glass: this.isGlass('panel'), frame: 'card', material: 'sidebar' });
+    if (isRuled) this.box(this.isLeft ? right - 1 : x, over, 1, HIGH - over, { fill: t.border });
     const { top, foot } = this.kept(all.bottom - all.y);
     const bottom = foot > 0 ? all.bottom - foot : HIGH - GAP;
     const round = isCard ? this.rounding : 0;
-    this.clipped('side', `<path d="${wayRound(all, [round, round, round, round])}"/>`, () => this.stickers('sidebar', all, t));
+    this.clipped('side', `<path d="${this.wayRound(all, [round, round, round, round])}"/>`, () => this.stickers('sidebar', all, t));
     const row = this.row(32);
-    const label = (text, at) => this.say(text, x + 16, at, { size: 12, color: t.quiet, weight: this.strong });
+    const label = (text, at) => {
+      this.say(text, x + 16, at, { size: 12, color: t.quiet, weight: this.strong });
+      if (isRuled) this.box(x + 12, at + 10, right - x - 24, 1, { fill: t.border });
+    };
     // What isn't shown at the moment stands back a little.
     const name = { color: paint(t.foreground, 0.9) };
     let y = over + top + (isCard ? 6 : 0);
@@ -1024,13 +1300,22 @@ export class Drawing {
       y += 28;
       const [high, marks] = [this.row(28), this.tabMarks];
       const on = this.onMark(t, marks);
-      this.mark(x + 8, y, right - x - 16, high, t.current, t, this.round('Tabs', 6), { marks });
-      (on === t ? pictures : this.pictured(on)).folder(x + 18, y + high / 2 - 8, 16);
-      this.say('Studio', x + 42, y + high / 2, { color: on.foreground, weight: this.medium });
-      this.sign('x', right - 21, y + high / 2, on.quiet, 12);
+      // Only tabs that stand side by side have a top to be cut at or to hang from.
+      const [shape, box] = [this.is('tabShape'), { x: x + 8, y, right: right - 8, bottom: y + high }];
+      const isPrint = shape === 'editorial';
+      if (isPrint) this.box(box.x, y, 2, high, { fill: t.primary });
+      else this.mark(box.x, y, right - x - 16, high, t.current, t, shape === 'pills' ? high / 2 : this.round('Tabs', 6), { marks, of: 'Tabs' });
+      const its = isPrint ? t : on;
+      const named = (nth, at, color, how) => {
+        if (isPrint) this.say(`0${nth}`, x + 18, at, { size: 11, color: t.quiet, font: this.theme.numberFont });
+        return this.say(['Studio', 'Downloads'][nth - 1], x + 42, at, { color, ...how });
+      };
+      if (!isPrint) (its === t ? pictures : this.pictured(its)).folder(x + 18, y + high / 2 - 8, 16);
+      named(1, y + high / 2, its.foreground, { weight: this.medium });
+      this.sign('x', right - 21, y + high / 2, its.quiet, 12);
       y += high + 2;
-      pictures.emblem(x + 18, y + high / 2 - 8, 16, 'downloads');
-      this.say('Downloads', x + 42, y + high / 2, { color: t.quiet });
+      if (!isPrint) pictures.emblem(x + 18, y + high / 2 - 8, 16, 'downloads');
+      named(2, y + high / 2, t.quiet);
       y += high + 9;
       this.box(x + 8, y, right - x - 16, 1, { fill: t.border });
       y += 9;
@@ -1058,9 +1343,7 @@ export class Drawing {
       this.sign('chevron-right', x + 20, middle, paint(t.quiet, 0.8), 12);
       pictures.emblem(x + 33, middle - 7, 16, 'drive', { color, letter });
       this.say(called, x + 58, middle, name);
-      const [from, wide] = [x + 58, right - x - 74];
-      this.box(from, middle + 12, wide, 4, { round: 2, fill: paint(t.foreground, 0.12) });
-      this.box(from, middle + 12, wide * used, 4, { round: 2, fill: isFull ? t.red : (t.driveBar ?? paint(t.quiet, 0.7)) });
+      this.meter({ x: x + 58, y: middle + 12, wide: right - x - 74, high: 4 }, used, [isFull ? t.red : (t.driveBar ?? paint(t.quiet, 0.7)), paint(t.foreground, 0.12)]);
       y += high;
     }
     if (y + row < bottom) {
@@ -1110,6 +1393,24 @@ export class Drawing {
     }
   }
 
+  /** What says how full a drive is: the share `used` of it filled with the one color, and the rest with the other. */
+  meter({ x, y, wide, high }, used, [full, empty]) {
+    const style = this.is('meterStyle');
+    if (style === 'segmented') {
+      const [many, between] = BLOCKS;
+      const each = (wide + between) / many;
+      const lit = Math.max(1, Math.ceil(used * many));
+      for (let nth = 0; nth < many; nth += 1) this.box(x + nth * each, y, each - between, high, { round: 1, fill: nth < lit ? full : empty });
+      return;
+    }
+    const [tall, round] = style === 'thin' ? [2, 0] : [high, 2];
+    this.box(x, y, wide, tall, { round, fill: empty });
+    this.box(x, y, wide * used, tall, { round: style === 'striped' ? 0 : round, fill: full });
+    if (style !== 'striped') return;
+    const stripes = Array.from({ length: Math.floor((wide * used) / (STRIPE * 2)) }, (_, nth) => `M${n(x + nth * STRIPE * 2)} ${n(y + high)}h${STRIPE}l${high} -${high}h-${STRIPE}z`);
+    this.add(`<path d="${stripes.join('')}" fill="#fff" fill-opacity=".26"/>`);
+  }
+
   /** The pictures in the colors `t` of a part of the window, on its `ground`. */
   pictured(t, ground = t.background) {
     const [tones, sign] = [this.is('tones'), motifOf(this.is('folderSign'))];
@@ -1124,7 +1425,7 @@ export class Drawing {
     };
     return {
       folder,
-      page: (x, y, size, kind) => this.add(pictures.page(x, y, size, kind, kindTone(kind, t, palette, tones), on)),
+      page: (x, y, size, { kind, name }) => this.add(pictures.page(x, y, size, kind, kindTone(kind, t, palette, tones), on, name.split('.').at(-1))),
       emblem: (x, y, size, place, { color, ...more } = {}) => this.add(pictures.emblem(x, y, size, place, color ?? placeTone(place, t, palette, tones), on, more)),
     };
   }
@@ -1153,15 +1454,17 @@ export class Drawing {
    * A sheet in the colors `t`, of which `tab` is a part: its fill, the window's pattern and weather once more, what is `stuck` on
    * it, and the line round it, or where `edge` says. One on a `ground` of its own is plain, and `glass` shows the window itself.
    */
-  sheetOf(box, corners, { tab, t = this.sheet, ground, stuck, glass = false, edge }) {
-    const way = wayRound(box, corners, tab);
+  sheetOf(box, corners, { tab, t = this.sheet, ground, stuck, glass = false, edge, frame = 'sheet', material = 'sheet' }) {
+    const way = this.wayRound(box, corners, tab);
     const sides = { x: box.x, y: box.y, wide: box.right - box.x, high: box.bottom - box.y };
     if (glass) {
-      this.pane(`pane${n(box.x)}`, (by) => wayRound(box, corners, undefined, by), box, ground ? plainly(ground) : seenIn(t, t.sheet));
+      this.pane(`pane${n(box.x)}`, (by) => this.wayRound(box, corners, undefined, by), box, ground ? plainly(ground) : seenIn(t, t.sheet), material);
       if (stuck) this.clipped(`on${n(box.x)}`, `<path d="${way}"/>`, stuck);
       return;
     }
-    this.add(`<path d="${way}" ${this.filled(ground ?? this.filling(t), sides)}/>`);
+    // A sheet of more colors than one lies there as thick as one of a single color.
+    const blend = !ground && t === this.sheet && t.sheetFill ? { ...t.sheetFill, a: this.filling(t).a } : undefined;
+    this.add(`<path d="${way}" ${this.filled(ground ?? blend ?? this.filling(t), sides)}/>`);
     this.clipped(`on${n(box.x)}`, `<path d="${way}"/>`, () => {
       if (!ground) {
         // The more is seen through it, the more of them is.
@@ -1172,7 +1475,8 @@ export class Drawing {
       stuck?.();
     });
     this.fillTab(tab, box.y);
-    this.add(`<path d="${edge ?? wayRound(box, corners, tab, 0.5)}" fill="none" ${this.painted('stroke', t.stroke)}/>`);
+    // A frame is there in the place of the line.
+    if (!this.frame(frame, box, t)) this.rule(box, corners, t.stroke, { tab, edge });
   }
 
   /** What is at the head of the sheet that starts at y, on the `tab` that is a part of it. */
@@ -1196,7 +1500,12 @@ export class Drawing {
   /** Where the tabs are. No tab goes on into a sheet of glass, so those of paper folders are only a row over it. */
   get tabsAt() {
     const tabs = this.is('tabs');
-    return tabs === 'folder' && this.isSheetOfGlass ? 'top' : tabs;
+    return tabs === 'folder' && (this.isSheetOfGlass || !this.isTabJoined) ? 'top' : tabs;
+  }
+
+  /** Whether a tab can be a part of the sheet: one with a shape of its own never is. */
+  get isTabJoined() {
+    return this.is('tabShape') === 'plain';
   }
 
   /** Whether there is a sheet and it is a piece of glass. */
@@ -1217,9 +1526,10 @@ export class Drawing {
     const [style, shape, tabs] = [this.is('sheet'), this.is('barShape'), this.tabsAt];
     const isApart = style === 'islands';
     const isTop = this.is('bar') === 'top';
-    const [near, far] = isApart ? [GAP / 2, GAP] : [0, style === 'card' ? GAP : 0];
+    const { gap } = this;
+    const [near, far] = isApart ? [gap / 2, gap] : [0, style === 'card' ? gap : 0];
     const [x, right] = this.isLeft ? [RAIL + near, WIDE - far] : [far, WIDE - RAIL - near];
-    const air = isApart && shape === 'strip' ? GAP : 0;
+    const air = isApart && shape === 'strip' ? gap : 0;
     const high = shape === 'strip' || (isTop && shape === 'flat') ? FLAT : DOCK;
     const { rows, end } = this.top;
     const isInRows = this.isBarUnderAddress;
@@ -1262,14 +1572,14 @@ export class Drawing {
     }
     // The files are on the window itself, and so is a tab that belongs to them.
     else {
-      this.clipped('stuck', `<path d="${wayRound(sheet, corners)}"/>`, stuck);
+      this.clipped('stuck', `<path d="${this.wayRound(sheet, corners)}"/>`, stuck);
       if (tab) {
         this.fillTab(tab, sheet.y);
         this.add(`<path d="M${n(sheet.x)} ${n(sheet.y + 0.5)}${wayOver(tab, sheet.y + 0.5, 0.5)}H${n(sheet.right)}" fill="none" ${this.painted('stroke', this.sheet.stroke)}/>`);
       }
     }
     tab?.write();
-    this.clipped('files', `<path d="${wayRound(sheet, corners, undefined, 1)}"/>`, () => this.list({ ...files, y: this.head(files) }));
+    this.clipped('files', `<path d="${this.wayRound(sheet, corners, undefined, 1)}"/>`, () => this.list({ ...files, y: this.head(files) }));
     this.outOfHead();
     this.toolbar(bar, sheet, corners, words);
   }
@@ -1281,23 +1591,37 @@ export class Drawing {
    */
   tabs({ x, y, on: t }, { t: inside, fill, after }) {
     const marks = this.tabMarks;
-    const isJoined = this.tabsAt === 'folder' || this.hasRows;
+    const isJoined = this.isTabJoined && (this.tabsAt === 'folder' || this.hasRows);
     const high = this.row(30);
     const aside = after !== undefined && this.rounding > 0 ? this.rounding + 4 : 0;
     const from = isJoined ? Math.max(x + aside, after ?? 0) : x + 6;
     const wide = 200;
+    const shape = this.is('tabShape');
+    const isPrint = shape === 'editorial';
+    /** What is written on a tab from `at` on: its picture, or its number where tabs are set as print is. */
+    const begun = (at, nth, middle, colors, draw) => (isPrint ? this.say(`0${nth}`, at + 13, middle, { size: 12, color: colors.quiet, font: this.theme.numberFont }) : draw());
     const write = (colors, middle) => {
-      this.pictured(colors, isJoined ? colors.background : colors.chrome).folder(from + 11, middle - 9, 18);
+      begun(from, 1, middle, colors, () => this.pictured(colors, isJoined ? colors.background : colors.chrome).folder(from + 11, middle - 9, 18));
       this.say('Studio', from + 35, middle, { color: colors.foreground, weight: this.medium });
       this.sign('x', from + wide - 16, middle, colors.quiet, 12);
     };
-    if (!isJoined) {
-      if (marks === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, this.round('Tabs', 6), seenIn(t, t.glass));
-      else this.mark(from + 1, y, wide - 2, high, t.current, t, this.round('Tabs', 6), { marks, isAtFoot: true });
+    if (isPrint) {
+      this.box(from + 1, y + high - 2, wide - 2, 2, { fill: t.primary });
+      write(t, y + high / 2);
+    } else if (['angled', 'ribbons'].includes(shape)) {
+      // Slanted at its head, or with a foot that is cut as a ribbon's end is.
+      const slant = Math.min(high / 3, SLANT);
+      const way = wayOf({ x: from + 1, y, right: from + wide - 1, bottom: y + high }, shape === 'angled' ? [slant, slant, 0, 0] : [0, 0, slant, slant], 'chamfer');
+      const how = { solid: ['fill', middleOf(this.marked.ground)], outline: ['stroke', t.primary], frame: ['stroke', t.primary] }[marks] ?? ['fill', t.current];
+      this.add(`<path d="${way}" ${how[0] === 'stroke' ? 'fill="none" ' : ''}${this.painted(how[0], how[1])}/>`);
+      write(this.onMark(t, marks), y + high / 2);
+    } else if (!isJoined) {
+      if (marks === 'fill' && this.isGlass('field')) this.glassBox('open', from + 1, y, wide - 2, high, shape === 'pills' ? high / 2 : this.round('Tabs', 6), seenIn(t, t.glass), 'Tabs', 'fields');
+      else this.mark(from + 1, y, wide - 2, high, t.current, t, shape === 'pills' ? high / 2 : this.round('Tabs', 6), { marks, isAtFoot: true, of: 'Tabs' });
       write(this.onMark(t, marks), y + high / 2);
     }
     const [next, middle] = [from + wide, y + (high - (isJoined ? 4 : 0)) / 2];
-    this.pictured(t, t.chrome).emblem(next + 11, middle - 9, 18, 'downloads');
+    begun(next, 2, middle, t, () => this.pictured(t, t.chrome).emblem(next + 11, middle - 9, 18, 'downloads'));
     this.say('Downloads', next + 35, middle, { color: t.quiet });
     this.sign('plus', next + wide + 14, middle, t.quiet, 14);
     if (!isJoined) return undefined;
@@ -1336,12 +1660,14 @@ export class Drawing {
     const said = '3 folders \u00b7 8 files \u00b7 70.2 MB';
     const heavy = { weight: this.heft, font: this.theme.headFont ?? this.theme.font };
     const title = this.titled(name, HEADS[size], right - x, heavy);
-    const nameWide = this.wide(name, title, heavy);
+    const spacing = TRACKING[this.is('headTracking')] * title;
+    const nameWide = this.wide(name, title, heavy) + spacing * name.length;
     const factsWide = this.wide(said, facts);
     const words = isOneLine ? nameWide + 10 + factsWide : Math.max(nameWide, factsWide);
     // The picture gives way to them, and to some air after them.
     const taken = isStacked ? words / 2 : 12 + (isPictured ? picture + 27 : 0) + words;
     this.behindHead(cover, box, t, (taken + AFTER_WORDS) / (box.right - box.x));
+    this.frame('head', box, t);
     const edge = `width="${n(box.right - box.x)}" height="${n(box.bottom - box.y)}"${cover === 'card' ? ` rx="${this.rounding}"` : ''}`;
     // One line has no room for what is stuck on it.
     if (!isOneLine) {
@@ -1363,7 +1689,7 @@ export class Drawing {
         pictured(middle - picture / 2, at + picture / 2 + 2);
         at += picture + 8;
       }
-      this.say(name, middle, at + line / 2, { ...drawn, to: 'middle' });
+      this.name(name, middle, at + line / 2, { ...drawn, spacing, to: 'middle' }, t);
       this.say(said, middle, at + line + facts / 2 + 2, { ...quietly, to: 'middle' });
       if (hasChips) this.chips(from, to, at + block + 24, t, true);
     } else {
@@ -1373,16 +1699,35 @@ export class Drawing {
       if (isPictured) pictured(start, middle);
       const at = start + before;
       if (isOneLine) {
-        this.say(name, at, middle, drawn);
+        this.name(name, at, middle, { ...drawn, spacing }, t);
         this.say(said, at + nameWide + 10, middle + 1.5, quietly);
       } else {
-        this.say(name, at, middle - block / 2 + line / 2, drawn);
+        this.name(name, at, middle - block / 2 + line / 2, { ...drawn, spacing }, t);
         this.say(said, at, middle - block / 2 + line + facts / 2 + 2, quietly);
       }
       if (hasChips) this.chips(at + words + 12, to, middle, t);
     }
     if (hasBand) this.band(from, to, top + high + gap, t);
     return box.bottom + below;
+  }
+
+  /** The name in the head, with what the theme does to it. */
+  name(text, x, y, how, t) {
+    const effect = this.is('headEffect');
+    const again = (far, color) => ROUND.forEach(([across, down]) => this.say(text, x + across * far, y + down * far, { ...how, color }));
+    if (effect === 'gradient') {
+      this.define(`<linearGradient id="name"><stop stop-color="${hex(t.foreground)}"/><stop offset="1" stop-color="${hex(toward(t.foreground, t.primary, 0.85))}"/></linearGradient>`);
+      this.say(text, x, y, { ...how, fill: 'url(#name)' });
+      return;
+    }
+    if (effect === 'shadow') this.say(text, x + 0.8, y + 2, { ...how, color: paint(BLACK, 0.4) });
+    if (effect === 'glow') again(2, paint(t.primary, 0.2));
+    if (effect === 'outline') {
+      again(1, t.foreground);
+      this.say(text, x, y, { ...how, color: t.background });
+      return;
+    }
+    this.say(text, x, y, how);
   }
 
   /** What goes out over the top of the head: the part of it that is over that. */
@@ -1420,7 +1765,7 @@ export class Drawing {
     if (cover === 'block') this.box(x, y, wide, high, { fill: t.ground });
     if (cover === 'card') {
       this.shadow(x, y, wide, high, this.rounding, t.foreground);
-      this.box(x, y, wide, high, { round: this.rounding, fill: t.ground });
+      this.box(x, y, wide, high, { round: this.rounding, fill: t.ground, of: 'Sheet' });
     }
     if (cover === 'scene' && this.hasBanner) {
       this.clipped('band', `<rect x="${n(x)}" y="${n(y)}" width="${n(wide)}" height="${n(high)}"/>`, () => {
@@ -1519,7 +1864,7 @@ export class Drawing {
     const on = isCard ? this.carded : this.sheet;
     const t = isSelected ? this.onMark(on) : on;
     // What marks a card lies on the card.
-    if (isCard) this.box(x, y, wide, high, { round, fill: on.card, line: isSelected ? undefined : on.stroke });
+    if (isCard) this.box(x, y, wide, high, { round, fill: on.card, line: isSelected ? undefined : on.stroke, of: 'Rows' });
     if (isSelected) this.mark(x, y, wide, high, t.selected, t, round);
     else if (!isCard && this.theme.stripes && nth % 2 === 1) this.box(x, y, wide, high, { round, fill: paint(t.hover.rgb, t.hover.a / 2) });
     // Whoever asks for ruled rows means these lines, also where the window has no others.
@@ -1527,15 +1872,16 @@ export class Drawing {
 
     const middle = y + high / 2;
     if (kind === 'folder') this.pictured(t).folder(x + 6, middle - 9, 18);
-    else this.pictured(t).page(x + 6, middle - 9, 18, kind);
+    else this.pictured(t).page(x + 6, middle - 9, 18, { kind, name });
     const names = this.is('names');
     const isColored = names === 'kinds' || (names === 'folders' && kind === 'folder');
     const color = isColored ? readableOn(kindTone(kind, t, this.huesOn(t), this.is('tones')), isCard && !isSelected ? t.card : t.background, READS) : t.foreground;
     this.say(name, x + 33, middle, { color, room: dates - x - 42 });
-    this.say(date, dates, middle, { size: 12.5, color: t.quiet });
+    const numbers = { size: 12.5, color: t.quiet, font: this.theme.numberFont };
+    this.say(date, dates, middle, numbers);
     this.say(type, types, middle, { size: 12.5, color: t.quiet, room: right - types - 78 });
     if (bar) this.box(right - 11 - 84 * bar, middle - 9, 84 * bar, 18, { round: this.round('Controls', 4), fill: paint(t.foreground, 0.07) });
-    if (size) this.say(size, right - 16, middle, { size: 12.5, color: t.quiet, to: 'end' });
+    if (size) this.say(size, right - 16, middle, { ...numbers, to: 'end' });
   }
 
   // --------------------------------------------------------------------------------------------------------------- Toolbar
@@ -1573,14 +1919,19 @@ export class Drawing {
     const middle = at.y + at.high / 2;
     // In the rows under a title bar it is on what they are on.
     const isStrip = shape === 'strip' && !isInRows;
+    const lined = (box, round) => {
+      const edge = Math.min(round, (box.bottom - box.y) / 2);
+      if (!this.frame('bar', box, t)) this.rule(box, [edge, edge, edge, edge], t.stroke, { of: 'Bar' });
+    };
     if (isStrip && isApart && this.isGlass('bar')) {
-      this.glassBox('dock', at.x, at.y, at.right - at.x, at.high, this.rounding, plainly(fill));
+      this.glassBox('dock', at.x, at.y, at.right - at.x, at.high, this.rounding, plainly(fill), 'Bar', 'toolbar');
     } else if (isStrip && isApart) {
       this.shadow(at.x, at.y, at.right - at.x, at.high, this.rounding, t.foreground);
-      this.box(at.x, at.y, at.right - at.x, at.high, { round: this.rounding, fill, line: t.stroke });
+      this.box(at.x, at.y, at.right - at.x, at.high, { round: this.rounding, fill, of: 'Bar' });
+      lined({ x: at.x, y: at.y, right: at.right, bottom: at.y + at.high }, this.rounding);
     } else if (isStrip) {
       // It ends where the sheet does. On one of glass there is less of it, so that the glass is seen there too.
-      this.clipped('strip', `<path d="${wayRound(sheet, corners, undefined, style === 'open' ? 0 : 1)}"/>`, () => {
+      this.clipped('strip', `<path d="${this.wayRound(sheet, corners, undefined, style === 'open' ? 0 : 1)}"/>`, () => {
         if (this.isGlass('sheet')) this.add('<g opacity="0.55">');
         this.box(at.x, at.y, at.right - at.x, at.high, { fill });
         if (this.isGlass('sheet')) this.add('</g>');
@@ -1589,8 +1940,9 @@ export class Drawing {
     } else if (shape === 'floating' || (shape === 'flat' && this.hasBar)) {
       const round = Math.min(this.round('Bar', 10), 20);
       if (shape === 'floating') this.shadow(left, middle - 20, wide, 40, round, t.foreground);
-      if (shape === 'floating' && this.isGlass('bar')) this.glassBox('dock', left, middle - 20, wide, 40, round, plainly(fill));
-      else this.box(left, middle - 20, wide, 40, { round, fill, line: shape === 'floating' ? t.stroke : undefined });
+      if (shape === 'floating' && this.isGlass('bar')) this.glassBox('dock', left, middle - 20, wide, 40, round, plainly(fill), 'Bar', 'toolbar');
+      else this.box(left, middle - 20, wide, 40, { round, fill, of: 'Bar' });
+      if (shape === 'floating' && !this.isGlass('bar')) lined({ x: left, y: middle - 20, right: left + wide, bottom: middle + 20 }, round);
     }
 
     let x = left + 7;
@@ -1668,6 +2020,50 @@ export class Drawing {
     }
   }
 
+  /** What is done to the picture of the whole window: what lies over it is added, and gives what changes the picture itself. */
+  post() {
+    const { crt, print, dither, bloom, grain, vignette } = this.is('postFx') ?? {};
+    const all = `width="${WIDE}" height="${HIGH}"`;
+    const inkOf = (tint, usual) => (tint ? (parse(tint) ?? this.inks(this.window)[tint]) : usual);
+    const corners = (id, much, color) => {
+      const stops = STEPS.map((at) => `<stop offset="${n(0.438 + at * 0.562)}" stop-color="${hex(color)}" stop-opacity="${n(at * at * (3 - 2 * at))}"/>`).join('');
+      this.define(`<radialGradient id="${id}" r=".707">${stops}</radialGradient>`);
+      if (much > 0) this.add(`<rect ${all} fill="url(#${id})" opacity="${n(much)}"/>`);
+    };
+    if (print) {
+      const cell = 9 - 0.06 * print.frequency;
+      const [ink, isRisograph] = [this.sheet.foreground, print.kind === 'risograph'];
+      const dot = (color, off) => `<circle cx="${n(cell / 2 + off)}" cy="${n(cell / 2 + off)}" r="${n(cell * 0.3)}" fill="${hex(color)}"/>`;
+      const off = print.offset ? 1.2 : 0;
+      const dots = isRisograph ? dot(this.sheet.primary, 0) + dot(this.sheet.folder, off + 1) : dot(ink, 0) + (print.offset ? dot(this.sheet.primary, off) : '');
+      this.define(`<pattern id="print" width="${n(cell)}" height="${n(cell)}" patternUnits="userSpaceOnUse" patternTransform="rotate(${print.angle})">${dots}</pattern>`);
+      this.add(`<rect ${all} fill="url(#print)" opacity="${isRisograph ? 0.16 : 0.12}"/>`);
+    }
+    if (crt) {
+      this.define('<pattern id="crt" width="40" height="3" patternUnits="userSpaceOnUse"><rect width="40" height="1.2"/></pattern>');
+      this.define('<pattern id="crt-mask" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M.5 0v3" stroke="red"/><path d="M1.5 0v3" stroke="#0f0"/><path d="M2.5 0v3" stroke="blue"/></pattern>');
+      if (crt.scanlines > 0) this.add(`<rect ${all} fill="url(#crt)" opacity="${n(crt.scanlines / 250)}"/>`);
+      if (crt.mask > 0) this.add(`<rect ${all} fill="url(#crt-mask)" opacity="${n(crt.mask / 1000, 1000)}"/>`);
+      corners('crt-corners', crt.curvature / 125, BLACK);
+    }
+    if (grain && grain.strength > 0) {
+      const [r, g, b] = inkOf(grain.tint, this.dark ? WHITE : BLACK).map((part) => n(part / 255));
+      this.define(
+        `<filter id="post-grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 2.4 0 0 0 -.95"/></filter>`,
+      );
+      this.add(`<rect ${all} filter="url(#post-grain)" opacity="${n(grain.strength / 250)}"/>`);
+    }
+    if (vignette) corners('post-corners', (vignette.strength / 100) * (this.dark ? 0.9 : 0.55), inkOf(vignette.tint, BLACK));
+    const glow = Math.max(bloom ? bloom.strength : 0, crt ? crt.bloom : 0) / 100;
+    if (glow === 0 && !dither) return '';
+    // What is brighter than it has to be is laid over the picture once more, blurred. Few colors come last.
+    const from = bloom ? bloom.threshold / 100 : 0.7;
+    const lit = ['R', 'G', 'B'].map((part) => `<feFunc${part} type="linear" slope="${n(1 / (1.05 - from))}" intercept="${n(-from / (1.05 - from))}"/>`).join('');
+    const shine = `<feComponentTransfer in="SourceGraphic">${lit}</feComponentTransfer><feGaussianBlur stdDeviation="7"/><feComponentTransfer result="shine"><feFuncA type="linear" slope="${n(glow)}"/></feComponentTransfer><feBlend in="shine" in2="SourceGraphic" mode="screen"/>`;
+    this.define(`<filter id="post" filterUnits="userSpaceOnUse" x="0" y="0" ${all} color-interpolation-filters="sRGB">${glow > 0 ? shine : ''}${dither ? strewn(dither) : ''}</filter>`);
+    return ' filter="url(#post)"';
+  }
+
   /** The line Windows draws round a window: its own, or one as plain as the theme's lines are. */
   get edge() {
     const { chrome, stroke } = this.window;
@@ -1685,13 +2081,14 @@ export class Drawing {
     this.files();
     this.stickers('top', { x: 0, y: 0, right: WIDE, bottom: HIGH }, this.sheet);
     this.film();
+    const changed = this.post();
     const { name = 'A theme', font } = this.theme;
     const round = cornerOf(this.theme);
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDE} ${HIGH}" width="${WIDE}" height="${HIGH}" role="img" font-family="${this.family(font)}" font-weight="${this.weight}">` +
       `<title>${escaped(name)}, in the ${this.dark ? 'dark' : 'light'}</title>` +
       `<defs><clipPath id="window"><rect width="${WIDE}" height="${HIGH}" rx="${round}"/></clipPath>${this.defs.join('')}${this.pictures.defs}</defs>` +
-      `<g clip-path="url(#window)">${this.drawn.join('')}</g>` +
+      `<g clip-path="url(#window)">${changed ? `<g${changed}>` : ''}${this.drawn.join('')}${changed ? '</g>' : ''}</g>` +
       `<rect x=".5" y=".5" width="${WIDE - 1}" height="${HIGH - 1}" rx="${Math.max(0, round - 0.5)}" fill="none" ${this.painted('stroke', this.edge)}/></svg>`
     );
   }
