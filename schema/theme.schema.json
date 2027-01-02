@@ -2000,7 +2000,7 @@
           ],
           "enumDescriptions": [
             "Continuous: one line",
-            "Double: two lines",
+            "Double: two lines, where \"lineWidth\" is \"bold\": narrower ones are one line on most screens",
             "Dashed: dashes",
             "Dotted: dots",
             "Raised: light above and dark below, so that it stands out",
@@ -7456,7 +7456,7 @@
           ],
           "enumDescriptions": [
             "Continuous: one line",
-            "Double: two lines",
+            "Double: two lines, where \"lineWidth\" is \"bold\": narrower ones are one line on most screens",
             "Dashed: dashes",
             "Dotted: dots",
             "Raised: light above and dark below, so that it stands out",

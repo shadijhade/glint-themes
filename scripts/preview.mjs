@@ -1399,7 +1399,7 @@ export class Drawing {
     if (style === 'segmented') {
       const [many, between] = BLOCKS;
       const each = (wide + between) / many;
-      const lit = Math.max(1, Math.ceil(used * many));
+      const lit = Math.min(Math.max(1, Math.ceil(used * many)), used < 1 ? many - 1 : many);
       for (let nth = 0; nth < many; nth += 1) this.box(x + nth * each, y, each - between, high, { round: 1, fill: nth < lit ? full : empty });
       return;
     }

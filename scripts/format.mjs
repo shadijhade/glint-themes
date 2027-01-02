@@ -736,7 +736,7 @@ export const STYLE = [
   ].map(([key, title, whose]) => choice(key, title, `What the corners of ${whose} are. Without it, the same as cornerShape.`, undefined, SHAPES_OF_CORNERS)),
   choice('lineStyle', 'Kind of lines', 'What the lines round the sheet, the toolbar, menus and dialogs are drawn as.', 'solid', [
     ['solid', 'Continuous', 'one line'],
-    ['double', 'Double', 'two lines'],
+    ['double', 'Double', 'two lines, where "lineWidth" is "bold": narrower ones are one line on most screens'],
     ['dashed', 'Dashed', 'dashes'],
     ['dotted', 'Dotted', 'dots'],
     ['bevelRaised', 'Raised', 'light above and dark below, so that it stands out'],
