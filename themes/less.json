@@ -26,7 +26,23 @@
       "quiet": "#5c5953",
       "accent": "#b54018",
       "folder": "#171614",
-      "red": "#b3261e"
+      "red": "#b3261e",
+      "syntax": {
+        "keyword": "#b54018",
+        "tag": "#b54018",
+        "macroName": "#b54018",
+        "number": "#96501e",
+        "string": "#6e675c",
+        "comment": "#98938a",
+        "function": "#171614",
+        "typeName": "#171614",
+        "attr": "#5c5953",
+        "operator": "#5c5953",
+        "diffAdd": "#3d6b45",
+        "diffMod": "#8a6414",
+        "diffDel": "#b3261e"
+      },
+      "treemap": "monochrome"
     },
     "dark": {
       "window": "#161614",
@@ -37,7 +53,23 @@
       "quiet": "#9c988e",
       "accent": "#ea6b3e",
       "folder": "#efede7",
-      "red": "#f0776c"
+      "red": "#f0776c",
+      "syntax": {
+        "keyword": "#ea6b3e",
+        "tag": "#ea6b3e",
+        "macroName": "#ea6b3e",
+        "number": "#e0a272",
+        "string": "#a8a294",
+        "comment": "#6c6961",
+        "function": "#efede7",
+        "typeName": "#efede7",
+        "attr": "#b8b4aa",
+        "operator": "#9c988e",
+        "diffAdd": "#8fbf8a",
+        "diffMod": "#d6b568",
+        "diffDel": "#f0776c"
+      },
+      "treemap": "monochrome"
     },
     "corners": "slight",
     "cornerRows": "square",
@@ -74,7 +106,100 @@
     "drawings": {
       "dot": "<svg viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17' fill='none' stroke='@text' stroke-width='1.4' stroke-opacity='.85'/><circle cx='15.6' cy='15.6' r='2.5' fill='@accent'/></svg>",
       "folder": "<svg viewBox='0 0 48 48'><path d='M5 12H18.5L22 15.5H43V37H5Z' fill='@text'/><rect id='mark' x='16' y='20' width='16' height='13' fill='@sheet'/></svg>",
-      "file": "<svg viewBox='0 0 48 48'><path d='M10 7H29.5L38 15.5V41H10Z' fill='none' stroke='@text' stroke-width='2.4' stroke-linejoin='miter'/><rect id='mark' x='16' y='19' width='16' height='16' fill='@quiet'/></svg>"
+      "file": "<svg viewBox='0 0 48 48'><path d='M10 7H29.5L38 15.5V41H10Z' fill='none' stroke='@text' stroke-width='2.4' stroke-linejoin='miter'/><rect id='mark' x='16' y='19' width='16' height='16' fill='@quiet'/></svg>",
+      "folder-back": "<svg viewBox='0 0 48 48'><path d='M5 12H18.5L22 15.5H43V37H5Z' fill='@text'/></svg>",
+      "folder-front": "<svg viewBox='0 0 48 48'><path d='M5 23H43V37H5Z' fill='@text'/><path d='M5 22.6H43' stroke='@sheet' stroke-width='.8' fill='none'/><rect id='mark' x='17' y='24' width='14' height='11' fill='@sheet'/></svg>"
+    },
+    "headTracking": "tight",
+    "tabShape": "editorial",
+    "crumbStyle": "slashes",
+    "meterStyle": "thin",
+    "cycle": {
+      "stops": [
+        {
+          "hour": 0.5,
+          "light": {
+            "accent": "#9e3a24"
+          },
+          "dark": {
+            "accent": "#da6844"
+          }
+        },
+        {
+          "hour": 6.5,
+          "light": {
+            "accent": "#ad2f2c"
+          },
+          "dark": {
+            "accent": "#ee6356"
+          }
+        },
+        {
+          "hour": 10,
+          "light": {
+            "accent": "#b33a22"
+          },
+          "dark": {
+            "accent": "#ea6444"
+          }
+        },
+        {
+          "hour": 13,
+          "light": {
+            "accent": "#b54018"
+          },
+          "dark": {
+            "accent": "#ea6b3e"
+          }
+        },
+        {
+          "hour": 17.5,
+          "light": {
+            "accent": "#a35200"
+          },
+          "dark": {
+            "accent": "#f28f2a"
+          }
+        },
+        {
+          "hour": 21,
+          "light": {
+            "accent": "#a8451a"
+          },
+          "dark": {
+            "accent": "#e2703a"
+          }
+        }
+      ]
+    },
+    "moods": {
+      "pictures": {
+        "accent": "#c9452c"
+      },
+      "gallery": {
+        "accent": "#c9452c"
+      },
+      "music": {
+        "accent": "#c23e50"
+      },
+      "videos": {
+        "accent": "#c04436"
+      },
+      "documents": {
+        "accent": "#b45c1c"
+      },
+      "downloads": {
+        "accent": "#c25410"
+      },
+      "code": {
+        "accent": "#a76608"
+      },
+      "archive": {
+        "accent": "#927016"
+      },
+      "recycle": {
+        "accent": "#8c7668"
+      }
     }
   }
 }
